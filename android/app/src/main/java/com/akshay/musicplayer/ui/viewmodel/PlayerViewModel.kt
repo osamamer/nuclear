@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -208,6 +209,7 @@ class PlayerViewModel(
             onlinePlaylistDao.insertOnlinePlaylist(
                 com.akshay.musicplayer.data.db.OnlinePlaylistEntity(name = name, description = description)
             )
+            markDirty()
         }
     }
 
@@ -215,12 +217,14 @@ class PlayerViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             onlinePlaylistDao.deleteOnlinePlaylist(playlistId)
             onlinePlaylistDao.clearOnlinePlaylistTracks(playlistId)
+            markDirty()
         }
     }
 
     fun renameOnlinePlaylist(playlistId: Long, newName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             onlinePlaylistDao.renameOnlinePlaylist(playlistId, newName)
+            markDirty()
         }
     }
 
@@ -240,6 +244,7 @@ class PlayerViewModel(
                     orderIndex = nextOrder
                 )
             )
+            markDirty()
         }
     }
 
@@ -257,6 +262,7 @@ class PlayerViewModel(
                 tracks.add(toIndex, item)
                 val updated = tracks.mapIndexed { index, track -> track.copy(orderIndex = index) }
                 onlinePlaylistDao.updateOnlinePlaylistTracks(updated)
+                markDirty()
             }
         }
     }
@@ -264,6 +270,7 @@ class PlayerViewModel(
     fun removeTrackFromOnlinePlaylist(playlistId: Long, trackId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             onlinePlaylistDao.removeOnlineTrack(playlistId, trackId)
+            markDirty()
         }
     }
 
@@ -1418,4 +1425,277 @@ class PlayerViewModel(
     }
 
     fun getQueueTracks(): List<TrackEntity> = currentTracks
+
+    // --- Google Drive Backup & Dirty State Tracking ---
+    private val _hasUnbackedUpChanges = MutableStateFlow(sharedPreferences.getBoolean("has_unbacked_up_changes", false))
+    val hasUnbackedUpChanges: StateFlow<Boolean> = _hasUnbackedUpChanges.asStateFlow()
+
+    private val _lastBackupTimestamp = MutableStateFlow(sharedPreferences.getLong("last_backup_timestamp", 0L))
+    val lastBackupTimestamp: StateFlow<Long> = _lastBackupTimestamp.asStateFlow()
+
+    private val _isBackupInProgress = MutableStateFlow(false)
+    val isBackupInProgress: StateFlow<Boolean> = _isBackupInProgress.asStateFlow()
+
+    private val _isRestoreInProgress = MutableStateFlow(false)
+    val isRestoreInProgress: StateFlow<Boolean> = _isRestoreInProgress.asStateFlow()
+
+    private val _googleAccountEmail = MutableStateFlow<String?>(sharedPreferences.getString("google_account_email", null))
+    val googleAccountEmail: StateFlow<String?> = _googleAccountEmail.asStateFlow()
+
+    private val _googleAccount = MutableStateFlow<com.google.android.gms.auth.api.signin.GoogleSignInAccount?>(null)
+    val googleAccount: StateFlow<com.google.android.gms.auth.api.signin.GoogleSignInAccount?> = _googleAccount.asStateFlow()
+
+    fun markDirty() {
+        _hasUnbackedUpChanges.value = true
+        sharedPreferences.edit().putBoolean("has_unbacked_up_changes", true).apply()
+    }
+
+    fun setGoogleAccountEmail(email: String?) {
+        _googleAccountEmail.value = email
+        if (email != null) {
+            sharedPreferences.edit().putString("google_account_email", email).apply()
+        } else {
+            sharedPreferences.edit().remove("google_account_email").apply()
+        }
+    }
+
+    fun initGoogleDriveAccount(context: android.content.Context) {
+        val repo = com.akshay.musicplayer.data.backup.GoogleDriveBackupRepository(context)
+        val lastAcc = repo.getSignedInAccount()
+        _googleAccount.value = lastAcc
+        if (lastAcc?.email != null) {
+            setGoogleAccountEmail(lastAcc.email)
+        }
+    }
+
+    fun setGoogleAccount(account: com.google.android.gms.auth.api.signin.GoogleSignInAccount?) {
+        _googleAccount.value = account
+        if (account?.email != null) {
+            setGoogleAccountEmail(account.email)
+        }
+    }
+
+    fun connectAndBackupGoogleAccount(context: android.content.Context, email: String, onResult: (Boolean, String) -> Unit) {
+        if (_isBackupInProgress.value) return
+        _isBackupInProgress.value = true
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val driveRepo = com.akshay.musicplayer.data.backup.GoogleDriveBackupRepository(context)
+
+                // Collect online playlists
+                val onlineEntities = onlinePlaylistDao.getAllOnlinePlaylists().first()
+                val backupOnlineList = onlineEntities.map { p ->
+                    val tracks = onlinePlaylistDao.getOnlinePlaylistTracksSync(p.id)
+                    com.akshay.musicplayer.data.backup.BackupOnlinePlaylist(
+                        name = p.name,
+                        description = p.description,
+                        artworkUrl = p.artworkUrl,
+                        dateCreated = p.dateCreated,
+                        tracks = tracks.map { t ->
+                            com.akshay.musicplayer.data.backup.BackupTrack(
+                                title = t.title,
+                                artist = t.artist,
+                                artworkUrl = t.artworkUrl,
+                                filePath = t.filePath,
+                                duration = t.duration,
+                                orderIndex = t.orderIndex
+                            )
+                        }
+                    )
+                }
+
+                // Collect local playlists
+                val localEntities = playlistDao.getAllPlaylists().first()
+                val backupLocalList = localEntities.map { p ->
+                    val refs = playlistDao.getPlaylistTracksSync(p.id)
+                    com.akshay.musicplayer.data.backup.BackupLocalPlaylist(
+                        name = p.name,
+                        dateCreated = p.dateCreated,
+                        tracks = refs.map { ref ->
+                            com.akshay.musicplayer.data.backup.BackupLocalTrackInfo(
+                                title = "",
+                                artist = "",
+                                orderIndex = ref.orderIndex
+                            )
+                        }
+                    )
+                }
+
+                val backupData = com.akshay.musicplayer.data.backup.NuclearBackupData(
+                    onlinePlaylists = backupOnlineList,
+                    localPlaylists = backupLocalList
+                )
+
+                val result = driveRepo.uploadBackup(email, backupData)
+                withContext(Dispatchers.Main) {
+                    _isBackupInProgress.value = false
+                    if (result.isSuccess) {
+                        setGoogleAccountEmail(email)
+                        _hasUnbackedUpChanges.value = false
+                        val now = System.currentTimeMillis()
+                        _lastBackupTimestamp.value = now
+                        sharedPreferences.edit()
+                            .putBoolean("has_unbacked_up_changes", false)
+                            .putLong("last_backup_timestamp", now)
+                            .apply()
+                        onResult(true, "Playlists backed up to Google Drive!")
+                    } else {
+                        onResult(false, result.exceptionOrNull()?.message ?: "Sign-in verification failed")
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    _isBackupInProgress.value = false
+                    onResult(false, e.message ?: "Sign-in verification failed")
+                }
+            }
+        }
+    }
+
+    fun signOutGoogle(context: android.content.Context) {
+        val client = com.akshay.musicplayer.data.backup.GoogleDriveBackupRepository(context).getGoogleSignInClient(context)
+        client.signOut().addOnCompleteListener {
+            _googleAccount.value = null
+            setGoogleAccountEmail(null)
+        }
+    }
+
+    fun performDriveBackup(context: android.content.Context, onResult: (Boolean, String) -> Unit = { _, _ -> }) {
+        val email = _googleAccountEmail.value ?: _googleAccount.value?.email
+        if (email.isNullOrBlank()) return onResult(false, "Not signed in to Google")
+        if (_isBackupInProgress.value) return
+        _isBackupInProgress.value = true
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val driveRepo = com.akshay.musicplayer.data.backup.GoogleDriveBackupRepository(context)
+                
+                // Collect online playlists
+                val onlineEntities = onlinePlaylistDao.getAllOnlinePlaylists().first()
+                val backupOnlineList = onlineEntities.map { p ->
+                    val tracks = onlinePlaylistDao.getOnlinePlaylistTracksSync(p.id)
+                    com.akshay.musicplayer.data.backup.BackupOnlinePlaylist(
+                        name = p.name,
+                        description = p.description,
+                        artworkUrl = p.artworkUrl,
+                        dateCreated = p.dateCreated,
+                        tracks = tracks.map { t ->
+                            com.akshay.musicplayer.data.backup.BackupTrack(
+                                title = t.title,
+                                artist = t.artist,
+                                artworkUrl = t.artworkUrl,
+                                filePath = t.filePath,
+                                duration = t.duration,
+                                orderIndex = t.orderIndex
+                            )
+                        }
+                    )
+                }
+
+                // Collect local playlists
+                val localEntities = playlistDao.getAllPlaylists().first()
+                val backupLocalList = localEntities.map { p ->
+                    val refs = playlistDao.getPlaylistTracksSync(p.id)
+                    com.akshay.musicplayer.data.backup.BackupLocalPlaylist(
+                        name = p.name,
+                        dateCreated = p.dateCreated,
+                        tracks = refs.map { ref ->
+                            com.akshay.musicplayer.data.backup.BackupLocalTrackInfo(
+                                title = "",
+                                artist = "",
+                                orderIndex = ref.orderIndex
+                            )
+                        }
+                    )
+                }
+
+                val backupData = com.akshay.musicplayer.data.backup.NuclearBackupData(
+                    onlinePlaylists = backupOnlineList,
+                    localPlaylists = backupLocalList
+                )
+
+                val result = driveRepo.uploadBackup(email, backupData)
+                withContext(Dispatchers.Main) {
+                    _isBackupInProgress.value = false
+                    if (result.isSuccess) {
+                        _hasUnbackedUpChanges.value = false
+                        val now = System.currentTimeMillis()
+                        _lastBackupTimestamp.value = now
+                        sharedPreferences.edit()
+                            .putBoolean("has_unbacked_up_changes", false)
+                            .putLong("last_backup_timestamp", now)
+                            .apply()
+                        onResult(true, "Playlists backed up to Google Drive!")
+                    } else {
+                        onResult(false, result.exceptionOrNull()?.message ?: "Backup failed")
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    _isBackupInProgress.value = false
+                    onResult(false, e.message ?: "Backup failed")
+                }
+            }
+        }
+    }
+
+    fun performDriveRestore(context: android.content.Context, onResult: (Boolean, String) -> Unit = { _, _ -> }) {
+        val email = _googleAccountEmail.value ?: _googleAccount.value?.email
+        if (email.isNullOrBlank()) return onResult(false, "Not signed in to Google")
+        if (_isRestoreInProgress.value) return
+        _isRestoreInProgress.value = true
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val driveRepo = com.akshay.musicplayer.data.backup.GoogleDriveBackupRepository(context)
+                val result = driveRepo.downloadBackup(email)
+
+                withContext(Dispatchers.Main) {
+                    _isRestoreInProgress.value = false
+                    if (result.isSuccess) {
+                        val backupData = result.getOrNull()
+                        if (backupData != null) {
+                            viewModelScope.launch(Dispatchers.IO) {
+                                backupData.onlinePlaylists.forEach { op ->
+                                    val playlistId = onlinePlaylistDao.insertOnlinePlaylist(
+                                        com.akshay.musicplayer.data.db.OnlinePlaylistEntity(
+                                            name = op.name,
+                                            description = op.description,
+                                            artworkUrl = op.artworkUrl,
+                                            dateCreated = op.dateCreated
+                                        )
+                                    )
+                                    op.tracks.forEach { t ->
+                                        onlinePlaylistDao.insertOnlineTrack(
+                                            com.akshay.musicplayer.data.db.OnlinePlaylistTrackEntity(
+                                                onlinePlaylistId = playlistId,
+                                                trackId = System.currentTimeMillis() + (0..10000).random(),
+                                                title = t.title,
+                                                artist = t.artist,
+                                                artworkUrl = t.artworkUrl,
+                                                filePath = t.filePath,
+                                                duration = t.duration,
+                                                orderIndex = t.orderIndex
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                            onResult(true, "Restored ${backupData.onlinePlaylists.size} online playlists successfully!")
+                        } else {
+                            onResult(false, "No backup data found")
+                        }
+                    } else {
+                        onResult(false, result.exceptionOrNull()?.message ?: "Restore failed")
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    _isRestoreInProgress.value = false
+                    onResult(false, e.message ?: "Restore failed")
+                }
+            }
+        }
+    }
 }
