@@ -5,11 +5,14 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,40 +26,109 @@ fun SplashScreen(onAnimationFinished: () -> Unit) {
     var startAnimation by remember { mutableStateOf(false) }
     var textVisible by remember { mutableStateOf(false) }
 
+    // Pulsing aura animation
+    val infiniteTransition = rememberInfiniteTransition(label = "AuraTransition")
+    val auraScale by infiniteTransition.animateFloat(
+        initialValue = 0.95f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "AuraScale"
+    )
+    val auraAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0.1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "AuraAlpha"
+    )
+
+    // Equalizer bar pulse animations
+    val bar1Height by infiniteTransition.animateFloat(
+        initialValue = 12f,
+        targetValue = 32f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(400, easing = LinearOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "Bar1"
+    )
+    val bar2Height by infiniteTransition.animateFloat(
+        initialValue = 32f,
+        targetValue = 16f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(550, easing = FastOutLinearInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "Bar2"
+    )
+    val bar3Height by infiniteTransition.animateFloat(
+        initialValue = 18f,
+        targetValue = 36f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(450, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "Bar3"
+    )
+
+    // Entrance animations
     val scale by animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0.3f,
+        targetValue = if (startAnimation) 1f else 0.15f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
+            stiffness = Spring.StiffnessMediumLow
         ),
         label = "Scale"
     )
 
     val rotation by animateFloatAsState(
-        targetValue = if (startAnimation) 0f else -180f,
+        targetValue = if (startAnimation) 0f else -140f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
+            stiffness = Spring.StiffnessMediumLow
         ),
         label = "Rotation"
     )
 
     LaunchedEffect(Unit) {
-        delay(200) // Brief pause at start
-        startAnimation = true // Logo scales up and rotates into view
-        delay(600) // Wait for logo to settle
-        textVisible = true // Logo smoothly slides left as text reveals
-        delay(2000) // Read time
-        android.util.Log.d("NUCLEAR_ONBOARDING", "SplashScreen finished. Transitioning to MainScreen.")
+        startAnimation = true // Logo springs up
+        delay(400) // Wait for logo to expand
+        textVisible = true // Slide out logo & reveal title and soundwave
+        delay(1600) // Display time
         onAnimationFinished()
     }
+
+    val accentOrange = Color(0xFFFF512F)
+    val accentPink = Color(0xFFDD2476)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F0F0F)),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
+        // Glowing Aura Ring behind logo
+        Box(
+            modifier = Modifier
+                .size(110.dp)
+                .graphicsLayer(
+                    scaleX = scale * auraScale,
+                    scaleY = scale * auraScale,
+                    alpha = if (startAnimation) auraAlpha else 0f
+                )
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(accentOrange.copy(alpha = 0.6f), accentPink.copy(alpha = 0.2f), Color.Transparent)
+                    )
+                )
+        )
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
@@ -65,7 +137,7 @@ fun SplashScreen(onAnimationFinished: () -> Unit) {
                 painter = painterResource(id = R.drawable.ic_logo),
                 contentDescription = "Nuclear Logo",
                 modifier = Modifier
-                    .size(100.dp)
+                    .size(96.dp)
                     .graphicsLayer(
                         scaleX = scale,
                         scaleY = scale,
@@ -75,7 +147,7 @@ fun SplashScreen(onAnimationFinished: () -> Unit) {
 
             AnimatedVisibility(
                 visible = textVisible,
-                enter = fadeIn(tween(800)) + expandHorizontally(
+                enter = fadeIn(tween(600)) + expandHorizontally(
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioLowBouncy,
                         stiffness = Spring.StiffnessLow
@@ -84,16 +156,47 @@ fun SplashScreen(onAnimationFinished: () -> Unit) {
                 )
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(modifier = Modifier.width(24.dp))
+                    Spacer(modifier = Modifier.width(20.dp))
                     Text(
                         text = "Nuclear",
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-2).sp,
-                            fontSize = 64.sp
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-1.5).sp,
+                            fontSize = 54.sp
                         ),
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground
                     )
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    // Animated Equalizer Visualizer Bars
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.Bottom,
+                        modifier = Modifier.height(36.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(5.dp)
+                                .height(bar1Height.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(accentOrange)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(5.dp)
+                                .height(bar2Height.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(accentPink)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(5.dp)
+                                .height(bar3Height.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(accentOrange)
+                        )
+                    }
                 }
             }
         }
