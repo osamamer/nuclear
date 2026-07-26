@@ -8,7 +8,27 @@ data class NuclearBackupData(
     val timestamp: Long = System.currentTimeMillis(),
     val deviceInfo: String = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}",
     val onlinePlaylists: List<BackupOnlinePlaylist> = emptyList(),
-    val localPlaylists: List<BackupLocalPlaylist> = emptyList()
+    val localPlaylists: List<BackupLocalPlaylist> = emptyList(),
+    val settings: BackupSettings? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class BackupSettings(
+    val heroPlaylistId: String = "curated_top_global",
+    val isDarkMode: Boolean = true,
+    val showOnLockscreen: Boolean = true,
+    val highRefreshRate: Boolean = false,
+    val audioQuality: String = "Medium (160 kbps)",
+    val thumbnailQuality: String = "Medium (480p)",
+    val downloadQuality: String = "Standard (256 kbps)",
+    val playButtonPosition: String = "Left",
+    val enableLyrics: Boolean = true,
+    val enableSponsorBlock: Boolean = true,
+    val skipSponsor: Boolean = true,
+    val skipSelfPromo: Boolean = true,
+    val skipInteraction: Boolean = true,
+    val skipIntroOutro: Boolean = true,
+    val skipNonMusicOffTopic: Boolean = true
 )
 
 @JsonClass(generateAdapter = true)
