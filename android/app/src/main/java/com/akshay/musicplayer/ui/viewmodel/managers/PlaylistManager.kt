@@ -225,8 +225,18 @@ class PlaylistManager(
         }
     }
 
+    fun clearCuratedCache() {
+        val editor = sharedPreferences.edit()
+        sharedPreferences.all.keys.filter { it.startsWith("curated_cache_") }.forEach { key ->
+            editor.remove(key)
+        }
+        editor.apply()
+        Log.d("NUCLEAR_CACHE", "Cleared all curated playlist caches")
+    }
+
     suspend fun getCuratedPlaylistTracks(query: String): List<TrackEntity> {
-        val cacheKey = "curated_cache_" + query.lowercase().replace(Regex("[^a-z0-9]"), "_")
+        val preferredLanguage = sharedPreferences.getString("preferred_language", "Telugu") ?: "Telugu"
+        val cacheKey = "curated_cache_" + preferredLanguage.lowercase().replace(Regex("[^a-z0-9]"), "_") + "_" + query.lowercase().replace(Regex("[^a-z0-9]"), "_")
         val lastFetchedTime = sharedPreferences.getLong("${cacheKey}_time", 0L)
         val cachedJson = sharedPreferences.getString("${cacheKey}_json", null)
         val currentTime = System.currentTimeMillis()
@@ -253,7 +263,7 @@ class PlaylistManager(
                     )
                 }
                 if (cachedTracks.isNotEmpty()) {
-                    Log.d("NUCLEAR_CACHE", "Serving curated playlist '$query' from 24-hr local cache (0ms delay, ${cachedTracks.size} tracks)")
+                    Log.d("NUCLEAR_CACHE", "Serving curated playlist '$query' ($preferredLanguage) from 24-hr local cache (0ms delay, ${cachedTracks.size} tracks)")
                     return cachedTracks
                 }
             } catch (e: Exception) {
@@ -261,11 +271,11 @@ class PlaylistManager(
             }
         }
 
-        Log.d("NUCLEAR_CACHE", "Fetching fresh curated tracks for '$query' from API...")
+        Log.d("NUCLEAR_CACHE", "Fetching fresh curated tracks for '$query' ($preferredLanguage) from API...")
         val freshTracks = if (query.contains("top 50 global", ignoreCase = true)) {
             onlineRepository.fetchRealTop50GlobalCharts()
         } else {
-            onlineRepository.searchOnlineTracks(query)
+            onlineRepository.fetchCuratedPlaylistTracks(query, preferredLanguage)
         }
 
         if (freshTracks.isNotEmpty()) {
