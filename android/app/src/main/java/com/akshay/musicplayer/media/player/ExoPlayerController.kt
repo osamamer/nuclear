@@ -3,6 +3,8 @@ package com.akshay.musicplayer.media.player
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import android.util.Log
 import androidx.media3.common.MediaItem
@@ -39,8 +41,20 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     @Volatile private var isRestoring = false
     private val scope = CoroutineScope(Dispatchers.Main)
 
+    // Online YouTube Player for streaming tracks that cannot be resolved as raw HTTP streams
+    private val ytPlayerManager = OnlineYouTubePlayerManager(context)
+    private var isPlayingOnline = false
+    private var currentOnlineTrack: TrackEntity? = null
+    private var tracksQueue: List<TrackEntity> = emptyList()
+    private var currentQueueIndex: Int = 0
+
+    private var isSyncingToMediaSession = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (isPlayingOnline) return
+
             if (isRestoring) {
                 if (playbackState == Player.STATE_READY) {
                     isRestoring = false
@@ -60,13 +74,42 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlayingOnline) {
+                if (isSyncingToMediaSession) {
+                    return
+                }
+                if (isPlaying != ytPlayerManager.isPlaying) {
+                    Log.d("NUCLEAR_SYNC", "Control Center requested isPlaying=$isPlaying for online track")
+                    if (isPlaying) {
+                        ytPlayerManager.play()
+                    } else {
+                        ytPlayerManager.pause()
+                    }
+                }
+                return
+            }
+
             if (!isRestoring) {
                 updatePlaybackState()
             }
             handlePositionUpdates(isPlaying)
         }
 
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            if (isPlayingOnline && reason == Player.DISCONTINUITY_REASON_SEEK) {
+                val seekSec = newPosition.positionMs / 1000f
+                Log.d("NUCLEAR_SYNC", "Control center seek to ${newPosition.positionMs}ms (${seekSec}s)")
+                ytPlayerManager.seekTo(seekSec)
+            }
+        }
+
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (isPlayingOnline) return
+
             val oldId = currentTrackId
             currentTrackId = mediaItem?.mediaId?.toLongOrNull() ?: currentTrackId
             Log.d("NUCLEAR_SYNC", "ExoPlayer onMediaItemTransition: oldId=$oldId, newId=$currentTrackId, reason=$reason")
@@ -76,6 +119,8 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
         }
 
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            if (isPlayingOnline) return
+
             super.onPlayerError(error)
             updatePlaybackState()
             handlePositionUpdates(false)
@@ -95,7 +140,118 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
         }
     }
 
+    private fun syncMediaSessionForOnlineTrack(track: TrackEntity, isPlaying: Boolean, positionMs: Long = -1L) {
+        com.akshay.musicplayer.media.service.MediaSessionBridge.isOnlinePlaying = true
+        if (track.duration > 0L) {
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs = track.duration
+        }
+        if (positionMs >= 0L) {
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlinePositionMs = positionMs
+        }
+        com.akshay.musicplayer.media.service.MediaSessionBridge.onSeekRequested = { seekMs ->
+            seekTo(seekMs)
+        }
+
+        mediaController?.let { controller ->
+            isSyncingToMediaSession = true
+            try {
+                controller.volume = 0f
+
+                val silenceUri = Uri.parse("android.resource://${context.packageName}/${com.akshay.musicplayer.R.raw.silence}")
+                val metadata = MediaMetadata.Builder()
+                    .setTitle(track.title)
+                    .setArtist(track.artist)
+                    .setAlbumTitle(track.album.ifBlank { "YouTube Music" })
+                    .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                    .setIsPlayable(true)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+                    .build()
+
+                val mediaItem = MediaItem.Builder()
+                    .setMediaId(track.id.toString())
+                    .setUri(silenceUri)
+                    .setMediaMetadata(metadata)
+                    .build()
+
+                val currentId = controller.currentMediaItem?.mediaId
+                if (currentId != track.id.toString()) {
+                    controller.repeatMode = Player.REPEAT_MODE_ONE
+                    val pos = if (positionMs >= 0) positionMs else 0L
+                    controller.setMediaItem(mediaItem, pos)
+                    controller.prepare()
+                } else {
+                    if (controller.mediaItemCount > 0) {
+                        controller.replaceMediaItem(0, mediaItem)
+                    }
+                    controller.setPlaylistMetadata(metadata)
+                }
+
+                if (isPlaying) {
+                    if (!controller.isPlaying) {
+                        controller.play()
+                    }
+                } else {
+                    if (controller.isPlaying) {
+                        controller.pause()
+                    }
+                }
+            } finally {
+                mainHandler.post {
+                    isSyncingToMediaSession = false
+                }
+            }
+        }
+    }
+
     init {
+        // Initialize the online YouTube player
+        ytPlayerManager.initialize()
+
+        ytPlayerManager.onStateChanged = { playing ->
+            if (isPlayingOnline) {
+                _playbackState.value = _playbackState.value.copy(
+                    isPlaying = playing,
+                    currentTrackId = currentTrackId
+                )
+                currentOnlineTrack?.let { track ->
+                    syncMediaSessionForOnlineTrack(track, isPlaying = playing)
+                }
+            }
+        }
+
+        ytPlayerManager.onPositionUpdate = { posMs, durMs ->
+            if (isPlayingOnline) {
+                com.akshay.musicplayer.media.service.MediaSessionBridge.onlinePositionMs = posMs
+                if (durMs > 0) {
+                    val wasDurationZero = com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs <= 0L
+                    com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs = durMs
+                    if (wasDurationZero) {
+                        currentOnlineTrack?.let { track ->
+                            currentOnlineTrack = track.copy(duration = durMs)
+                            syncMediaSessionForOnlineTrack(currentOnlineTrack!!, isPlaying = ytPlayerManager.isPlaying, positionMs = posMs)
+                        }
+                    }
+                }
+                _playbackState.value = _playbackState.value.copy(
+                    currentPositionMs = posMs,
+                    durationMs = if (durMs > 0) durMs else _playbackState.value.durationMs
+                )
+            }
+        }
+
+        ytPlayerManager.onTrackEnded = {
+            if (isPlayingOnline) {
+                Log.d("NUCLEAR_SYNC", "YouTubePlayer onTrackEnded -> advancing to next track")
+                scope.launch { _mediaEvents.emit(PlayerEvent.TrackEnded) }
+            }
+        }
+
+        ytPlayerManager.onError = { errName ->
+            if (isPlayingOnline) {
+                Log.w("NUCLEAR_SYNC", "YouTubePlayer onError: $errName")
+            }
+        }
+
         val sessionToken = SessionToken(context, ComponentName(context, MusicPlayerService::class.java))
         mediaControllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
         mediaControllerFuture?.addListener({
@@ -103,7 +259,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
             mediaController?.addListener(listener)
             pendingRestore?.invoke()
             pendingRestore = null
-            if (!isRestoring) {
+            if (!isRestoring && !isPlayingOnline) {
                 updatePlaybackState()
             }
         }, ContextCompat.getMainExecutor(context))
@@ -111,7 +267,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     private fun handlePositionUpdates(isPlaying: Boolean) {
         positionUpdateJob?.cancel()
-        if (isPlaying) {
+        if (isPlaying && !isPlayingOnline) {
             positionUpdateJob = scope.launch {
                 while (isActive) {
                     updatePlaybackState()
@@ -122,6 +278,8 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     }
 
     private fun updatePlaybackState() {
+        if (isPlayingOnline) return
+
         val controller = mediaController
         if (controller != null) {
             _playbackState.value = PlaybackState(
@@ -135,34 +293,68 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     override fun setPlaylistAndPlay(tracks: List<TrackEntity>, startIndex: Int) {
         if (tracks.isEmpty()) return
-        currentTrackId = tracks[startIndex].id
-        Log.d("NUCLEAR_SYNC", "ExoPlayer setPlaylistAndPlay: starting at index=$startIndex, trackId=$currentTrackId")
+        val safeIndex = startIndex.coerceIn(0, tracks.size - 1)
+        tracksQueue = tracks
+        currentQueueIndex = safeIndex
+        val track = tracks[safeIndex]
+        currentTrackId = track.id
+        Log.d("NUCLEAR_SYNC", "ExoPlayer setPlaylistAndPlay: starting at index=$safeIndex, trackId=$currentTrackId, path=${track.filePath.take(30)}")
 
-        val mediaItems = tracks.map { track ->
+        val isOnline = track.filePath.startsWith("online:")
+        if (isOnline) {
+            isPlayingOnline = true
+            currentOnlineTrack = track
+
+            com.akshay.musicplayer.media.service.MediaSessionBridge.isOnlinePlaying = true
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs = track.duration.coerceAtLeast(0L)
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlinePositionMs = 0L
+
+            val videoId = track.filePath.removePrefix("online:")
+            Log.d("NUCLEAR_SYNC", "Playing online track '${track.title}' via OnlineYouTubePlayerManager (videoId: $videoId)")
+            ytPlayerManager.playVideo(videoId, 0f)
+
+            _playbackState.value = PlaybackState(
+                isPlaying = true,
+                currentTrackId = track.id,
+                currentPositionMs = 0L,
+                durationMs = track.duration.coerceAtLeast(0L)
+            )
+
+            syncMediaSessionForOnlineTrack(track, isPlaying = true, positionMs = 0L)
+            return
+        }
+
+        // Local or direct HTTP track -> ExoPlayer
+        isPlayingOnline = false
+        currentOnlineTrack = null
+        ytPlayerManager.pause()
+        mediaController?.volume = 1f
+
+        val mediaItems = tracks.map { t ->
             val metadata = MediaMetadata.Builder()
-                .setTitle(track.title)
-                .setArtist(track.artist)
-                .setAlbumTitle(track.album)
-                .setArtworkUri(if (track.artworkUrl != null) Uri.parse(track.artworkUrl) else Uri.parse("content://media/external/audio/albumart/${track.albumId}"))
+                .setTitle(t.title)
+                .setArtist(t.artist)
+                .setAlbumTitle(t.album)
+                .setArtworkUri(if (t.artworkUrl != null) Uri.parse(t.artworkUrl) else Uri.parse("content://media/external/audio/albumart/${t.albumId}"))
                 .setIsPlayable(true)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .build()
 
             MediaItem.Builder()
-                .setMediaId(track.id.toString())
-                .setUri(track.filePath)
+                .setMediaId(t.id.toString())
+                .setUri(t.filePath)
                 .setMediaMetadata(metadata)
                 .build()
         }
 
         mediaController?.let { controller ->
-            controller.setMediaItems(mediaItems, startIndex, 0L)
+            controller.setMediaItems(mediaItems, safeIndex, 0L)
             controller.prepare()
             controller.play()
 
             _playbackState.value = PlaybackState(
                 isPlaying = true,
-                currentTrackId = tracks[startIndex].id,
+                currentTrackId = tracks[safeIndex].id,
                 currentPositionMs = 0L,
                 durationMs = controller.duration.coerceAtLeast(0L)
             )
@@ -171,21 +363,54 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     override fun restoreQueue(tracks: List<TrackEntity>, startIndex: Int, startPositionMs: Long) {
         if (tracks.isEmpty()) return
-        currentTrackId = tracks[startIndex].id
+        tracksQueue = tracks
+        currentQueueIndex = startIndex
+        val track = tracks.getOrNull(startIndex) ?: return
+        currentTrackId = track.id
 
-        val mediaItems = tracks.map { track ->
+        if (track.filePath.startsWith("online:")) {
+            // Online track preview restore
+            isPlayingOnline = true
+            currentOnlineTrack = track
+
+            com.akshay.musicplayer.media.service.MediaSessionBridge.isOnlinePlaying = true
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs = track.duration.coerceAtLeast(0L)
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlinePositionMs = startPositionMs
+
+            val videoId = track.filePath.removePrefix("online:")
+            val startSec = (startPositionMs / 1000f).coerceAtLeast(0f)
+            Log.d("NUCLEAR_RESTORE", "restoreQueue online track '${track.title}' (videoId: $videoId) at ${startSec}s")
+            ytPlayerManager.cueVideo(videoId, startSec)
+
+            _playbackState.value = PlaybackState(
+                isPlaying = false,
+                currentTrackId = track.id,
+                currentPositionMs = startPositionMs,
+                durationMs = track.duration.coerceAtLeast(0L)
+            )
+
+            syncMediaSessionForOnlineTrack(track, isPlaying = false, positionMs = startPositionMs)
+            return
+        }
+
+        isPlayingOnline = false
+        currentOnlineTrack = null
+        ytPlayerManager.pause()
+        mediaController?.volume = 1f
+
+        val mediaItems = tracks.map { t ->
             val metadata = MediaMetadata.Builder()
-                .setTitle(track.title)
-                .setArtist(track.artist)
-                .setAlbumTitle(track.album)
+                .setTitle(t.title)
+                .setArtist(t.artist)
+                .setAlbumTitle(t.album)
                 .setIsPlayable(true)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-                .setArtworkUri(if (track.artworkUrl != null) Uri.parse(track.artworkUrl) else Uri.parse("content://media/external/audio/albumart/${track.albumId}"))
+                .setArtworkUri(if (t.artworkUrl != null) Uri.parse(t.artworkUrl) else Uri.parse("content://media/external/audio/albumart/${t.albumId}"))
                 .build()
 
             MediaItem.Builder()
-                .setMediaId(track.id.toString())
-                .setUri(track.filePath)
+                .setMediaId(t.id.toString())
+                .setUri(t.filePath)
                 .setMediaMetadata(metadata)
                 .build()
         }
@@ -198,7 +423,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
                 _playbackState.value = PlaybackState(
                     isPlaying = controller.isPlaying,
-                    currentTrackId = tracks[startIndex].id,
+                    currentTrackId = track.id,
                     currentPositionMs = startPositionMs,
                     durationMs = controller.duration.coerceAtLeast(0L)
                 )
@@ -221,34 +446,57 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     }
 
     override fun seekToNext() {
-        mediaController?.seekToNextMediaItem()
-        updatePlaybackState()
-    }
-
-    override fun seekToPrevious() {
-        mediaController?.seekToPreviousMediaItem()
-        updatePlaybackState()
-    }
-
-    override fun togglePlayPause() {
-        mediaController?.let { controller ->
-            if (controller.isPlaying) {
-                controller.pause()
-            } else {
-                controller.play()
-            }
+        if (isPlayingOnline && currentQueueIndex + 1 in tracksQueue.indices) {
+            seekToIndex(currentQueueIndex + 1)
+        } else {
+            mediaController?.seekToNextMediaItem()
             updatePlaybackState()
         }
     }
 
+    override fun seekToPrevious() {
+        if (isPlayingOnline && currentQueueIndex - 1 in tracksQueue.indices) {
+            seekToIndex(currentQueueIndex - 1)
+        } else {
+            mediaController?.seekToPreviousMediaItem()
+            updatePlaybackState()
+        }
+    }
+
+    override fun togglePlayPause() {
+        if (isPlayingOnline) {
+            ytPlayerManager.togglePlayPause()
+        } else {
+            mediaController?.let { controller ->
+                if (controller.isPlaying) {
+                    controller.pause()
+                } else {
+                    controller.play()
+                }
+                updatePlaybackState()
+            }
+        }
+    }
+
     override fun pause() {
-        mediaController?.pause()
-        updatePlaybackState()
+        if (isPlayingOnline) {
+            ytPlayerManager.pause()
+            currentOnlineTrack?.let { syncMediaSessionForOnlineTrack(it, isPlaying = false) }
+        } else {
+            mediaController?.pause()
+            updatePlaybackState()
+        }
     }
 
     override fun seekTo(positionMs: Long) {
-        mediaController?.seekTo(positionMs)
-        updatePlaybackState()
+        if (isPlayingOnline) {
+            ytPlayerManager.seekTo(positionMs / 1000f)
+            _playbackState.value = _playbackState.value.copy(currentPositionMs = positionMs)
+            mediaController?.seekTo(positionMs)
+        } else {
+            mediaController?.seekTo(positionMs)
+            updatePlaybackState()
+        }
     }
 
     override fun setRepeatMode(mode: Int) {
@@ -265,11 +513,48 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     override fun moveQueueItem(fromIndex: Int, toIndex: Int) {
         Log.d("NUCLEAR_SYNC", "ExoPlayer moveQueueItem: from=$fromIndex, to=$toIndex")
+        if (fromIndex in tracksQueue.indices && toIndex in tracksQueue.indices) {
+            val mutable = tracksQueue.toMutableList()
+            val item = mutable.removeAt(fromIndex)
+            mutable.add(toIndex, item)
+            tracksQueue = mutable
+        }
         mediaController?.moveMediaItem(fromIndex, toIndex)
     }
 
     override fun seekToIndex(index: Int) {
-        Log.d("NUCLEAR_SYNC", "ExoPlayer seekToIndex: index=$index")
+        Log.d("NUCLEAR_SYNC", "seekToIndex: index=$index")
+        currentQueueIndex = index
+        val track = tracksQueue.getOrNull(index)
+        if (track != null && track.filePath.startsWith("online:")) {
+            isPlayingOnline = true
+            currentOnlineTrack = track
+            currentTrackId = track.id
+
+            com.akshay.musicplayer.media.service.MediaSessionBridge.isOnlinePlaying = true
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlineDurationMs = track.duration.coerceAtLeast(0L)
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onlinePositionMs = 0L
+
+            val videoId = track.filePath.removePrefix("online:")
+            Log.d("NUCLEAR_SYNC", "seekToIndex online track '${track.title}' (videoId: $videoId)")
+            ytPlayerManager.playVideo(videoId, 0f)
+
+            _playbackState.value = PlaybackState(
+                isPlaying = true,
+                currentTrackId = track.id,
+                currentPositionMs = 0L,
+                durationMs = track.duration.coerceAtLeast(0L)
+            )
+
+            syncMediaSessionForOnlineTrack(track, isPlaying = true, positionMs = 0L)
+            return
+        }
+
+        isPlayingOnline = false
+        currentOnlineTrack = null
+        ytPlayerManager.pause()
+        mediaController?.volume = 1f
+
         mediaController?.let { controller ->
             currentTrackId = controller.getMediaItemAt(index).mediaId.toLongOrNull() ?: currentTrackId
             controller.seekToDefaultPosition(index)
@@ -279,6 +564,12 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     }
 
     override fun updateTrackInQueue(index: Int, track: TrackEntity) {
+        if (index in tracksQueue.indices) {
+            val mutable = tracksQueue.toMutableList()
+            mutable[index] = track
+            tracksQueue = mutable
+        }
+
         mediaController?.let { controller ->
             if (index in 0 until controller.mediaItemCount && track.filePath.startsWith("http")) {
                 Log.d("NUCLEAR_SYNC", "ExoPlayer updateTrackInQueue: updating item at index=$index with resolved url=${track.filePath.take(30)}...")
@@ -289,7 +580,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
                     .setMediaMetadata(oldItem.mediaMetadata)
                     .build()
                 controller.replaceMediaItem(index, updatedItem)
-                if (index == controller.currentMediaItemIndex && (controller.playbackState == androidx.media3.common.Player.STATE_IDLE || controller.playbackState == androidx.media3.common.Player.STATE_ENDED)) {
+                if (index == controller.currentMediaItemIndex && !isPlayingOnline && (controller.playbackState == Player.STATE_IDLE || controller.playbackState == Player.STATE_ENDED)) {
                     Log.d("NUCLEAR_SYNC", "ExoPlayer updateTrackInQueue: current item updated while IDLE/ENDED. Calling prepare() and play()...")
                     controller.prepare()
                     controller.play()
@@ -300,6 +591,8 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     override fun appendTracksToQueue(tracks: List<TrackEntity>) {
         if (tracks.isEmpty()) return
+        tracksQueue = tracksQueue + tracks
+
         val action: () -> Unit = {
             mediaController?.let { controller ->
                 Log.d("NUCLEAR_SYNC", "ExoPlayer appendTracksToQueue: appending ${tracks.size} new tracks")
@@ -315,7 +608,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
                     MediaItem.Builder()
                         .setMediaId(track.id.toString())
-                        .setUri(track.filePath)
+                        .setUri(if (track.filePath.startsWith("online:")) "about:blank" else track.filePath)
                         .setMediaMetadata(metadata)
                         .build()
                 }
@@ -336,10 +629,18 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     override fun insertTracksToQueue(index: Int, tracks: List<TrackEntity>) {
         if (tracks.isEmpty()) return
+        if (index in tracksQueue.indices) {
+            val mutable = tracksQueue.toMutableList()
+            mutable.addAll(index, tracks)
+            tracksQueue = mutable
+        } else {
+            tracksQueue = tracksQueue + tracks
+        }
+
         val action: () -> Unit = {
             mediaController?.let { controller ->
                 val safeIndex = index.coerceIn(0, controller.mediaItemCount)
-                Log.d("NUCLEAR_SYNC", "ExoPlayer insertTracksToQueue: inserting ${tracks.size} tracks at index $safeIndex (total was ${controller.mediaItemCount})")
+                Log.d("NUCLEAR_SYNC", "ExoPlayer insertTracksToQueue: inserting ${tracks.size} tracks at index $safeIndex")
                 val newMediaItems = tracks.map { track ->
                     val metadata = MediaMetadata.Builder()
                         .setTitle(track.title)
@@ -352,7 +653,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
                     MediaItem.Builder()
                         .setMediaId(track.id.toString())
-                        .setUri(track.filePath)
+                        .setUri(if (track.filePath.startsWith("online:")) "about:blank" else track.filePath)
                         .setMediaMetadata(metadata)
                         .build()
                 }
@@ -372,6 +673,10 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     }
 
     override fun clearUpcomingQueue(fromIndex: Int) {
+        if (fromIndex + 1 in tracksQueue.indices) {
+            tracksQueue = tracksQueue.subList(0, fromIndex + 1)
+        }
+
         val action: () -> Unit = {
             mediaController?.let { controller ->
                 val count = controller.mediaItemCount
@@ -393,6 +698,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     }
 
     override fun release() {
+        ytPlayerManager.release()
         positionUpdateJob?.cancel()
         try {
             mediaController?.removeListener(listener)
@@ -408,6 +714,6 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     override fun playbackState(): StateFlow<PlaybackState> = _playbackState.asStateFlow()
 
     override fun mediaEvents(): Flow<PlayerEvent> = _mediaEvents
+
+    fun getOnlinePlayerView(): com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView? = ytPlayerManager.getPlayerView()
 }
-
-
