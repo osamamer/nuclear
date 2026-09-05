@@ -38,6 +38,16 @@ class PlaylistManager(
     val onlinePlaylists: StateFlow<List<OnlinePlaylistEntity>> = _onlinePlaylists.asStateFlow()
 
     init {
+        // Clear any stale/corrupted curated cache
+        val allKeys = sharedPreferences.all.keys
+        val cacheKeys = allKeys.filter { it.startsWith("curated_cache_") }
+        if (cacheKeys.isNotEmpty()) {
+            val editor = sharedPreferences.edit()
+            cacheKeys.forEach { editor.remove(it) }
+            editor.apply()
+            Log.d("NUCLEAR_CACHE", "Purged ${cacheKeys.size} stale curated playlist cache entries")
+        }
+
         loadPlaylists()
         loadOnlinePlaylists()
     }
@@ -94,6 +104,18 @@ class PlaylistManager(
             playlistDao.insertTrackIntoPlaylist(
                 PlaylistTrackCrossRef(playlistId, trackId, maxIndex + 1)
             )
+        }
+    }
+
+    fun addTracksToPlaylist(playlistId: Long, trackIds: List<Long>) {
+        coroutineScope.launch(Dispatchers.IO) {
+            var maxIndex = playlistDao.getMaxOrderIndex(playlistId)
+            trackIds.forEach { trackId ->
+                maxIndex++
+                playlistDao.insertTrackIntoPlaylist(
+                    PlaylistTrackCrossRef(playlistId, trackId, maxIndex)
+                )
+            }
         }
     }
 
@@ -191,6 +213,29 @@ class PlaylistManager(
         }
     }
 
+    fun addTracksToOnlinePlaylist(playlistId: Long, tracks: List<TrackEntity>) {
+        coroutineScope.launch(Dispatchers.IO) {
+            val existing = onlinePlaylistDao.getOnlinePlaylistTracksSync(playlistId)
+            var nextOrder = existing.size
+            tracks.forEach { track ->
+                onlinePlaylistDao.insertOnlineTrack(
+                    OnlinePlaylistTrackEntity(
+                        onlinePlaylistId = playlistId,
+                        trackId = track.id,
+                        title = track.title,
+                        artist = track.artist,
+                        artworkUrl = track.artworkUrl,
+                        filePath = track.filePath,
+                        duration = track.duration,
+                        orderIndex = nextOrder++
+                    )
+                )
+            }
+            updateCachedPlaylistArtwork(playlistId)
+            markDirty()
+        }
+    }
+
     fun updateOnlinePlaylistDetails(playlistId: Long, name: String, description: String) {
         coroutineScope.launch(Dispatchers.IO) {
             onlinePlaylistDao.updateOnlinePlaylistDetails(playlistId, name, description)
@@ -247,8 +292,13 @@ class PlaylistManager(
     }
 
     suspend fun getCuratedPlaylistTracks(query: String): List<TrackEntity> {
-        val preferredLanguage = sharedPreferences.getString("preferred_language", "Telugu") ?: "Telugu"
-        val cacheKey = "curated_cache_" + preferredLanguage.lowercase().replace(Regex("[^a-z0-9]"), "_") + "_" + query.lowercase().replace(Regex("[^a-z0-9]"), "_")
+        val isBrowse = query.startsWith("browse:")
+        val preferredLanguage = if (isBrowse) "" else (sharedPreferences.getString("preferred_language", "Telugu") ?: "Telugu")
+        val cacheKey = if (isBrowse) {
+            "curated_cache_" + query.lowercase().replace(Regex("[^a-z0-9]"), "_")
+        } else {
+            "curated_cache_" + preferredLanguage.lowercase().replace(Regex("[^a-z0-9]"), "_") + "_" + query.lowercase().replace(Regex("[^a-z0-9]"), "_")
+        }
         val lastFetchedTime = sharedPreferences.getLong("${cacheKey}_time", 0L)
         val cachedJson = sharedPreferences.getString("${cacheKey}_json", null)
         val currentTime = System.currentTimeMillis()
@@ -275,7 +325,7 @@ class PlaylistManager(
                     )
                 }
                 if (cachedTracks.isNotEmpty()) {
-                    Log.d("NUCLEAR_CACHE", "Serving curated playlist '$query' ($preferredLanguage) from 24-hr local cache (0ms delay, ${cachedTracks.size} tracks)")
+                    Log.d("NUCLEAR_CACHE", "Serving curated playlist '$query' from 24-hr local cache (0ms delay, ${cachedTracks.size} tracks)")
                     return cachedTracks
                 }
             } catch (e: Exception) {
@@ -283,7 +333,7 @@ class PlaylistManager(
             }
         }
 
-        Log.d("NUCLEAR_CACHE", "Fetching fresh curated tracks for '$query' ($preferredLanguage) from API...")
+        Log.d("NUCLEAR_CACHE", "Fetching fresh curated tracks for '$query' from API...")
         val freshTracks = if (query.contains("top 50 global", ignoreCase = true)) {
             onlineRepository.fetchRealTop50GlobalCharts()
         } else {
