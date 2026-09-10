@@ -12,7 +12,7 @@ class BackupWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        val sharedPrefs = applicationContext.getSharedPreferences("music_player_prefs", Context.MODE_PRIVATE)
+        val sharedPrefs = applicationContext.getSharedPreferences("nuclear_prefs", Context.MODE_PRIVATE)
         if (!sharedPrefs.getBoolean("auto_cloud_backup", true)) {
             return Result.success()
         }
