@@ -151,22 +151,7 @@ class MainActivity : ComponentActivity() {
             var showBatteryDialog by remember { mutableStateOf(false) }
 
             val designSystem by playerViewModel.designSystem.collectAsState()
-            val dynamicNowPlayingEnabled by playerViewModel.dynamicNowPlayingEnabled.collectAsState()
             val playbackState by playerViewModel.playbackState.collectAsState()
-            val currentTracks = playerViewModel.getQueueTracks()
-            val currentTrack = remember(playbackState.currentTrackId, currentTracks) {
-                currentTracks.firstOrNull { it.id == playbackState.currentTrackId }
-            }
-
-            var dynamicArtworkColor by remember { mutableStateOf<androidx.compose.ui.graphics.Color?>(null) }
-            LaunchedEffect(currentTrack?.id, dynamicNowPlayingEnabled) {
-                if (dynamicNowPlayingEnabled && currentTrack != null) {
-                    val colors = com.akshay.musicplayer.ui.utils.PlaylistColorExtractor.extractGradientColors(context, listOf(currentTrack))
-                    dynamicArtworkColor = colors?.firstOrNull()
-                } else {
-                    dynamicArtworkColor = null
-                }
-            }
 
             LaunchedEffect(Unit) {
                 val nuclearPrefs = getSharedPreferences("nuclear_prefs", android.content.Context.MODE_PRIVATE)
@@ -184,8 +169,7 @@ class MainActivity : ComponentActivity() {
                 fontScaleOption = fontScaleOption,
                 cornerRadiusOption = cornerRadiusOption,
                 lyricsFontSizeOption = lyricsFontSizeOption,
-                designSystem = designSystem,
-                dynamicNowPlayingColor = dynamicArtworkColor
+                designSystem = designSystem
             ) {
                 if (showBatteryDialog) {
                     val accentColor = com.akshay.musicplayer.ui.theme.LocalAccentColor.current
