@@ -11,6 +11,7 @@ import com.akshay.musicplayer.media.player.PlayerEvent
 import com.akshay.musicplayer.ui.components.SleepTimerMode
 import com.akshay.musicplayer.ui.state.PlaybackState
 import com.akshay.musicplayer.ui.state.PlayerUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,6 +38,7 @@ import com.akshay.musicplayer.ui.viewmodel.managers.PlaylistManager
 import com.akshay.musicplayer.ui.viewmodel.managers.SpotifyImportManager
 import com.akshay.musicplayer.data.remote.SpotifyImportRepository
 import com.akshay.musicplayer.media.notification.NotificationHelper
+import com.akshay.musicplayer.ui.screens.SelectedOnlinePlaylist
 
 enum class LyricsFetchStatus {
     IDLE,
@@ -232,6 +234,16 @@ class PlayerViewModel(
     val skipIntroOutro = settingsManager.skipIntroOutro
     val skipNonMusicOffTopic = settingsManager.skipNonMusicOffTopic
 
+    // Audiophile & Lossless Settings
+    val activeAudioFormat = mediaPlayerController.activeAudioFormat()
+    val losslessStreamingEnabled = settingsManager.losslessStreamingEnabled
+    val losslessServerUrl = settingsManager.losslessServerUrl
+    val isStudioMasterClarityEnabled = settingsManager.isStudioMasterClarityEnabled
+    val isBitPerfectEnabled = settingsManager.isBitPerfectEnabled
+    val crossfadeEnabled = settingsManager.crossfadeEnabled
+    val crossfadeSeconds = settingsManager.crossfadeSeconds
+    val playerLayoutStyle = settingsManager.playerLayoutStyle
+
     fun setDarkMode(enabled: Boolean) = settingsManager.setDarkMode(enabled)
     fun setThemeMode(mode: String) = settingsManager.setThemeMode(mode)
     fun setUsePureBlack(enabled: Boolean) = settingsManager.setUsePureBlack(enabled)
@@ -259,6 +271,22 @@ class PlayerViewModel(
     fun setSkipInteraction(enabled: Boolean) = settingsManager.setSkipInteraction(enabled)
     fun setSkipIntroOutro(enabled: Boolean) = settingsManager.setSkipIntroOutro(enabled)
     fun setSkipNonMusicOffTopic(enabled: Boolean) = settingsManager.setSkipNonMusicOffTopic(enabled)
+
+    val audioEffectsController = com.akshay.musicplayer.media.player.AudioEffectsController.getInstance(com.akshay.musicplayer.AppContainer.getContext())
+
+    fun setLosslessStreamingEnabled(enabled: Boolean) = settingsManager.setLosslessStreamingEnabled(enabled)
+    fun setLosslessServerUrl(url: String) = settingsManager.setLosslessServerUrl(url)
+    fun setStudioMasterClarityEnabled(enabled: Boolean) {
+        settingsManager.setStudioMasterClarityEnabled(enabled)
+        audioEffectsController.setClarityEnabled(enabled)
+    }
+    fun setBitPerfectEnabled(enabled: Boolean) {
+        settingsManager.setBitPerfectEnabled(enabled)
+        audioEffectsController.setBitPerfectEnabled(enabled)
+    }
+    fun setCrossfadeEnabled(enabled: Boolean) = settingsManager.setCrossfadeEnabled(enabled)
+    fun setCrossfadeSeconds(seconds: Int) = settingsManager.setCrossfadeSeconds(seconds)
+    fun setPlayerLayoutStyle(style: String) = settingsManager.setPlayerLayoutStyle(style)
 
     val searchQuery = searchManager.searchQuery
     val searchCategory = searchManager.searchCategory
@@ -294,7 +322,96 @@ class PlayerViewModel(
                     _selectedArtistPage.value = page
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("PlayerViewModel", "Error loading artist $browseId", e)
+            } finally {
+                _isLoadingArtistPage.value = false
+            }
+        }
+    }
+
+    fun openArtistByName(artistName: String) {
+        val cleanName = artistName.trim().removeSuffix(" - Topic")
+        if (cleanName.isBlank()) return
+        loadArtistJob?.cancel()
+        _isLoadingArtistPage.value = true
+        _selectedArtistPage.value = null
+        loadArtistJob = viewModelScope.launch {
+            try {
+                // 1. Search online artists by cleanName
+                var artists = onlineRepository.searchArtists(cleanName)
+                var matchedArtist = artists.firstOrNull { it.name.equals(cleanName, ignoreCase = true) }
+                    ?: artists.firstOrNull { it.name.contains(cleanName, ignoreCase = true) }
+                    ?: artists.firstOrNull()
+
+                // 2. If not found, try extracting primary artist before comma, &, feat, ft
+                val primaryArtist = cleanName.split(Regex("[,&]|\\bfeat\\.?\\b|\\bft\\.?\\b", RegexOption.IGNORE_CASE)).firstOrNull()?.trim() ?: cleanName
+                if (matchedArtist == null && primaryArtist.isNotBlank() && !primaryArtist.equals(cleanName, ignoreCase = true)) {
+                    artists = onlineRepository.searchArtists(primaryArtist)
+                    matchedArtist = artists.firstOrNull { it.name.equals(primaryArtist, ignoreCase = true) }
+                        ?: artists.firstOrNull { it.name.contains(primaryArtist, ignoreCase = true) }
+                        ?: artists.firstOrNull()
+                }
+
+                if (matchedArtist != null && matchedArtist.id.isNotBlank()) {
+                    val page = onlineRepository.fetchArtistPage(matchedArtist.id)
+                    if (page != null) {
+                        _selectedArtistPage.value = page
+                    } else {
+                        _selectedArtistPage.value = com.akshay.musicplayer.data.remote.innertube.InnerTubeArtistPage(
+                            id = matchedArtist.id,
+                            name = matchedArtist.name,
+                            thumbnailUrl = matchedArtist.thumbnailUrl,
+                            bannerUrl = matchedArtist.thumbnailUrl
+                        )
+                    }
+                } else {
+                    val targetQuery = if (primaryArtist.isNotBlank()) primaryArtist else cleanName
+                    val tracks = onlineRepository.searchOnlineTracks(targetQuery)
+                    val firstTrack = tracks.firstOrNull()
+                    _selectedArtistPage.value = com.akshay.musicplayer.data.remote.innertube.InnerTubeArtistPage(
+                        id = "",
+                        name = targetQuery,
+                        thumbnailUrl = firstTrack?.artworkUrl,
+                        bannerUrl = firstTrack?.artworkUrl,
+                        topSongs = tracks.map { track ->
+                            com.akshay.musicplayer.data.remote.innertube.InnerTubeTrack(
+                                videoId = onlineRepository.extractVideoId(track),
+                                title = track.title,
+                                artist = track.artist,
+                                durationSec = (track.duration / 1000).toInt(),
+                                artworkUrl = track.artworkUrl ?: ""
+                            )
+                        }
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e("PlayerViewModel", "Error resolving artist '$cleanName'", e)
+                val targetQuery = cleanName.split(Regex("[,&]|\\bfeat\\.?\\b|\\bft\\.?\\b", RegexOption.IGNORE_CASE)).firstOrNull()?.trim() ?: cleanName
+                val fallbackTracks = try {
+                    onlineRepository.searchOnlineTracks(targetQuery)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                if (!isActive) return@launch
+                _selectedArtistPage.value = com.akshay.musicplayer.data.remote.innertube.InnerTubeArtistPage(
+                    id = "",
+                    name = targetQuery,
+                    thumbnailUrl = fallbackTracks.firstOrNull()?.artworkUrl,
+                    bannerUrl = fallbackTracks.firstOrNull()?.artworkUrl,
+                    topSongs = fallbackTracks.map { track ->
+                        com.akshay.musicplayer.data.remote.innertube.InnerTubeTrack(
+                            videoId = onlineRepository.extractVideoId(track),
+                            title = track.title,
+                            artist = track.artist,
+                            durationSec = (track.duration / 1000).toInt(),
+                            artworkUrl = track.artworkUrl ?: ""
+                        )
+                    }
+                )
             } finally {
                 _isLoadingArtistPage.value = false
             }
@@ -582,6 +699,71 @@ class PlayerViewModel(
     private val _playlistTrackCount = MutableStateFlow(0)
     val playlistTrackCount: StateFlow<Int> = _playlistTrackCount.asStateFlow()
 
+    private val _currentPlayingPlaylist = MutableStateFlow<SelectedOnlinePlaylist?>(null)
+    val currentPlayingPlaylist: StateFlow<SelectedOnlinePlaylist?> = _currentPlayingPlaylist.asStateFlow()
+
+    private val _selectedOnlinePlaylist = MutableStateFlow<SelectedOnlinePlaylist?>(null)
+    val selectedOnlinePlaylist: StateFlow<SelectedOnlinePlaylist?> = _selectedOnlinePlaylist.asStateFlow()
+
+    fun setSelectedOnlinePlaylist(pl: SelectedOnlinePlaylist?) {
+        _selectedOnlinePlaylist.value = pl
+    }
+
+    fun closeSelectedOnlinePlaylist() {
+        _selectedOnlinePlaylist.value = null
+    }
+
+    fun openAlbumForCurrentTrack(track: TrackEntity, onOpened: () -> Unit = {}) {
+        val directAlbumId = track.albumBrowseId?.takeIf { it.isNotBlank() }
+        if (directAlbumId != null) {
+            val albumTitle = track.album.takeIf {
+                !it.isNullOrBlank() && it != "<unknown>" && it != "YouTube Music" && it != "Music Video" && it != "Curated Playlist"
+            } ?: "Album"
+            _selectedOnlinePlaylist.value = SelectedOnlinePlaylist(
+                id = directAlbumId,
+                title = albumTitle,
+                subtitle = track.artist,
+                artworkUrl = track.artworkUrl
+            )
+            onOpened()
+            return
+        }
+
+        val activePl = _currentPlayingPlaylist.value
+        if (activePl != null) {
+            _selectedOnlinePlaylist.value = activePl
+            onOpened()
+            return
+        }
+
+        val albumName = track.album.takeIf {
+            !it.isNullOrBlank() && it != "<unknown>" && it != "YouTube Music" && it != "Music Video" && it != "Curated Playlist"
+        } ?: return
+
+        viewModelScope.launch {
+            try {
+                val query = "$albumName ${track.artist}".trim()
+                val albums = onlineRepository.searchPlaylists(query, "EgWKAQIYAWoSEAQQCRADEAUQEBAKEBUQERAO")
+                val matched = albums.firstOrNull { it.title.equals(albumName, ignoreCase = true) }
+                    ?: albums.firstOrNull { it.title.contains(albumName, ignoreCase = true) }
+
+                if (matched != null) {
+                    _selectedOnlinePlaylist.value = SelectedOnlinePlaylist(
+                        id = matched.id,
+                        title = matched.title,
+                        subtitle = matched.subtitle,
+                        artworkUrl = matched.artworkUrl
+                    )
+                    onOpened()
+                } else {
+                    Log.w("NUCLEAR_ALBUM", "No matching album found for query '$query' (album '$albumName')")
+                }
+            } catch (e: Exception) {
+                Log.e("NUCLEAR_ALBUM", "Failed to open album for track '${track.title}': ${e.message}")
+            }
+        }
+    }
+
     /** Read the restored track index synchronously — used for initial pager page */
     fun getRestoredTrackIndex(): Int {
         val lastTrackId = sharedPreferences.getLong("last_track_id", -1L)
@@ -773,10 +955,15 @@ class PlayerViewModel(
 
 
 
-    fun playOnlinePlaylist(tracks: List<TrackEntity>, startIndex: Int = 0) {
+    fun playOnlinePlaylist(
+        tracks: List<TrackEntity>,
+        startIndex: Int = 0,
+        playlistInfo: SelectedOnlinePlaylist? = null
+    ) {
         if (tracks.isEmpty()) return
         _isPlaylistContext.value = true
         _playlistTrackCount.value = tracks.size
+        _currentPlayingPlaylist.value = playlistInfo
         playQueue(tracks, startIndex)
     }
 
@@ -1412,7 +1599,10 @@ class PlayerViewModel(
                 val isIntroAtStart = (seg.category == "intro" || seg.category == "music_offtopic") && seg.startMs <= 1500L
 
                 if (isOutro && currentPositionMs in (seg.startMs - 300L)..(seg.endMs + 1000L)) {
+                    if (lastSkippedSegmentEndMs == seg.endMs) continue
                     lastSponsorActionTime = now
+                    lastSkippedSegmentEndMs = seg.endMs
+                    activeSponsorSegments = emptyList()
                     Log.d("NUCLEAR_SPONSOR", "Auto-skipping outro segment (${seg.category}) from ${seg.startMs}ms to ${seg.endMs}ms for '${track.title}' -> handling track completion")
                     handleTrackCompletion()
                     break
@@ -1462,6 +1652,20 @@ class PlayerViewModel(
                         currentTracks = nList
                         mediaPlayerController.updateTrackInQueue(nextIndex, resolvedNext)
                     }
+                }
+                val vid = onlineRepository.extractVideoId(resolvedNext).ifBlank { resolvedNext.filePath.removePrefix("online:") }
+                if (vid.isNotBlank() && vid.length == 11) {
+                    onlineRepository.resolveStreamUrl(vid, com.akshay.musicplayer.AppContainer.getContext())
+                }
+            }
+        } else {
+            val vid = onlineRepository.extractVideoId(nextTrack).ifBlank { nextTrack.filePath.removePrefix("online:") }
+            if (vid.isNotBlank() && vid.length == 11 && lastPrefetchedNextIndex != nextIndex) {
+                lastPrefetchedNextIndex = nextIndex
+                activeNextStreamJob?.cancel()
+                activeNextStreamJob = viewModelScope.launch(Dispatchers.IO) {
+                    Log.d("NUCLEAR_QUEUE", "Warming stream URL for next track at index $nextIndex: ${nextTrack.title} ($vid)")
+                    onlineRepository.resolveStreamUrl(vid, com.akshay.musicplayer.AppContainer.getContext())
                 }
             }
         }
@@ -1720,7 +1924,16 @@ class PlayerViewModel(
 
 
 
+    private var lastTrackCompletionTime: Long = 0L
+
     private fun handleTrackCompletion() {
+        val now = System.currentTimeMillis()
+        if (now - lastTrackCompletionTime < 1500L) {
+            Log.d("NUCLEAR_SYNC", "Ignoring duplicate rapid track completion within 1.5s")
+            return
+        }
+        lastTrackCompletionTime = now
+
         val currentIdx = getCurrentTrackIndex()
 
         val currentTrackId = _playbackState.value.currentTrackId
@@ -1909,6 +2122,7 @@ class PlayerViewModel(
         } else {
             _isPlaylistContext.value = false
             _playlistTrackCount.value = 0
+            _currentPlayingPlaylist.value = null
         }
         originalUnshuffledTracks = null
         val target = if (startIndex in tracks.indices) tracks[startIndex] else null
@@ -1946,6 +2160,7 @@ class PlayerViewModel(
         cancelRestoration()
         _isPlaylistContext.value = false
         _playlistTrackCount.value = 0
+        _currentPlayingPlaylist.value = null
         if (_repeatMode.value == Player.REPEAT_MODE_ALL) {
             _repeatMode.value = Player.REPEAT_MODE_OFF
             mediaPlayerController.setRepeatMode(Player.REPEAT_MODE_OFF)
@@ -2018,11 +2233,12 @@ class PlayerViewModel(
                 _playlistTrackCount.value = 0
             }
 
+            // Immediately cut off playback of previous track while switching to next track
+            mediaPlayerController.pause()
+
             val isUnresolvedOrExpired = track.filePath.startsWith("online:") &&
                     (track.filePath.removePrefix("online:").contains(" ") || track.filePath.removePrefix("online:").length != 11)
             if (isUnresolvedOrExpired) {
-                // Immediately cut off playback of previous track while resolving new track
-                mediaPlayerController.pause()
                 Log.d("NUCLEAR_SYNC", "ViewModel playTrackAtIndex: track at index $index is search query, resolving first...")
                 _resolvingTrackTitle.value = track.title
                 _isResolvingTrack.value = true
@@ -2228,10 +2444,10 @@ class PlayerViewModel(
         playQueue(shuffled, 0)
     }
 
-    fun playOnlineShuffle(tracks: List<TrackEntity>) {
+    fun playOnlineShuffle(tracks: List<TrackEntity>, playlistInfo: SelectedOnlinePlaylist? = null) {
         if (tracks.isEmpty()) return
         val shuffled = tracks.shuffled()
-        playOnlinePlaylist(shuffled, 0)
+        playOnlinePlaylist(shuffled, 0, playlistInfo)
     }
 
     fun startMix(tracks: List<TrackEntity>) {
