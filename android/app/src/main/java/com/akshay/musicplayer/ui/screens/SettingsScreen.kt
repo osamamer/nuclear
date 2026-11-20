@@ -1347,7 +1347,7 @@ fun SettingsScreen(
                         }
 
                         Text(
-                            text = "Nuclear Player $appVersionName • Open Source MIT",
+                            text = "Nuclear $appVersionName • Open Source MIT",
                             color = textSub.copy(alpha = 0.6f),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium

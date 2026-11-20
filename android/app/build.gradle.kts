@@ -20,7 +20,7 @@ fun getGitCommitSha(): String {
 }
 
 // Light profiles: each name becomes a separate app ("Nuclear Calm", ID com.akshay.musicplayer.profile.calm)
-// that only plays the playlists chosen for it in the full Nuclear. Override with -PnuclearLightProfiles=calm,focus.
+// that only plays the playlists chosen for it in the full Nuclear app. Override with -PnuclearLightProfiles=calm,focus.
 val lightProfiles = (findProperty("nuclearLightProfiles") as String? ?: "calm")
     .split(",").map { it.trim() }.filter { it.matches(Regex("[a-z][a-z0-9]*")) }
 

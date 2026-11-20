@@ -48,7 +48,7 @@ class LightProfileProvider : ContentProvider() {
     }
 }
 
-/** Run by a light profile app: copies its playlists from the full Nuclear, keeping the last copy if that fails. */
+/** Run by a light profile app: copies its playlists from the full Nuclear app, keeping the last copy if that fails. */
 object LightProfileSync {
     private const val TAG = "LightProfileSync"
 
@@ -63,7 +63,7 @@ object LightProfileSync {
             LightProfileSnapshot.apply(AppDatabase.getDatabase(context), snapshot)
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Could not read light profile $profile from the full Nuclear", e)
+            Log.e(TAG, "Could not read light profile $profile from the full Nuclear app", e)
             false
         }
     }

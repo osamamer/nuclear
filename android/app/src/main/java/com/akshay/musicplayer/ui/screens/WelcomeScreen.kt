@@ -162,7 +162,7 @@ fun WelcomeScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_logo),
-                        contentDescription = "Music Logo",
+                        contentDescription = "Nuclear logo",
                         modifier = Modifier.size(54.dp)
                     )
 

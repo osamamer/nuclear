@@ -6,7 +6,7 @@ import com.akshay.musicplayer.BuildConfig
 /**
  * Light profiles are separate installs of Nuclear (one product flavor each, with its own
  * application ID) that only show the playlists chosen for them in the full app. Being separate
- * packages, app blockers such as Claritard limit them independently of the full Nuclear.
+ * packages, app blockers such as Claritard limit them independently of the full Nuclear app.
  */
 object LightProfiles {
     const val MAIN_PACKAGE = "com.akshay.musicplayer"

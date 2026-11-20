@@ -155,7 +155,7 @@ private fun PlaylistList(
             Spacer(Modifier.height(4.dp))
             val note = when {
                 isSyncing -> "Fetching your playlists from Nuclear…"
-                syncFailed -> "Couldn't reach the full Nuclear; showing the playlists from last time."
+                syncFailed -> "Couldn't reach the full Nuclear app. Showing the playlists from last time."
                 playlists.isEmpty() -> "No playlists yet. Choose some in Nuclear → Settings → Light profiles."
                 else -> "Only the playlists chosen for this profile."
             }
