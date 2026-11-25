@@ -195,7 +195,7 @@ exports[`FavoriteTracks view > (Snapshot) renders with tracks 1`] = `
                       <input
                         class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-9 text-sm rounded-l border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                         data-headlessui-state=""
-                        id="input-:rn:"
+                        id="input-:rp:"
                         placeholder="Filter tracks"
                         type="text"
                         value=""
@@ -391,7 +391,7 @@ exports[`FavoriteTracks view > (Snapshot) renders with tracks 1`] = `
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rq:"
+                                id=":ru:"
                                 type="button"
                               >
                                 <svg
@@ -558,7 +558,7 @@ exports[`FavoriteTracks view > (Snapshot) renders with tracks 1`] = `
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rs:"
+                                id=":r10:"
                                 type="button"
                               >
                                 <svg

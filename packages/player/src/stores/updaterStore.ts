@@ -7,6 +7,8 @@ import { errorMessage } from '../utils/errorMessage';
 import { reportError } from '../utils/logging';
 import { getSetting } from './settingsStore';
 
+export type UpdateCheckResult = 'available' | 'upToDate' | 'failed' | 'skipped';
+
 type UpdaterState = {
   isUpdateAvailable: boolean;
   updateInfo: Update | null;
@@ -17,7 +19,9 @@ type UpdaterState = {
   isReadyToRestart: boolean;
   downloadProgress: number;
   error: string | null;
-  checkForUpdate: () => Promise<void>;
+  checkForUpdate: (options?: {
+    manual?: boolean;
+  }) => Promise<UpdateCheckResult>;
   downloadUpdate: () => Promise<void>;
   restartToUpdate: () => Promise<void>;
 };
@@ -33,10 +37,10 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   downloadProgress: 0,
   error: null,
 
-  checkForUpdate: async () => {
+  checkForUpdate: async (options) => {
     const checkEnabled = getSetting('core.updates.checkForUpdates');
-    if (checkEnabled === false) {
-      return;
+    if (checkEnabled === false && !options?.manual) {
+      return 'skipped';
     }
 
     set({ isChecking: true, error: null });
@@ -55,7 +59,9 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         if (autoInstall === true) {
           await get().downloadUpdate();
         }
+        return 'available';
       }
+      return 'upToDate';
     } catch (error) {
       const message = errorMessage(error);
 
@@ -65,6 +71,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         lastChecked: new Date(),
         error: errorMessage(error),
       });
+      return 'failed';
     }
   },
 

@@ -1,5 +1,5 @@
 import { relaunch } from '@tauri-apps/plugin-process';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUpdaterStore } from '../stores/updaterStore';
@@ -94,5 +94,65 @@ describe('Update badge', () => {
     await UpdateWrapper.badge.click();
 
     expect(relaunch).toHaveBeenCalledOnce();
+  });
+});
+
+describe('App context menu: check for updates', () => {
+  it('tells the user they are up to date', async () => {
+    UpdateWrapper.seedCheckResult(null);
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.appContextMenu.checkForUpdates();
+
+    expect(
+      await UpdateWrapper.toast.findByText("You're on the latest version"),
+    ).toBeInTheDocument();
+  });
+
+  it('checks even when automatic update checks are disabled', async () => {
+    UpdateWrapper.setChecksEnabled(false);
+    UpdateWrapper.seedCheckResult(null);
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.appContextMenu.checkForUpdates();
+
+    expect(
+      await UpdateWrapper.toast.findByText("You're on the latest version"),
+    ).toBeInTheDocument();
+  });
+
+  it('offers to install a found update and then to restart', async () => {
+    UpdateWrapper.setAutoInstall(false);
+    const update = UpdateWrapper.createUpdate('2.0.0');
+    UpdateWrapper.seedCheckResult(update);
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.appContextMenu.checkForUpdates();
+    expect(
+      await UpdateWrapper.toast.findByText('Version 2.0.0 is available'),
+    ).toBeInTheDocument();
+
+    await UpdateWrapper.toast.clickAction('Install');
+    expect(
+      await UpdateWrapper.toast.findByText(
+        'Update installed. Restart Nuclear to finish.',
+      ),
+    ).toBeInTheDocument();
+
+    await UpdateWrapper.toast.clickAction('Restart');
+    await waitFor(() => expect(relaunch).toHaveBeenCalledOnce());
+  });
+
+  it('shows the error when the check fails', async () => {
+    UpdateWrapper.seedCheckFailure('network down');
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.appContextMenu.checkForUpdates();
+
+    expect(
+      await UpdateWrapper.toast.findByText(
+        "Couldn't check for updates: network down",
+      ),
+    ).toBeInTheDocument();
   });
 });

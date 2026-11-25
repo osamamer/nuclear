@@ -4,6 +4,7 @@ export * from './Box';
 export * from './Button';
 export * from './Card';
 export * from './CardsRow';
+export * from './ContextMenu';
 export * from './CopyButton';
 export * from './CountdownBubble';
 export * from './Dialog';

@@ -1443,6 +1443,16 @@ exports[`Search view > (Snapshot) renders the search view 1`] = `
       data-react-aria-top-layer="true"
       tabindex="-1"
     />
+    <span
+      aria-expanded="false"
+      aria-haspopup="menu"
+      aria-hidden="true"
+      class="pointer-events-none fixed size-0"
+      data-state="closed"
+      id="radix-:rc:"
+      style="left: 0px; top: 0px;"
+      type="button"
+    />
   </div>
 </DocumentFragment>
 `;

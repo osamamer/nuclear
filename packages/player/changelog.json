@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-25T00:00",
+    "description": "Right-click anywhere in Nuclear to check for updates manually. It works even when automatic checks are off, and you can install and restart straight from the notification.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Updates", "color": "green" }]
+  },
+  {
     "date": "2026-11-22T00:00",
     "description": "Open provider playlist search results in Nuclear when a playlist plugin supports them. Results with a web link can also open in your browser when no import plugin is available.",
     "type": "fix",
