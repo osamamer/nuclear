@@ -19,16 +19,16 @@ export const UpdateWrapper = {
     return result;
   },
 
-  appContextMenu: {
+  headerMenu: {
+    get button() {
+      return screen.getByTestId('header-menu-button');
+    },
     async open() {
-      await user.pointer({
-        keys: '[MouseRight]',
-        target: screen.getByTestId('sidebar-toggle-right'),
-      });
-      await screen.findByTestId('context-menu');
+      await user.click(this.button);
+      await screen.findByTestId('action-menu');
     },
     get checkForUpdatesItem() {
-      return screen.getByTestId('app-context-menu-check-for-updates');
+      return screen.getByTestId('header-menu-check-for-updates');
     },
     async checkForUpdates() {
       await this.open();

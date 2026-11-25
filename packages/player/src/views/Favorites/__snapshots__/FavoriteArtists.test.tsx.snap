@@ -213,7 +213,7 @@ exports[`FavoriteArtists view > (Snapshot) renders with artists 1`] = `
                               aria-expanded="false"
                               class="cursor-pointer"
                               data-headlessui-state=""
-                              id="headlessui-popover-button-:rr:"
+                              id="headlessui-popover-button-:rt:"
                             >
                               <button
                                 aria-label="More actions"
@@ -379,7 +379,7 @@ exports[`FavoriteArtists view > (Snapshot) renders with artists 1`] = `
                               aria-expanded="false"
                               class="cursor-pointer"
                               data-headlessui-state=""
-                              id="headlessui-popover-button-:rv:"
+                              id="headlessui-popover-button-:r11:"
                             >
                               <button
                                 aria-label="More actions"

@@ -24,7 +24,12 @@ type UpdaterState = {
   }) => Promise<UpdateCheckResult>;
   downloadUpdate: () => Promise<void>;
   restartToUpdate: () => Promise<void>;
+  startPeriodicChecks: () => void;
 };
+
+export const UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
+
+let periodicCheckTimer: ReturnType<typeof setInterval> | null = null;
 
 export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   isUpdateAvailable: false,
@@ -40,6 +45,11 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   checkForUpdate: async (options) => {
     const checkEnabled = getSetting('core.updates.checkForUpdates');
     if (checkEnabled === false && !options?.manual) {
+      return 'skipped';
+    }
+
+    const { isChecking, isDownloading, isReadyToRestart } = get();
+    if (isChecking || isDownloading || isReadyToRestart) {
       return 'skipped';
     }
 
@@ -112,6 +122,15 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         error: message,
       });
     }
+  },
+
+  startPeriodicChecks: () => {
+    if (periodicCheckTimer !== null) {
+      return;
+    }
+    periodicCheckTimer = setInterval(() => {
+      void get().checkForUpdate();
+    }, UPDATE_CHECK_INTERVAL_MS);
   },
 
   restartToUpdate: async () => {

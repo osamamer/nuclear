@@ -1,6 +1,6 @@
-import { ContextMenuWrapper as Wrapper } from './ContextMenu.test-wrapper';
+import { ActionMenuWrapper as Wrapper } from './ActionMenu.test-wrapper';
 
-describe('ContextMenu', () => {
+describe('ActionMenu', () => {
   it('(Snapshot) renders items when opened', async () => {
     Wrapper.mount([
       { label: 'Check for updates', onSelect: () => {} },
@@ -10,7 +10,7 @@ describe('ContextMenu', () => {
     expect(document.body).toMatchSnapshot();
   });
 
-  it('is closed until the area is right-clicked', () => {
+  it('is closed until the trigger is clicked', () => {
     Wrapper.mount([{ label: 'Check for updates', onSelect: () => {} }]);
     expect(Wrapper.menu).not.toBeInTheDocument();
   });

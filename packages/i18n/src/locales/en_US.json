@@ -458,6 +458,7 @@
     "downloading": "Downloading... {{progress}}%",
     "clickToRestart": "Click to restart",
     "checkForUpdates": "Check for updates",
+    "moreOptions": "More options",
     "checking": "Checking for updates...",
     "upToDate": "You're on the latest version",
     "updateFound": "Version {{version}} is available",

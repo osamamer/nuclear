@@ -1,7 +1,7 @@
 import { check, Update } from '@tauri-apps/plugin-updater';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useUpdaterStore } from './updaterStore';
+import { UPDATE_CHECK_INTERVAL_MS, useUpdaterStore } from './updaterStore';
 
 vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(),
@@ -98,6 +98,32 @@ describe('useUpdaterStore', () => {
 
       const state = useUpdaterStore.getState();
       expect(state.error).toBe(null);
+    });
+  });
+
+  describe('startPeriodicChecks', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('checks again every interval, but not while a download is running', async () => {
+      vi.useFakeTimers();
+      vi.mocked(check).mockResolvedValue(null);
+
+      useUpdaterStore.getState().startPeriodicChecks();
+      useUpdaterStore.getState().startPeriodicChecks();
+      expect(check).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL_MS);
+      expect(check).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL_MS);
+      expect(check).toHaveBeenCalledTimes(2);
+
+      useUpdaterStore.setState({ isDownloading: true });
+      await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL_MS);
+      expect(check).toHaveBeenCalledTimes(2);
+      useUpdaterStore.setState({ isDownloading: false });
     });
   });
 });

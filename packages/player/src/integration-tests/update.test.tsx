@@ -97,12 +97,12 @@ describe('Update badge', () => {
   });
 });
 
-describe('App context menu: check for updates', () => {
+describe('Header menu: check for updates', () => {
   it('tells the user they are up to date', async () => {
     UpdateWrapper.seedCheckResult(null);
     await UpdateWrapper.mount();
 
-    await UpdateWrapper.appContextMenu.checkForUpdates();
+    await UpdateWrapper.headerMenu.checkForUpdates();
 
     expect(
       await UpdateWrapper.toast.findByText("You're on the latest version"),
@@ -114,7 +114,7 @@ describe('App context menu: check for updates', () => {
     UpdateWrapper.seedCheckResult(null);
     await UpdateWrapper.mount();
 
-    await UpdateWrapper.appContextMenu.checkForUpdates();
+    await UpdateWrapper.headerMenu.checkForUpdates();
 
     expect(
       await UpdateWrapper.toast.findByText("You're on the latest version"),
@@ -127,7 +127,7 @@ describe('App context menu: check for updates', () => {
     UpdateWrapper.seedCheckResult(update);
     await UpdateWrapper.mount();
 
-    await UpdateWrapper.appContextMenu.checkForUpdates();
+    await UpdateWrapper.headerMenu.checkForUpdates();
     expect(
       await UpdateWrapper.toast.findByText('Version 2.0.0 is available'),
     ).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe('App context menu: check for updates', () => {
     UpdateWrapper.seedCheckFailure('network down');
     await UpdateWrapper.mount();
 
-    await UpdateWrapper.appContextMenu.checkForUpdates();
+    await UpdateWrapper.headerMenu.checkForUpdates();
 
     expect(
       await UpdateWrapper.toast.findByText(

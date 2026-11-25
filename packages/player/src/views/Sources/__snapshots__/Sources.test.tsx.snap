@@ -221,6 +221,48 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
               </svg>
             </span>
           </button>
+          <button
+            aria-expanded="false"
+            aria-haspopup="menu"
+            aria-label="More options"
+            class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-8 justify-center"
+            data-headlessui-state=""
+            data-state="closed"
+            data-testid="header-menu-button"
+            id="radix-:r7:"
+            title="More options"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-ellipsis-vertical"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="1"
+              />
+              <circle
+                cx="12"
+                cy="5"
+                r="1"
+              />
+              <circle
+                cx="12"
+                cy="19"
+                r="1"
+              />
+            </svg>
+          </button>
         </div>
       </header>
     </div>
@@ -732,7 +774,7 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
                       aria-expanded="false"
                       class="cursor-pointer"
                       data-headlessui-state=""
-                      id="headlessui-popover-button-:r9:"
+                      id="headlessui-popover-button-:rb:"
                     >
                       <button
                         aria-label="Customize sidebar"
@@ -871,7 +913,7 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
                               aria-haspopup="listbox"
                               class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background hover:bg-primary/10 px-3 py-2 text-sm"
                               data-headlessui-state=""
-                              id="select-:rb:"
+                              id="select-:rd:"
                               type="button"
                             >
                               <span
@@ -948,7 +990,7 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
                               data-disabled=""
                               data-headlessui-state="disabled"
                               disabled=""
-                              id="select-:ri:"
+                              id="select-:rk:"
                               type="button"
                             >
                               <span
@@ -1812,13 +1854,13 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
                       </div>
                     </div>
                     <input
-                      aria-labelledby=":rp:-label"
+                      aria-labelledby=":rr:-label"
                       aria-valuemax="100"
                       aria-valuemin="0"
                       aria-valuenow="100"
                       aria-valuetext="100"
                       class="absolute inset-0 z-[1] w-full cursor-pointer appearance-none opacity-0 h-4"
-                      id=":rp:"
+                      id=":rr:"
                       max="100"
                       min="0"
                       step="1"
@@ -1843,16 +1885,6 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
       aria-relevant="additions text"
       data-react-aria-top-layer="true"
       tabindex="-1"
-    />
-    <span
-      aria-expanded="false"
-      aria-haspopup="menu"
-      aria-hidden="true"
-      class="pointer-events-none fixed size-0"
-      data-state="closed"
-      id="radix-:rq:"
-      style="left: 0px; top: 0px;"
-      type="button"
     />
   </div>
 </DocumentFragment>

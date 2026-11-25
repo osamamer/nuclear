@@ -15,12 +15,11 @@ import {
   SettingsIcon,
   UserIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import {
   cn,
-  ContextMenuPosition,
   PlayerShell,
   PlayerWorkspace,
   RouteTransition,
@@ -29,7 +28,6 @@ import {
   Toaster,
 } from '@nuclearplayer/ui';
 
-import { ConnectedAppContextMenu } from '../components/ConnectedAppContextMenu';
 import { ConnectedPlayerBar } from '../components/ConnectedPlayerBar';
 import {
   ConnectedQueuePanel,
@@ -87,8 +85,6 @@ const RootComponent = () => {
   const openSettings = useSettingsModalStore((state) => state.open);
   const isStartingUp = useStartupStore((state) => state.isStartingUp);
   const isRefusalShaking = useSkipFeedback();
-  const [appMenuPosition, setAppMenuPosition] =
-    useState<ContextMenuPosition | null>(null);
   const isLight = useIsLightProfile();
   useKeepLightProfileOnPlaylists(isLight);
   const allSidebarItems = [
@@ -164,10 +160,7 @@ const RootComponent = () => {
   return (
     <PlayerShell
       className={isRefusalShaking ? 'blacklist-refusal-shake' : undefined}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        setAppMenuPosition({ x: event.clientX, y: event.clientY });
-      }}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <GlobalShortcuts />
       <div>
@@ -286,10 +279,6 @@ const RootComponent = () => {
       <ConnectedSkipCountdownBubbles />
       <ConnectedVersionPicker />
       <Toaster />
-      <ConnectedAppContextMenu
-        position={appMenuPosition}
-        onClose={() => setAppMenuPosition(null)}
-      />
       {!isLight && <ConnectedSettingsModal />}
       <DevTools />
     </PlayerShell>
