@@ -599,6 +599,14 @@
         "title": "Skip duration",
         "description": "Number of seconds to skip forward/backward"
       },
+      "skipWaitSeconds": {
+        "title": "Skip wait",
+        "description": "Seconds to wait, or stay paused, before you can skip a song"
+      },
+      "freeSkipPercent": {
+        "title": "Free skip threshold",
+        "description": "Percentage of a song you need to really play before skipping is allowed right away"
+      },
       "crossfadeMs": {
         "title": "Crossfade",
         "description": "Crossfade duration between tracks in milliseconds"

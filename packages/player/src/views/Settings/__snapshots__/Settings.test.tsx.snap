@@ -1628,7 +1628,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       for="input-:r1n:"
                                       id="input-:r1n:-label"
                                     >
-                                      Crossfade
+                                      Skip wait
                                     </label>
                                     <input
                                       class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1636,13 +1636,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       id="input-:r1n:"
                                       inputmode="numeric"
                                       type="number"
-                                      value="0"
+                                      value="10"
                                     />
                                     <p
                                       class="text-foreground/60 text-sm select-none"
                                       id="input-:r1n:-description"
                                     >
-                                      Crossfade duration between tracks in milliseconds
+                                      Seconds to wait, or stay paused, before you can skip a song
                                     </p>
                                   </div>
                                   <div
@@ -1653,7 +1653,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       for="input-:r1p:"
                                       id="input-:r1p:-label"
                                     >
-                                      Stream expiry time
+                                      Free skip threshold
                                     </label>
                                     <input
                                       class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1661,13 +1661,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       id="input-:r1p:"
                                       inputmode="numeric"
                                       type="number"
-                                      value="3600000"
+                                      value="50"
                                     />
                                     <p
                                       class="text-foreground/60 text-sm select-none"
                                       id="input-:r1p:-description"
                                     >
-                                      How long before a resolved stream URL is considered expired and needs re-resolution
+                                      Percentage of a song you need to really play before skipping is allowed right away
                                     </p>
                                   </div>
                                   <div
@@ -1678,7 +1678,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       for="input-:r1r:"
                                       id="input-:r1r:-label"
                                     >
-                                      Stream resolution retries
+                                      Crossfade
                                     </label>
                                     <input
                                       class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1686,11 +1686,61 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       id="input-:r1r:"
                                       inputmode="numeric"
                                       type="number"
-                                      value="3"
+                                      value="0"
                                     />
                                     <p
                                       class="text-foreground/60 text-sm select-none"
                                       id="input-:r1r:-description"
+                                    >
+                                      Crossfade duration between tracks in milliseconds
+                                    </p>
+                                  </div>
+                                  <div
+                                    class="flex w-full flex-col gap-2"
+                                  >
+                                    <label
+                                      class="text-foreground text-sm font-semibold"
+                                      for="input-:r1t:"
+                                      id="input-:r1t:-label"
+                                    >
+                                      Stream expiry time
+                                    </label>
+                                    <input
+                                      class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                      data-headlessui-state=""
+                                      id="input-:r1t:"
+                                      inputmode="numeric"
+                                      type="number"
+                                      value="3600000"
+                                    />
+                                    <p
+                                      class="text-foreground/60 text-sm select-none"
+                                      id="input-:r1t:-description"
+                                    >
+                                      How long before a resolved stream URL is considered expired and needs re-resolution
+                                    </p>
+                                  </div>
+                                  <div
+                                    class="flex w-full flex-col gap-2"
+                                  >
+                                    <label
+                                      class="text-foreground text-sm font-semibold"
+                                      for="input-:r1v:"
+                                      id="input-:r1v:-label"
+                                    >
+                                      Stream resolution retries
+                                    </label>
+                                    <input
+                                      class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                      data-headlessui-state=""
+                                      id="input-:r1v:"
+                                      inputmode="numeric"
+                                      type="number"
+                                      value="3"
+                                    />
+                                    <p
+                                      class="text-foreground/60 text-sm select-none"
+                                      id="input-:r1v:-description"
                                     >
                                       Number of times to retry resolving a stream URL before moving to the next candidate
                                     </p>
@@ -1707,7 +1757,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-checked=""
                                         data-headlessui-state="checked"
-                                        id="headlessui-switch-:r1t:"
+                                        id="headlessui-switch-:r21:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"
@@ -1740,7 +1790,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-checked=""
                                         data-headlessui-state="checked"
-                                        id="headlessui-switch-:r1u:"
+                                        id="headlessui-switch-:r22:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"
@@ -1772,7 +1822,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         aria-label="Automatically download selected playlists"
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-headlessui-state=""
-                                        id="headlessui-switch-:r1v:"
+                                        id="headlessui-switch-:r23:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"
@@ -1829,7 +1879,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-checked=""
                                         data-headlessui-state="checked"
-                                        id="headlessui-switch-:r20:"
+                                        id="headlessui-switch-:r24:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"
@@ -1886,7 +1936,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-checked=""
                                         data-headlessui-state="checked"
-                                        id="headlessui-switch-:r21:"
+                                        id="headlessui-switch-:r25:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"
@@ -1918,7 +1968,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         aria-label="Auto-install updates"
                                         class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                         data-headlessui-state=""
-                                        id="headlessui-switch-:r22:"
+                                        id="headlessui-switch-:r26:"
                                         role="switch"
                                         tabindex="0"
                                         type="button"

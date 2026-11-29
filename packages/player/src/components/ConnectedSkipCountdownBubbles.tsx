@@ -20,10 +20,16 @@ const countdownKey = (countdown: SkipCountdown | null): string | null =>
 
 const useCountdownBubble = (countdown: SkipCountdown | null) => {
   const key = countdownKey(countdown);
-  const [remainingMs, setRemainingMs] = useState(() =>
-    countdown ? getCountdownRemainingMs(countdown) : 0,
-  );
+  const [tickedRemaining, setTickedRemaining] = useState<{
+    key: string;
+    remainingMs: number;
+  } | null>(null);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const remainingMs = !countdown
+    ? 0
+    : tickedRemaining?.key === key
+      ? tickedRemaining.remainingMs
+      : getCountdownRemainingMs(countdown);
 
   useEffect(() => {
     if (!countdown || !key) {
@@ -33,7 +39,7 @@ const useCountdownBubble = (countdown: SkipCountdown | null) => {
     let dismissTimeoutId: number | undefined;
     const tick = () => {
       const remaining = getCountdownRemainingMs(countdown);
-      setRemainingMs(remaining);
+      setTickedRemaining({ key, remainingMs: remaining });
       if (remaining > 0) {
         return;
       }

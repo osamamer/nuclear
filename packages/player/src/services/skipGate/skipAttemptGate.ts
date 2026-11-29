@@ -1,14 +1,39 @@
+import { getSetting } from '../../stores/settingsStore';
 import {
   getCountdownRemainingMs,
   useSkipCountdownStore,
 } from '../../stores/skipCountdownStore';
 import { rewindGate } from './rewindGate';
 
-export const SKIP_COUNTDOWN_MS = 10_000;
+export const MIN_SKIP_WAIT_SECONDS = 5;
+export const DEFAULT_SKIP_WAIT_SECONDS = 10;
+export const MIN_FREE_SKIP_PERCENT = 50;
 export const FREE_SKIP_INTRO_MS = 10_000;
-export const FREE_SKIP_FRACTION = 0.7;
 export const LONG_TRACK_MS = 10 * 60_000;
 export const LONG_TRACK_FREE_SKIP_MS = 7 * 60_000;
+
+const readNumberSetting = (id: string, fallback: number): number => {
+  const value = getSetting(id);
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+};
+
+export const getSkipWaitMs = (): number =>
+  Math.max(
+    MIN_SKIP_WAIT_SECONDS,
+    readNumberSetting(
+      'core.playback.skipWaitSeconds',
+      DEFAULT_SKIP_WAIT_SECONDS,
+    ),
+  ) * 1000;
+
+const getFreeSkipFraction = (): number =>
+  Math.min(
+    100,
+    Math.max(
+      MIN_FREE_SKIP_PERCENT,
+      readNumberSetting('core.playback.freeSkipPercent', MIN_FREE_SKIP_PERCENT),
+    ),
+  ) / 100;
 
 let engagedTrackKey: string | null = null;
 let pausedAtMs: number | null = null;
@@ -42,7 +67,7 @@ const isPlayedEnoughToSkip = (
     return false;
   }
   const playedMs = rewindGate.naturalPositionMs(positionMs);
-  if (playedMs > durationMs * FREE_SKIP_FRACTION) {
+  if (playedMs > durationMs * getFreeSkipFraction()) {
     return true;
   }
   return durationMs > LONG_TRACK_MS && playedMs > LONG_TRACK_FREE_SKIP_MS;
@@ -61,7 +86,7 @@ export const skipAttemptGate = {
       firstAttemptRefused = false;
       accumulatedPlayMs = 0;
       playingSinceMs = now;
-    } else if (pausedAtMs !== null && now - pausedAtMs >= SKIP_COUNTDOWN_MS) {
+    } else if (pausedAtMs !== null && now - pausedAtMs >= getSkipWaitMs()) {
       unlocked = true;
     }
     if (playingSinceMs === null) {
@@ -116,6 +141,7 @@ export const skipAttemptGate = {
       return false;
     }
     const now = Date.now();
+    const skipWaitMs = getSkipWaitMs();
     if (isWithinFreeIntro(positionMs, now)) {
       return false;
     }
@@ -125,7 +151,7 @@ export const skipAttemptGate = {
     }
 
     if (pausedAtMs !== null) {
-      const pauseDeadlineMs = pausedAtMs + SKIP_COUNTDOWN_MS;
+      const pauseDeadlineMs = pausedAtMs + skipWaitMs;
       if (now >= pauseDeadlineMs) {
         unlocked = true;
         setCountdown(null);
@@ -144,7 +170,7 @@ export const skipAttemptGate = {
           existingDeadlineMs === null
             ? pauseDeadlineMs
             : Math.min(existingDeadlineMs, pauseDeadlineMs),
-        durationMs: SKIP_COUNTDOWN_MS,
+        durationMs: skipWaitMs,
       });
       return true;
     }
@@ -157,8 +183,8 @@ export const skipAttemptGate = {
       }
       setCountdown({
         trackKey: currentTrackKey,
-        deadlineMs: now + SKIP_COUNTDOWN_MS,
-        durationMs: SKIP_COUNTDOWN_MS,
+        deadlineMs: now + skipWaitMs,
+        durationMs: skipWaitMs,
       });
       return true;
     }

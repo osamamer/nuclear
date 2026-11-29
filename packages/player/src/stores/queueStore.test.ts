@@ -719,13 +719,70 @@ describe('useQueueStore', () => {
       expect(useQueueStore.getState().items).toHaveLength(3);
     });
 
-    it('skips freely once more than 70% of the song has really been played', () => {
+    it('skips freely once more than 50% of the song has really been played', () => {
       useSoundStore.getState().play();
-      useSoundStore.setState({ seek: 141, duration: 200 });
+      useSoundStore.setState({ seek: 101, duration: 200 });
 
       useQueueStore.getState().goToNext();
 
       expect(currentTitle()).toBe('Track 2');
+    });
+
+    it('uses the configured free skip threshold', () => {
+      useSettingsStore.setState({
+        values: { 'core.playback.freeSkipPercent': 80 },
+      });
+      useSoundStore.getState().play();
+      useSoundStore.setState({ seek: 150, duration: 200 });
+
+      useQueueStore.getState().goToNext();
+      expect(currentTitle()).toBe('Track 1');
+
+      useSoundStore.setState({ seek: 161 });
+      useQueueStore.getState().goToNext();
+      expect(currentTitle()).toBe('Track 2');
+    });
+
+    it('never lets the free skip threshold drop below 50%', () => {
+      useSettingsStore.setState({
+        values: { 'core.playback.freeSkipPercent': 10 },
+      });
+      useSoundStore.getState().play();
+      useSoundStore.setState({ seek: 90, duration: 200 });
+
+      useQueueStore.getState().goToNext();
+
+      expect(currentTitle()).toBe('Track 1');
+    });
+
+    it('uses the configured skip wait for the countdown', () => {
+      useSettingsStore.setState({
+        values: { 'core.playback.skipWaitSeconds': 30 },
+      });
+      useSoundStore.getState().play();
+      useQueueStore.getState().goToNext();
+      advanceSeconds(10);
+
+      useQueueStore.getState().goToNext();
+
+      expect(useSkipCountdownStore.getState().skip?.deadlineMs).toBe(
+        Date.now() + 30_000,
+      );
+    });
+
+    it('never lets the skip wait drop below five seconds', () => {
+      useSettingsStore.setState({
+        values: { 'core.playback.skipWaitSeconds': 1 },
+      });
+      useSoundStore.getState().play();
+      useQueueStore.getState().goToNext();
+      advanceSeconds(10);
+
+      useQueueStore.getState().goToNext();
+
+      expect(useSkipCountdownStore.getState().skip?.deadlineMs).toBe(
+        Date.now() + 5_000,
+      );
     });
 
     it('skips freely after seven minutes of a song longer than ten minutes', () => {
@@ -737,7 +794,7 @@ describe('useQueueStore', () => {
       expect(currentTitle()).toBe('Track 2');
     });
 
-    it('does not count fast-forwarded time towards the 70%', () => {
+    it('does not count fast-forwarded time towards the 50%', () => {
       useSoundStore.getState().play();
       useSoundStore.setState({ seek: 10, duration: 200 });
       useSoundStore.getState().seekTo(150);

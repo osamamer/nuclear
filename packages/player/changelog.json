@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-11-29T00:00",
+    "description": "Version picker cards keep their full height when a version type such as Remastered returns many results, instead of shrinking and getting cut off. The skip countdown bubble now starts red instead of flashing green first.",
+    "type": "fix",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Playback", "color": "purple" }]
+  },
+  {
+    "date": "2026-11-29T00:00",
+    "description": "Skipping becomes free once you have really played half of a song, down from 70%. You can now set the skip wait (at least 5 seconds) and the free skip threshold (at least 50%) in Playback settings.",
+    "type": "improvement",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Playback", "color": "purple" }]
+  },
+  {
     "date": "2026-11-22T00:00",
     "description": "Open provider playlist search results in Nuclear when a playlist plugin supports them. Results with a web link can also open in your browser when no import plugin is available.",
     "type": "fix",

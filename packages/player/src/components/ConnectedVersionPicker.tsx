@@ -146,7 +146,7 @@ const VersionList: FC<VersionListProps> = ({
           <li
             key={candidate.id}
             className={cn(
-              'border-border/60 hover:border-primary/60 hover:bg-primary/5 relative flex items-center gap-3 overflow-hidden rounded-xl border p-2 transition-colors',
+              'border-border/60 hover:border-primary/60 hover:bg-primary/5 relative flex shrink-0 items-center gap-3 overflow-hidden rounded-xl border p-2 transition-colors',
               isSelected && 'border-primary bg-primary/10',
             )}
           >
