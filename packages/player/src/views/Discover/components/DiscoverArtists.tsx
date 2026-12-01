@@ -6,6 +6,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork } from '@nuclearplayer/model';
 
 import type { DiscoverArtist } from '../../../services/discover/discoverEngine';
+import { SectionHeader } from './SectionHeader';
 
 export const DiscoverArtists: FC<{ artists: DiscoverArtist[] }> = ({
   artists,
@@ -18,14 +19,9 @@ export const DiscoverArtists: FC<{ artists: DiscoverArtist[] }> = ({
   }
 
   return (
-    <section data-testid="discover-artists" className="mb-10 w-full">
-      <p className="text-primary mb-1 text-xs font-bold tracking-[0.2em] uppercase">
-        {t('page.artistsEyebrow')}
-      </p>
-      <h2 className="text-foreground mb-4 text-2xl font-bold tracking-tight">
-        {t('page.artistsTitle')}
-      </h2>
-      <div className="flex [scrollbar-width:thin] gap-4 overflow-x-auto pb-3">
+    <section data-testid="discover-artists" className="mb-8 w-full">
+      <SectionHeader title={t('page.artistsTitle')} />
+      <div className="flex [scrollbar-width:thin] gap-3 overflow-x-auto pb-2">
         {artists.map(({ artist, providerId, because }) => {
           const image = pickArtwork(artist.artwork, 'avatar', 200)?.url;
           return (
@@ -39,9 +35,9 @@ export const DiscoverArtists: FC<{ artists: DiscoverArtist[] }> = ({
                   params: { providerId, artistId: artist.source.id },
                 })
               }
-              className="group flex w-32 shrink-0 cursor-pointer flex-col items-center gap-2 text-center"
+              className="group flex w-24 shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center"
             >
-              <span className="border-border bg-muted shadow-shadow flex size-28 items-center justify-center overflow-hidden rounded-full border-(length:--border-width) transition-transform group-hover:-translate-y-1">
+              <span className="bg-muted flex size-20 items-center justify-center overflow-hidden rounded-full transition-opacity group-hover:opacity-80">
                 {image ? (
                   <img
                     src={image}
@@ -50,14 +46,14 @@ export const DiscoverArtists: FC<{ artists: DiscoverArtist[] }> = ({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <UserRound size={36} className="text-foreground/30" />
+                  <UserRound size={28} className="text-foreground/30" />
                 )}
               </span>
-              <span className="text-foreground w-full truncate text-sm font-bold">
+              <span className="text-foreground w-full truncate text-xs font-semibold">
                 {artist.name}
               </span>
               {because.length > 0 && (
-                <span className="text-foreground/55 line-clamp-2 w-full text-xs">
+                <span className="text-foreground/50 -mt-1 w-full truncate text-[11px]">
                   {t('page.becauseShort', {
                     artists: because.slice(0, 2).join(' & '),
                   })}

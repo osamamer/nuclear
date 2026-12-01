@@ -83,12 +83,12 @@ export const AskBar: FC<{ profile: TasteProfile | undefined }> = ({
     <>
       <section
         data-testid="discover-ai"
-        className="border-border bg-background shadow-shadow mb-8 w-full shrink-0 rounded-2xl border-(length:--border-width) p-4"
+        className="border-border/60 bg-background mb-6 w-full shrink-0 rounded-xl border p-3"
       >
         <form onSubmit={onSubmit} className="flex items-center gap-2">
           <MessageSquareText
-            size={20}
-            className="text-primary ml-1 hidden shrink-0 sm:block"
+            size={17}
+            className="text-foreground/50 ml-1 hidden shrink-0 sm:block"
           />
           <input
             data-testid="discover-ai-input"
@@ -97,7 +97,7 @@ export const AskBar: FC<{ profile: TasteProfile | undefined }> = ({
             onChange={(event) => setRequest(event.target.value)}
             disabled={!isAvailable}
             placeholder={t('ai.title')}
-            className="text-foreground placeholder:text-foreground/50 h-10 min-w-0 flex-1 bg-transparent px-2 text-base font-medium outline-none disabled:opacity-60"
+            className="text-foreground placeholder:text-foreground/50 h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none disabled:opacity-60"
           />
           <Button
             type="submit"
@@ -113,7 +113,7 @@ export const AskBar: FC<{ profile: TasteProfile | undefined }> = ({
             )}
           </Button>
         </form>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {suggestions.map((suggestion) => (
             <button
               key={`${suggestion.key}-${JSON.stringify(suggestion.params ?? {})}`}
@@ -121,7 +121,7 @@ export const AskBar: FC<{ profile: TasteProfile | undefined }> = ({
               data-testid="discover-suggestion"
               disabled={!isAvailable || curator.isPending}
               onClick={() => ask(suggestionText(suggestion, 'prompt'))}
-              className="border-border/70 bg-muted/40 text-foreground hover:border-primary hover:bg-primary/10 cursor-pointer rounded-full border px-3 py-1 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-foreground/5 text-foreground/80 hover:bg-foreground/10 hover:text-foreground cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {suggestionText(suggestion, 'label')}
             </button>
@@ -173,7 +173,7 @@ export const AskBar: FC<{ profile: TasteProfile | undefined }> = ({
       {result && (
         <TrackDeck
           data-testid="discover-ai-results"
-          eyebrow={t('ai.resultsEyebrow')}
+          subtitle={t('ai.resultsEyebrow')}
           title={result.headline}
           entries={result.tracks.map((entry, index) => ({
             id: `ai-${index}-${entry.track.source.id}`,

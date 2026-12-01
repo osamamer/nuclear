@@ -117,18 +117,11 @@
         "balanced": "Balanced",
         "adventurous": "Adventurous"
       },
-      "modeEyebrow": {
-        "familiar": "Close to home",
-        "balanced": "Picked for you",
-        "adventurous": "Off the beaten path"
-      },
       "shuffle": "Shuffle the deck",
       "picksTitle": "Songs you might love",
       "because": "Because you like {{artists}}",
       "becauseShort": "Like {{artists}}",
-      "artistsEyebrow": "New faces",
       "artistsTitle": "Artists to explore",
-      "rediscoverEyebrow": "Back from the vault",
       "rediscoverTitle": "Rediscover",
       "rediscoverSubtitle": "Songs you used to play a lot but haven't heard in a while.",
       "noTasteTitle": "Play a few songs first",
@@ -281,8 +274,7 @@
       }
     },
     "dig": {
-      "eyebrow": "Rabbit hole",
-      "title": "Follow the trail",
+      "title": "Rabbit hole",
       "subtitle": "Pick a starting artist, then keep jumping to whoever sounds related.",
       "startFrom": "Start from",
       "searchPlaceholder": "Or start from any artist…",
@@ -301,7 +293,6 @@
       "noRelated": "The trail ends here. Jump back to an earlier artist."
     },
     "radar": {
-      "eyebrow": "Release radar",
       "title": "New from artists you love",
       "subtitle": "Releases from the last {{days}} days.",
       "released": "Released {{when}}"

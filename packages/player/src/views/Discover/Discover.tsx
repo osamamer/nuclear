@@ -30,10 +30,10 @@ const MODES: DiscoverMode[] = ['familiar', 'balanced', 'adventurous'];
 const PicksSkeleton: FC = () => (
   <div
     data-testid="discover-picks-loading"
-    className="mb-10 grid w-full grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+    className="mb-8 grid w-full grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-3"
   >
-    {Array.from({ length: 10 }, (_, index) => (
-      <Skeleton key={index} className="aspect-[3/4] rounded-2xl" />
+    {Array.from({ length: 12 }, (_, index) => (
+      <Skeleton key={index} className="h-14 rounded-lg" />
     ))}
   </div>
 );
@@ -90,7 +90,7 @@ export const Discover: FC = () => {
 
       {hasTaste && <ReleaseRadar profile={profile} />}
 
-      <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex w-full flex-wrap items-center justify-between gap-3">
         <FilterChips
           data-testid="discover-mode"
           items={MODES.map((id) => ({ id, label: t(`page.modes.${id}`) }))}
@@ -99,6 +99,7 @@ export const Discover: FC = () => {
         />
         <Button
           size="sm"
+          variant="text"
           data-testid="discover-shuffle"
           disabled={isFetchingPicks}
           onClick={reshuffle}
@@ -143,7 +144,6 @@ export const Discover: FC = () => {
       {!isLoadingPicks && picks && picks.picks.length > 0 && (
         <TrackDeck
           data-testid="discover-picks"
-          eyebrow={t(`page.modeEyebrow.${mode}`)}
           title={t('page.picksTitle')}
           entries={picks.picks.map((pick, index) => ({
             id: `pick-${index}-${pick.track.source.provider}-${pick.track.source.id}`,
@@ -163,7 +163,6 @@ export const Discover: FC = () => {
       {profile && profile.forgottenFavorites.length > 0 && (
         <TrackDeck
           data-testid="discover-rediscover"
-          eyebrow={t('page.rediscoverEyebrow')}
           title={t('page.rediscoverTitle')}
           subtitle={t('page.rediscoverSubtitle')}
           entries={profile.forgottenFavorites.map((track, index) => ({

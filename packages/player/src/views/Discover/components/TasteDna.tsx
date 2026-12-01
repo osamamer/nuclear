@@ -24,10 +24,10 @@ export const TasteDna: FC<{ artists: TasteArtist[] }> = ({ artists }) => {
     );
 
   return (
-    <section data-testid="discover-taste-dna" className="mb-8 w-full">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-foreground flex items-center gap-2 text-lg font-bold">
-          <Dna size={18} className="text-primary" />
+    <section data-testid="discover-taste-dna" className="mb-6 w-full">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-foreground/70 flex items-center gap-1.5 text-sm font-semibold">
+          <Dna size={15} />
           {t('page.tasteDna')}
         </h2>
         <span className="text-foreground/55 text-xs">
@@ -36,7 +36,7 @@ export const TasteDna: FC<{ artists: TasteArtist[] }> = ({ artists }) => {
             : t('page.tasteDnaHint')}
         </span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {top.map((artist) => {
           const isSelected = seeds.includes(artist.name);
           const strength = 0.35 + 0.65 * (artist.weight / maxWeight);
@@ -48,14 +48,14 @@ export const TasteDna: FC<{ artists: TasteArtist[] }> = ({ artists }) => {
               aria-pressed={isSelected}
               onClick={() => toggle(artist.name)}
               className={cn(
-                'border-border flex cursor-pointer items-center gap-2 rounded-full border-(length:--border-width) py-1 pr-3 pl-1 text-sm font-semibold transition-all',
+                'flex cursor-pointer items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-medium transition-colors',
                 isSelected
-                  ? 'bg-foreground text-background shadow-shadow -translate-y-0.5'
-                  : 'bg-background text-foreground hover:bg-primary/10',
+                  ? 'bg-foreground text-background'
+                  : 'bg-foreground/5 text-foreground hover:bg-foreground/10',
               )}
             >
               <span
-                className="bg-primary flex size-6 items-center justify-center overflow-hidden rounded-full"
+                className="bg-primary flex size-5 items-center justify-center overflow-hidden rounded-full"
                 style={{ opacity: isSelected ? 1 : strength }}
               >
                 {artist.imageUrl && (

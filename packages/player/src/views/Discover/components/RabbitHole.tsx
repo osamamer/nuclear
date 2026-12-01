@@ -6,7 +6,6 @@ import {
   Play,
   RotateCcw,
   Search,
-  Shovel,
   UserRound,
 } from 'lucide-react';
 import { FC, FormEvent, useState } from 'react';
@@ -32,6 +31,7 @@ import {
   useResolveArtist,
   useTrailTracks,
 } from '../hooks/useDiscover';
+import { SectionHeader } from './SectionHeader';
 import { TrackDeck } from './TrackDeck';
 
 const STARTER_COUNT = 10;
@@ -43,18 +43,10 @@ const useRelatedProviderId = () => {
   return supportsRelatedDiscovery(provider) ? provider?.id : undefined;
 };
 
-const ArtistAvatar: FC<{ artist: ArtistRef; size: string }> = ({
-  artist,
-  size,
-}) => {
-  const image = pickArtwork(artist.artwork, 'avatar', 200)?.url;
+const ArtistAvatar: FC<{ artist: ArtistRef }> = ({ artist }) => {
+  const image = pickArtwork(artist.artwork, 'avatar', 64)?.url;
   return (
-    <span
-      className={cn(
-        'border-border bg-muted flex shrink-0 items-center justify-center overflow-hidden rounded-full border-(length:--border-width)',
-        size,
-      )}
-    >
+    <span className="bg-muted flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full">
       {image ? (
         <img
           src={image}
@@ -63,7 +55,7 @@ const ArtistAvatar: FC<{ artist: ArtistRef; size: string }> = ({
           className="size-full object-cover"
         />
       ) : (
-        <UserRound size={24} className="text-foreground/30" />
+        <UserRound size={13} className="text-foreground/40" />
       )}
     </span>
   );
@@ -105,10 +97,10 @@ const Starters: FC<StartersProps> = ({ providerId, profile, discovered }) => {
   const discoveredStarters = discovered.slice(0, STARTER_COUNT / 2);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {(tasteNames.length > 0 || discoveredStarters.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-foreground/60 mr-1 text-sm">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-foreground/55 mr-1 text-sm">
             {t('dig.startFrom')}
           </span>
           {tasteNames.map((name) => (
@@ -118,7 +110,7 @@ const Starters: FC<StartersProps> = ({ providerId, profile, discovered }) => {
               data-testid="dig-starter"
               disabled={resolver.isPending}
               onClick={() => startFromName(name)}
-              className="border-border bg-background text-foreground hover:bg-primary/10 cursor-pointer rounded-full border-(length:--border-width) px-3 py-1 text-sm font-semibold transition-colors disabled:opacity-50"
+              className="bg-foreground/5 hover:bg-foreground/10 text-foreground cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors disabled:opacity-50"
             >
               {name}
             </button>
@@ -129,7 +121,7 @@ const Starters: FC<StartersProps> = ({ providerId, profile, discovered }) => {
               type="button"
               data-testid="dig-starter"
               onClick={() => startTrail(artist)}
-              className="border-primary/60 bg-primary/10 text-foreground hover:bg-primary/20 cursor-pointer rounded-full border-(length:--border-width) px-3 py-1 text-sm font-semibold transition-colors"
+              className="bg-foreground/5 hover:bg-foreground/10 text-foreground cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors"
             >
               {artist.name}
             </button>
@@ -143,7 +135,7 @@ const Starters: FC<StartersProps> = ({ providerId, profile, discovered }) => {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('dig.searchPlaceholder')}
-          className="border-border bg-background text-foreground placeholder:text-foreground/40 focus:ring-primary h-10 min-w-0 flex-1 rounded-xl border-(length:--border-width) px-3 text-sm outline-none focus:ring-2"
+          className="border-border/60 bg-background text-foreground placeholder:text-foreground/40 focus:border-primary h-9 min-w-0 flex-1 rounded-lg border px-3 text-sm outline-none"
         />
         <Button
           type="submit"
@@ -151,7 +143,7 @@ const Starters: FC<StartersProps> = ({ providerId, profile, discovered }) => {
           data-testid="dig-search-submit"
           aria-label={t('dig.searchSubmit')}
           disabled={!query.trim() || resolver.isPending}
-          className="h-10"
+          className="h-9"
         >
           <Search size={16} />
         </Button>
@@ -203,19 +195,19 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <nav
           data-testid="dig-trail"
-          className="flex min-w-0 flex-wrap items-center gap-1"
+          className="flex min-w-0 flex-wrap items-center gap-0.5"
         >
           {trail.map((artist, index) => (
             <span
               key={`${artist.source.id}-${index}`}
-              className="flex items-center gap-1"
+              className="flex items-center gap-0.5"
             >
               {index > 0 && (
-                <ChevronRight size={14} className="text-foreground/40" />
+                <ChevronRight size={13} className="text-foreground/30" />
               )}
               <button
                 type="button"
@@ -223,10 +215,10 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
                 aria-current={index === trail.length - 1 ? 'step' : undefined}
                 onClick={() => rewindTrail(index)}
                 className={cn(
-                  'cursor-pointer rounded-full px-2 py-0.5 text-sm font-semibold transition-colors',
+                  'cursor-pointer rounded px-1.5 py-0.5 text-sm transition-colors',
                   index === trail.length - 1
-                    ? 'bg-foreground text-background'
-                    : 'text-foreground/70 hover:bg-primary/10 hover:text-foreground',
+                    ? 'text-foreground font-semibold'
+                    : 'text-foreground/55 hover:text-foreground',
                 )}
               >
                 {artist.name}
@@ -234,7 +226,7 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
             </span>
           ))}
         </nav>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-1">
           <Button
             size="sm"
             variant="text"
@@ -244,21 +236,31 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
             <RotateCcw size={14} className="mr-1.5" />
             {t('dig.restart')}
           </Button>
-          <Button size="sm" data-testid="dig-save-trail" onClick={saveTrail}>
-            <ListPlus size={16} className="mr-1.5" />
+          <Button
+            size="sm"
+            variant="text"
+            data-testid="dig-save-trail"
+            onClick={saveTrail}
+          >
+            <ListPlus size={15} className="mr-1.5" />
             {t('dig.saveTrail')}
           </Button>
-          <Button size="sm" data-testid="dig-play-trail" onClick={playTrail}>
-            <Play size={16} className="mr-1.5" />
+          <Button
+            size="sm"
+            variant="text"
+            data-testid="dig-play-trail"
+            onClick={playTrail}
+          >
+            <Play size={14} className="mr-1.5" />
             {t('dig.playTrail')}
           </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="aspect-[3/4] rounded-2xl" />
+            <Skeleton key={index} className="h-14 rounded-lg" />
           ))}
         </div>
       )}
@@ -292,18 +294,18 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
 
       {step && (
         <div>
-          <h3 className="text-foreground mb-3 text-lg font-bold">
+          <h3 className="text-foreground/70 mb-2 text-sm font-semibold">
             {t('dig.goDeeper')}
           </h3>
           {step.related.length === 0 ? (
             <p
               data-testid="dig-dead-end"
-              className="text-foreground/60 text-sm"
+              className="text-foreground/55 text-sm"
             >
               {t('dig.noRelated')}
             </p>
           ) : (
-            <div className="flex [scrollbar-width:thin] gap-4 overflow-x-auto pb-3">
+            <div className="flex flex-wrap gap-1.5">
               {step.related.map((artist) => {
                 const isVisited = visited.has(artist.source.id);
                 const isKnown = profile?.knownArtistKeys.has(
@@ -316,16 +318,12 @@ const Trail: FC<TrailProps> = ({ providerId, profile, trail }) => {
                     data-testid="dig-related"
                     disabled={isVisited}
                     onClick={() => extendTrail(artist)}
-                    className="group flex w-28 shrink-0 cursor-pointer flex-col items-center gap-2 text-center disabled:cursor-default disabled:opacity-40"
+                    className="bg-foreground/5 hover:bg-foreground/10 text-foreground flex cursor-pointer items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm transition-colors disabled:cursor-default disabled:opacity-40"
                   >
-                    <span className="transition-transform group-enabled:group-hover:-translate-y-1">
-                      <ArtistAvatar artist={artist} size="size-24" />
-                    </span>
-                    <span className="text-foreground w-full truncate text-sm font-bold">
-                      {artist.name}
-                    </span>
+                    <ArtistAvatar artist={artist} />
+                    <span className="font-medium">{artist.name}</span>
                     {(isVisited || isKnown) && (
-                      <span className="text-foreground/55 text-xs">
+                      <span className="text-foreground/45 text-xs">
                         {isVisited ? t('dig.visited') : t('dig.known')}
                       </span>
                     )}
@@ -357,18 +355,9 @@ export const RabbitHole: FC<RabbitHoleProps> = ({ profile, discovered }) => {
   return (
     <section
       data-testid="discover-dig"
-      className="border-border bg-accent-green/10 shadow-shadow mb-10 w-full rounded-3xl border-(length:--border-width) p-5 sm:p-6"
+      className="border-border/60 mb-8 w-full border-t pt-6"
     >
-      <p className="text-primary mb-1 flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase">
-        <Shovel size={14} />
-        {t('dig.eyebrow')}
-      </p>
-      <h2 className="text-foreground text-2xl font-bold tracking-tight">
-        {t('dig.title')}
-      </h2>
-      <p className="text-foreground/60 mt-1 mb-5 text-sm">
-        {t('dig.subtitle')}
-      </p>
+      <SectionHeader title={t('dig.title')} subtitle={t('dig.subtitle')} />
       {trail.length === 0 ? (
         <Starters
           providerId={providerId}
