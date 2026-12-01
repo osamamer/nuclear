@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-01T00:00",
+    "description": "Discover has new ways to dig for music. Follow a rabbit hole from any artist through related artists, then play or save the trail as a playlist. Release radar shows new releases from the artists you listen to most. The ask bar is now compact, and its suggestions change with the time of day, the season and your favorite artists.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Discover", "color": "green" }]
+  },
+  {
     "date": "2026-11-29T00:00",
     "description": "Version picker cards keep their full height when a version type such as Remastered returns many results, instead of shrinking and getting cut off. The skip countdown bubble now starts red instead of flashing green first.",
     "type": "fix",

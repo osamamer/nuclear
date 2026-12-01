@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import { DateTime } from 'luxon';
 
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
 import {
@@ -190,9 +191,8 @@ describe('Discover view', () => {
         ],
       });
       await Wrapper.mount();
-      expect(await Wrapper.ai.findBackendBadge()).toHaveTextContent(
-        'Claude Code',
-      );
+      await Wrapper.ai.waitUntilReady();
+      expect(screen.queryByText(/\bAI\b/)).not.toBeInTheDocument();
 
       await Wrapper.ai.ask('dark trip-hop for a rainy night');
 
@@ -223,11 +223,250 @@ describe('Discover view', () => {
         .command('aiComplete')
         .mockResolvedValue({ status: 'error', error: 'codex crashed' });
       await Wrapper.mount();
-      await Wrapper.ai.findBackendBadge();
+      await Wrapper.ai.waitUntilReady();
 
       await Wrapper.ai.ask('anything');
 
       expect(await Wrapper.ai.findError()).toHaveTextContent('codex crashed');
+    });
+  });
+
+  describe('ask suggestions', () => {
+    it('suggests prompts built around the artists the user listens to', async () => {
+      seedRadioheadFan();
+      await Wrapper.mount();
+      await Wrapper.picks.find();
+
+      expect(Wrapper.suggestions.labels).toHaveLength(6);
+      expect(Wrapper.suggestions.labels.join(' ')).toContain('Radiohead');
+    });
+
+    it('offers a fresh set of suggestions on request', async () => {
+      seedRadioheadFan();
+      await Wrapper.mount();
+      await Wrapper.picks.find();
+
+      await Wrapper.suggestions.refresh();
+
+      expect(Wrapper.suggestions.labels).toHaveLength(6);
+      expect(Wrapper.suggestions.labels.join(' ')).toContain('Radiohead');
+    });
+
+    it('asks for songs using the full prompt behind a suggestion', async () => {
+      seedRadioheadFan();
+      Wrapper.mockAiAvailability({ claudeCli: true, codexCli: false });
+      Wrapper.mockAiAnswer({
+        headline: 'Darker shades',
+        picks: [{ artist: 'Portishead', title: 'Roads', reason: 'Moody' }],
+      });
+      await Wrapper.mount();
+      await Wrapper.ai.waitUntilReady();
+      await Wrapper.picks.find();
+
+      const radioheadChip = Wrapper.suggestions.labels.find((label) =>
+        label?.includes('Radiohead'),
+      )!;
+      await Wrapper.suggestions.choose(radioheadChip);
+
+      await Wrapper.ai.findResults();
+      expect(commandMocks.command('aiComplete')).toHaveBeenCalledWith(
+        expect.objectContaining({
+          prompt: expect.stringContaining('Radiohead'),
+        }),
+      );
+    });
+  });
+
+  describe('rabbit hole', () => {
+    const TRAIL_GRAPH: RelatedGraph = {
+      Radiohead: {
+        related: ['Portishead', 'Thom Yorke'],
+        topTracks: ['Reckoner', 'Nude'],
+      },
+      Portishead: {
+        related: ['Massive Attack', 'Radiohead'],
+        topTracks: ['Roads', 'Glory Box'],
+      },
+      'Massive Attack': { related: [], topTracks: ['Teardrop'] },
+      'Thom Yorke': { related: [], topTracks: ['Black Swan'] },
+    };
+
+    const seedTrailFan = () => {
+      Wrapper.mockHistory({
+        recentArtists: [topArtist('Radiohead')],
+        allTimeTracks: [],
+      });
+      Wrapper.seedRelatedMetadataProvider(TRAIL_GRAPH);
+    };
+
+    it('follows related artists step by step and shows each one’s top tracks', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+      await Wrapper.picks.find();
+
+      await Wrapper.rabbitHole.startFrom('Radiohead');
+      expect(await Wrapper.rabbitHole.findTrackTitles()).toEqual([
+        'Reckoner',
+        'Nude',
+      ]);
+
+      await Wrapper.rabbitHole.goDeeper('Portishead');
+      await Wrapper.rabbitHole.findTrail(['Radiohead', 'Portishead']);
+      expect(await Wrapper.rabbitHole.findTrackTitles()).toEqual([
+        'Roads',
+        'Glory Box',
+      ]);
+
+      await Wrapper.rabbitHole.goDeeper('Massive Attack');
+      await Wrapper.rabbitHole.findTrail([
+        'Radiohead',
+        'Portishead',
+        'Massive Attack',
+      ]);
+      expect(await Wrapper.rabbitHole.findDeadEnd()).toBeInTheDocument();
+    });
+
+    it('marks artists already on the trail', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+      await Wrapper.picks.find();
+
+      await Wrapper.rabbitHole.startFrom('Radiohead');
+      await Wrapper.rabbitHole.goDeeper('Portishead');
+
+      await Wrapper.rabbitHole.findTrail(['Radiohead', 'Portishead']);
+      await waitFor(async () =>
+        expect(await Wrapper.rabbitHole.findRelatedNames()).toContain(
+          'RadioheadAlready on your trail',
+        ),
+      );
+    });
+
+    it('jumps back to an earlier artist on the trail', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+      await Wrapper.picks.find();
+      await Wrapper.rabbitHole.startFrom('Radiohead');
+      await Wrapper.rabbitHole.goDeeper('Portishead');
+      await Wrapper.rabbitHole.findTrail(['Radiohead', 'Portishead']);
+
+      await Wrapper.rabbitHole.backTo('Radiohead');
+
+      await Wrapper.rabbitHole.findTrail(['Radiohead']);
+      expect(await Wrapper.rabbitHole.findTrackTitles()).toEqual([
+        'Reckoner',
+        'Nude',
+      ]);
+    });
+
+    it('starts from any artist the user types', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+
+      await Wrapper.rabbitHole.searchFor('Thom Yorke');
+
+      await Wrapper.rabbitHole.findTrail(['Thom Yorke']);
+      expect(await Wrapper.rabbitHole.findTrackTitles()).toEqual([
+        'Black Swan',
+      ]);
+    });
+
+    it('says so when a typed artist cannot be found', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+
+      await Wrapper.rabbitHole.searchFor('Nobody Real');
+
+      expect(await Wrapper.rabbitHole.findNotFound()).toHaveTextContent(
+        'Nobody Real',
+      );
+    });
+
+    it('plays the top song of every artist on the trail', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+      await Wrapper.picks.find();
+      await Wrapper.rabbitHole.startFrom('Radiohead');
+      await Wrapper.rabbitHole.goDeeper('Portishead');
+      await Wrapper.rabbitHole.findTrackTitles();
+
+      await Wrapper.rabbitHole.playTrail();
+
+      await waitFor(() =>
+        expect(Wrapper.queue.titles).toEqual(['Reckoner', 'Roads']),
+      );
+    });
+
+    it('saves the trail as a playlist', async () => {
+      seedTrailFan();
+      await Wrapper.mount();
+      await Wrapper.rabbitHole.find();
+      await Wrapper.picks.find();
+      await Wrapper.rabbitHole.startFrom('Radiohead');
+      await Wrapper.rabbitHole.goDeeper('Portishead');
+      await Wrapper.rabbitHole.findTrackTitles();
+
+      await Wrapper.rabbitHole.saveTrail();
+
+      await waitFor(() =>
+        expect(Wrapper.playlistNames).toContain(
+          'Rabbit hole: Radiohead → Portishead',
+        ),
+      );
+    });
+
+    it('is hidden when the metadata provider has no related artists', async () => {
+      Wrapper.mockHistory({
+        recentArtists: [topArtist('Radiohead')],
+        allTimeTracks: [],
+      });
+      await Wrapper.mount();
+      await Wrapper.noSourceState.find();
+
+      expect(Wrapper.rabbitHole.element).not.toBeInTheDocument();
+    });
+  });
+
+  describe('release radar', () => {
+    const daysAgo = (days: number) =>
+      DateTime.now().minus({ days }).toISODate()!;
+
+    it('shows recent releases from artists the user loves, newest first', async () => {
+      Wrapper.mockHistory({
+        recentArtists: [
+          topArtist('Radiohead'),
+          topArtist('Portishead', 300_000),
+        ],
+        allTimeTracks: [],
+      });
+      Wrapper.seedRelatedMetadataProvider({
+        Radiohead: {
+          related: [],
+          topTracks: [],
+          releases: [
+            { title: 'New Radiohead Album', dateIso: daysAgo(20) },
+            { title: 'In Rainbows', dateIso: '2007-10-10' },
+          ],
+        },
+        Portishead: {
+          related: [],
+          topTracks: [],
+          releases: [{ title: 'Fresh Portishead EP', dateIso: daysAgo(3) }],
+        },
+      });
+      await Wrapper.mount();
+
+      await Wrapper.releaseRadar.find();
+      expect(Wrapper.releaseRadar.titles).toEqual([
+        'Fresh Portishead EP',
+        'New Radiohead Album',
+      ]);
     });
   });
 

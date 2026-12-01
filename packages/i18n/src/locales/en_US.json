@@ -106,7 +106,7 @@
     "recommendationError": "Failed to get recommendations",
     "page": {
       "title": "Discover",
-      "subtitle": "Fresh finds tuned to your history, playlists and favorites.",
+      "subtitle": "Ways to dig for new music, tuned to your history, playlists and favorites.",
       "tasteDna": "Your taste DNA",
       "tasteDnaHint": "Tap artists to steer the picks",
       "steeringWith_one": "Steering with {{count}} artist",
@@ -142,21 +142,115 @@
       "trackOptions": "Track options"
     },
     "ai": {
-      "eyebrow": "AI curator",
-      "poweredBy": "via {{name}}",
       "title": "What do you feel like hearing?",
-      "placeholder": "e.g. \"dreamy 80s synthpop like The Cure, but less famous\"",
-      "setupHint": "Connect Claude Code, Codex or an Anthropic API key to use the AI curator.",
-      "setupAction": "Set up AI",
+      "setupHint": "Connect Claude Code, Codex or an Anthropic API key in Integrations to ask for music in your own words.",
+      "setupAction": "Open Integrations",
       "thinking": "Digging through the crates…",
-      "error": "The AI curator ran into a problem: {{message}}",
-      "resultsEyebrow": "Curated by AI",
+      "error": "Couldn't put that together: {{message}}",
+      "resultsEyebrow": "Picked for your request",
       "clear": "Clear",
-      "askAboutSearch": "Not what you meant? Ask the AI curator about \"{{query}}\"",
-      "vibes": {
+      "askAboutSearch": "Not what you meant? Ask Discover for \"{{query}}\"",
+      "refreshSuggestions": "New ideas",
+      "suggestions": {
+        "morning": {
+          "label": "Easy morning",
+          "prompt": "Gentle, warm songs to ease into the morning"
+        },
+        "weekendMorning": {
+          "label": "Slow weekend morning",
+          "prompt": "Unhurried, sunny songs for a slow weekend morning with coffee"
+        },
+        "afternoon": {
+          "label": "Afternoon lift",
+          "prompt": "Upbeat songs to get through the afternoon slump"
+        },
+        "evening": {
+          "label": "Winding down",
+          "prompt": "Mellow songs for unwinding in the evening"
+        },
         "lateNight": {
           "label": "Late-night drive",
           "prompt": "Moody, atmospheric songs for a late-night drive through the city"
+        },
+        "fridayNight": {
+          "label": "Friday night",
+          "prompt": "Songs to kick off a Friday night"
+        },
+        "winter": {
+          "label": "Winter evenings",
+          "prompt": "Cozy, wintry songs for cold dark evenings"
+        },
+        "spring": {
+          "label": "Spring air",
+          "prompt": "Fresh, hopeful songs that feel like spring"
+        },
+        "summer": {
+          "label": "Summer heat",
+          "prompt": "Hazy, sun-soaked songs for long summer days"
+        },
+        "autumn": {
+          "label": "Autumn leaves",
+          "prompt": "Warm, bittersweet songs for autumn"
+        },
+        "likeButDarker": {
+          "label": "{{artist}}, but darker",
+          "prompt": "Songs like {{artist}}, but darker and moodier, from artists I don't know yet"
+        },
+        "likeButBrighter": {
+          "label": "{{artist}}, but brighter",
+          "prompt": "Songs with the spirit of {{artist}}, but brighter and more upbeat, from artists I don't know yet"
+        },
+        "deepCutsFrom": {
+          "label": "{{artist}} deep cuts",
+          "prompt": "Lesser-known deep cuts and B-sides by {{artist}}"
+        },
+        "influencesOf": {
+          "label": "Who shaped {{artist}}",
+          "prompt": "Songs by the artists who influenced {{artist}}"
+        },
+        "sceneOf": {
+          "label": "The {{artist}} scene",
+          "prompt": "Songs from the scene and era {{artist}} came out of, excluding {{artist}}"
+        },
+        "liveFeelOf": {
+          "label": "{{artist}} fans' hidden gems",
+          "prompt": "Underrated artists that fans of {{artist}} tend to love"
+        },
+        "blend": {
+          "label": "{{first}} meets {{second}}",
+          "prompt": "Songs that sit somewhere between {{first}} and {{second}}"
+        },
+        "bringBack": {
+          "label": "Back to {{artist}}",
+          "prompt": "Songs in the spirit of {{artist}}, mixing their best with artists who sound like them"
+        },
+        "decadeGems": {
+          "label": "Forgotten {{decade}} gems",
+          "prompt": "Overlooked gems from the {{decade}} that never got the attention they deserved"
+        },
+        "regionTour": {
+          "label": "A trip to {{region}}",
+          "prompt": "A tour of great music from {{region}}, from classics to new artists"
+        },
+        "oneHitWonders": {
+          "label": "One-hit wonders",
+          "prompt": "Great one-hit wonders across the decades, beyond the obvious ones"
+        },
+        "instrumentalJourney": {
+          "label": "Instrumental journey",
+          "prompt": "Instrumental songs that tell a story, across genres"
+        },
+        "debutAlbums": {
+          "label": "Great debuts",
+          "prompt": "Standout songs from remarkable debut albums of the last few years"
+        },
+        "coverVersions": {
+          "label": "Covers better than the original",
+          "prompt": "Cover versions that arguably beat the original"
+        },
+        "soundtrackOnly": {
+          "label": "Film and game scores",
+          "prompt": "Memorable songs from film and video game soundtracks"
         },
         "focus": {
           "label": "Deep focus",
@@ -166,19 +260,51 @@
           "label": "Workout",
           "prompt": "High-energy songs to push through a hard workout"
         },
-        "deepCuts": {
-          "label": "Deep cuts",
-          "prompt": "Lesser-known deep cuts from artists I already love"
-        },
         "roadTrip": {
           "label": "Road trip",
           "prompt": "Sing-along songs for a sunny road trip with friends"
         },
-        "rainyDay": {
-          "label": "Rainy day",
-          "prompt": "Cozy, melancholic songs for a rainy afternoon indoors"
+        "deepCuts": {
+          "label": "Deep cuts",
+          "prompt": "Lesser-known deep cuts from artists I already love"
         }
+      },
+      "regions": {
+        "brazil": "Brazil",
+        "japan": "Japan",
+        "westAfrica": "West Africa",
+        "scandinavia": "Scandinavia",
+        "france": "France",
+        "korea": "Korea",
+        "turkey": "Turkey",
+        "argentina": "Argentina"
       }
+    },
+    "dig": {
+      "eyebrow": "Rabbit hole",
+      "title": "Follow the trail",
+      "subtitle": "Pick a starting artist, then keep jumping to whoever sounds related.",
+      "startFrom": "Start from",
+      "searchPlaceholder": "Or start from any artist…",
+      "searchSubmit": "Start digging",
+      "notFound": "Couldn't find \"{{name}}\"",
+      "goDeeper": "Go deeper",
+      "visited": "Already on your trail",
+      "known": "In your library",
+      "topTracks": "Top tracks by {{artist}}",
+      "openArtist": "Artist page",
+      "playTrail": "Play the trail",
+      "saveTrail": "Save as playlist",
+      "trailPlaylistName": "Rabbit hole: {{from}} → {{to}}",
+      "trailSaved": "Saved your trail as a playlist",
+      "restart": "Start over",
+      "noRelated": "The trail ends here. Jump back to an earlier artist."
+    },
+    "radar": {
+      "eyebrow": "Release radar",
+      "title": "New from artists you love",
+      "subtitle": "Releases from the last {{days}} days.",
+      "released": "Released {{when}}"
     }
   },
   "favorites": {

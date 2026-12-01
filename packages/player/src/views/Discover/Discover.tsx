@@ -17,8 +17,10 @@ import type {
 } from '../../services/discover/discoverEngine';
 import { useDiscoverStore } from '../../stores/discoverStore';
 import { useSettingsModalStore } from '../../stores/settingsModalStore';
-import { AiCurator } from './components/AiCurator';
+import { AskBar } from './components/AskBar';
 import { DiscoverArtists } from './components/DiscoverArtists';
+import { RabbitHole } from './components/RabbitHole';
+import { ReleaseRadar } from './components/ReleaseRadar';
 import { TasteDna } from './components/TasteDna';
 import { TrackDeck } from './components/TrackDeck';
 import { useDiscoverPicks, useTasteProfile } from './hooks/useDiscover';
@@ -82,9 +84,11 @@ export const Discover: FC = () => {
       title={t('page.title')}
       subtitle={t('page.subtitle')}
     >
-      <AiCurator profile={profile} />
+      <AskBar profile={profile} />
 
       {hasTaste && profile && <TasteDna artists={profile.artists} />}
+
+      {hasTaste && <ReleaseRadar profile={profile} />}
 
       <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-3">
         <FilterChips
@@ -150,6 +154,11 @@ export const Discover: FC = () => {
       )}
 
       {!isLoadingPicks && picks && <DiscoverArtists artists={picks.artists} />}
+
+      <RabbitHole
+        profile={profile}
+        discovered={picks?.artists.map(({ artist }) => artist) ?? []}
+      />
 
       {profile && profile.forgottenFavorites.length > 0 && (
         <TrackDeck

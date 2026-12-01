@@ -5,11 +5,14 @@ import {
   render,
   RenderResult,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type {
+  Album,
+  AlbumRef,
   ArtistRef,
   StreamCandidate,
   TrackRef,
@@ -21,6 +24,7 @@ import { providersHost } from '../../services/providersHost';
 import type { TopArtist, TopTrack } from '../../services/tauri/bindings';
 import { useDiscoverStore } from '../../stores/discoverStore';
 import { useFavoritesStore } from '../../stores/favoritesStore';
+import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
@@ -40,7 +44,11 @@ const user = userEvent.setup();
 
 export type RelatedGraph = Record<
   string,
-  { related: string[]; topTracks: string[] }
+  {
+    related: string[];
+    topTracks: string[];
+    releases?: { title: string; dateIso: string }[];
+  }
 >;
 
 const artistRef = (name: string): ArtistRef => ({
@@ -58,6 +66,26 @@ const trackRef = (artist: string, title: string): TrackRef => ({
 });
 
 const nameFromId = (id: string) => id.replace(/^id-/, '');
+
+const albumId = (artist: string, title: string) => `album-${artist}-${title}`;
+
+const releasesById = (graph: RelatedGraph) =>
+  new Map(
+    Object.entries(graph).flatMap(([artist, entry]) =>
+      (entry.releases ?? []).map((release): [string, Album] => [
+        albumId(artist, release.title),
+        {
+          title: release.title,
+          artists: [{ name: artist, roles: [] }],
+          releaseDate: { precision: 'day', dateIso: release.dateIso },
+          source: {
+            provider: 'test-metadata-provider',
+            id: albumId(artist, release.title),
+          },
+        },
+      ]),
+    ),
+  );
 
 export const topArtist = (name: string, msPlayed = 600_000): TopArtist => ({
   name,
@@ -110,6 +138,7 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
       aiRequest: '',
       aiResult: null,
       pendingAiRequest: null,
+      trail: [],
     });
     this.mockHistory({ recentArtists: [], allTimeTracks: [] });
     this.mockAiAvailability({ claudeCli: false, codexCli: false });
@@ -153,8 +182,23 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
         .withArtistMetadataCapabilities([
           'artistRelatedArtists',
           'artistTopTracks',
+          'artistAlbums',
         ])
-        .withSearchArtists(async ({ query }) => [artistRef(query)])
+        .withAlbumMetadataCapabilities(['albumDetails'])
+        .withFetchArtistAlbums(async (artistId) => {
+          const name = nameFromId(artistId);
+          return (graph[name]?.releases ?? []).map((release): AlbumRef => ({
+            title: release.title,
+            source: {
+              provider: 'test-metadata-provider',
+              id: albumId(name, release.title),
+            },
+          }));
+        })
+        .withFetchAlbumDetails(async (id) => releasesById(graph).get(id)!)
+        .withSearchArtists(async ({ query }) =>
+          graph[query] ? [artistRef(query)] : [],
+        )
         .withSearchTracks(async () => [])
         .withFetchArtistRelatedArtists(async (artistId) =>
           (graph[nameFromId(artistId)]?.related ?? []).map(artistRef),
@@ -295,8 +339,10 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
     findSetupHint() {
       return screen.findByTestId('discover-ai-setup');
     },
-    findBackendBadge() {
-      return screen.findByTestId('discover-ai-backend');
+    async waitUntilReady() {
+      await waitFor(() =>
+        expect(screen.getByTestId('discover-ai-input')).toBeEnabled(),
+      );
     },
     async ask(text: string) {
       await user.type(screen.getByTestId('discover-ai-input'), text);
@@ -315,6 +361,106 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
     },
     findError() {
       return screen.findByTestId('discover-ai-error');
+    },
+  },
+
+  suggestions: {
+    get labels() {
+      return screen
+        .getAllByTestId('discover-suggestion')
+        .map((element) => element.textContent);
+    },
+    async choose(label: string) {
+      const chip = screen
+        .getAllByTestId('discover-suggestion')
+        .find((element) => element.textContent === label);
+      await user.click(chip!);
+    },
+    async refresh() {
+      await user.click(screen.getByTestId('discover-suggestions-refresh'));
+    },
+  },
+
+  rabbitHole: {
+    find() {
+      return screen.findByTestId('discover-dig');
+    },
+    get element() {
+      return screen.queryByTestId('discover-dig');
+    },
+    get starterNames() {
+      return screen
+        .getAllByTestId('dig-starter')
+        .map((element) => element.textContent);
+    },
+    async startFrom(name: string) {
+      const starter = screen
+        .getAllByTestId('dig-starter')
+        .find((element) => element.textContent === name);
+      await user.click(starter!);
+    },
+    async searchFor(name: string) {
+      await user.type(screen.getByTestId('dig-search-input'), name);
+      await user.click(screen.getByTestId('dig-search-submit'));
+    },
+    findNotFound() {
+      return screen.findByTestId('dig-not-found');
+    },
+    get trail() {
+      return screen
+        .getAllByTestId('dig-crumb')
+        .map((element) => element.textContent);
+    },
+    async findTrail(expected: string[]) {
+      await waitFor(() => expect(this.trail).toEqual(expected));
+    },
+    async findTrackTitles() {
+      const deck = await screen.findByTestId('dig-tracks');
+      return within(deck)
+        .getAllByTestId('discover-track-title')
+        .map((element) => element.textContent);
+    },
+    async findRelatedNames() {
+      await screen.findAllByTestId('dig-related');
+      return screen
+        .getAllByTestId('dig-related')
+        .map((element) => element.textContent);
+    },
+    async goDeeper(name: string) {
+      await screen.findAllByTestId('dig-related');
+      const artist = screen
+        .getAllByTestId('dig-related')
+        .find((element) => element.textContent?.startsWith(name));
+      await user.click(artist!);
+    },
+    async backTo(name: string) {
+      const crumb = screen
+        .getAllByTestId('dig-crumb')
+        .find((element) => element.textContent === name);
+      await user.click(crumb!);
+    },
+    findDeadEnd() {
+      return screen.findByTestId('dig-dead-end');
+    },
+    async playTrail() {
+      await user.click(screen.getByTestId('dig-play-trail'));
+    },
+    async saveTrail() {
+      await user.click(screen.getByTestId('dig-save-trail'));
+    },
+    async restart() {
+      await user.click(screen.getByTestId('dig-restart'));
+    },
+  },
+
+  releaseRadar: {
+    find() {
+      return screen.findByTestId('discover-radar');
+    },
+    get titles() {
+      return screen
+        .getAllByTestId('radar-release-title')
+        .map((element) => element.textContent);
     },
   },
 
@@ -399,6 +545,12 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
     get titles() {
       return useQueueStore.getState().items.map((item) => item.track.title);
     },
+  },
+
+  get playlistNames() {
+    return new PlaylistIndexTree(usePlaylistStore.getState().index)
+      .playlists()
+      .map((entry) => entry.name);
   },
 
   get verifications() {

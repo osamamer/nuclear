@@ -81,7 +81,7 @@ const CANDIDATE_ARTISTS = 14;
 const MAX_PICKS = 24;
 const CONCURRENCY = 4;
 
-const mapWithConcurrency = async <TInput, TOutput>(
+export const mapWithConcurrency = async <TInput, TOutput>(
   inputs: TInput[],
   worker: (input: TInput) => Promise<TOutput>,
 ): Promise<TOutput[]> => {
@@ -122,19 +122,21 @@ const weightedSample = <T>(
   return chosen;
 };
 
-const activeMetadataProvider = (): MetadataProvider | undefined =>
+export const activeMetadataProvider = (): MetadataProvider | undefined =>
   providersHost.get<MetadataProvider>(
     providersHost.getActive('metadata'),
     'metadata',
   );
 
-const supportsRelatedDiscovery = (provider: MetadataProvider | undefined) =>
+export const supportsRelatedDiscovery = (
+  provider: MetadataProvider | undefined,
+) =>
   Boolean(
     provider?.artistMetadataCapabilities?.includes('artistRelatedArtists') &&
     provider.artistMetadataCapabilities.includes('artistTopTracks'),
   );
 
-const resolveArtist = async (
+export const resolveArtist = async (
   name: string,
   providerId: string,
 ): Promise<ArtistRef | undefined> => {
