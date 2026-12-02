@@ -62,13 +62,6 @@ export const SidebarNavigationVisibilityMenu: FC<
     );
   };
 
-  const playlistItem = builtInItems.find(
-    (item) => item.id === SIDEBAR_ITEM_IDS.playlists,
-  );
-  const mainItems = builtInItems.filter(
-    (item) => item.id !== SIDEBAR_ITEM_IDS.playlists,
-  );
-
   return (
     <Popover
       className="relative w-full"
@@ -99,8 +92,7 @@ export const SidebarNavigationVisibilityMenu: FC<
     >
       <Popover.Menu className="min-w-64">
         <Popover.Section label={t('sidebarItems')}>
-          {playlistItem && renderItem(playlistItem)}
-          {mainItems.map(renderItem)}
+          {builtInItems.map(renderItem)}
         </Popover.Section>
         {customItems.length > 0 && (
           <Popover.Section label={t('pluginPages')}>

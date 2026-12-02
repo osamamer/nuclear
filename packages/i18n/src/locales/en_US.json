@@ -42,6 +42,8 @@
     "sources": "Sources",
     "app": "App",
     "customizeSidebar": "Customize sidebar",
+    "reorderSidebarInstructions": "Press Enter to pick up a page, use the up and down arrow keys to move it, and press Enter again to drop it. Press Escape to cancel.",
+    "reorderSidebarItem": "Reorder {{label}}",
     "sidebarItems": "Navigation",
     "pluginPages": "Plugin pages",
     "hideSidebarItem": "Hide",

@@ -14,8 +14,14 @@ import {
   Star,
   TrendingUp,
 } from 'lucide-react';
+import { useState } from 'react';
 
-import { SidebarNavigation, SidebarNavigationItem } from '@nuclearplayer/ui';
+import {
+  SidebarNavigation,
+  SidebarNavigationItem,
+  SidebarNavigationSortable,
+  SidebarNavigationSortableItem,
+} from '@nuclearplayer/ui';
 
 const meta = {
   title: 'Navigation/SidebarNavigation',
@@ -93,3 +99,35 @@ export const FullNavigationExample = () => (
     </SidebarNavigation>
   </div>
 );
+
+export const Sortable = () => {
+  const [labels, setLabels] = useState(['Home', 'Search', 'Albums', 'Radio']);
+
+  const moveItem = (label: string, targetLabel: string) => {
+    const reordered = labels.filter((item) => item !== label);
+    reordered.splice(labels.indexOf(targetLabel), 0, label);
+    setLabels(reordered);
+  };
+
+  return (
+    <div className="surface-muted border-border h-96 w-64 border-(length:--border-width) p-2">
+      <SidebarNavigation>
+        <SidebarNavigationSortable
+          instructions="Press Enter to move"
+          itemIds={labels}
+          onReorder={moveItem}
+        >
+          {labels.map((label) => (
+            <SidebarNavigationSortableItem
+              key={label}
+              id={label}
+              handleLabel={`Reorder ${label}`}
+            >
+              <SidebarNavigationItem icon={<Disc3 size={16} />} label={label} />
+            </SidebarNavigationSortableItem>
+          ))}
+        </SidebarNavigationSortable>
+      </SidebarNavigation>
+    </div>
+  );
+};

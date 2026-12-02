@@ -4,6 +4,8 @@ import { GaugeIcon, HeartIcon } from 'lucide-react';
 
 import { SidebarNavigation } from './SidebarNavigation';
 import { SidebarNavigationItem } from './SidebarNavigationItem';
+import { SidebarNavigationSortable } from './SidebarNavigationSortable';
+import { SidebarNavigationSortableItem } from './SidebarNavigationSortableItem';
 
 const renderSidebar = ({ isCompact = false } = {}) =>
   render(
@@ -90,5 +92,32 @@ describe('SidebarNavigation', () => {
     await userEvent.hover(items[0]);
 
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['sortable', ['Dashboard', 'Favorites'], false],
+    ['compact sortable', ['Dashboard', 'Favorites'], true],
+    ['single sortable', ['Dashboard'], false],
+  ])('(Snapshot) renders %s items', (_name, labels, isCompact) => {
+    const { asFragment } = render(
+      <SidebarNavigation isCompact={isCompact}>
+        <SidebarNavigationSortable
+          instructions="Press Enter to move"
+          itemIds={labels}
+          onReorder={() => {}}
+        >
+          {labels.map((label) => (
+            <SidebarNavigationSortableItem
+              key={label}
+              id={label}
+              handleLabel={`Reorder ${label}`}
+            >
+              <SidebarNavigationItem icon={<GaugeIcon />} label={label} />
+            </SidebarNavigationSortableItem>
+          ))}
+        </SidebarNavigationSortable>
+      </SidebarNavigation>,
+    );
+    expect(asFragment()).toMatchSnapshot();
   });
 });

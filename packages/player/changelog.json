@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-02T00:00",
+    "description": "Arrange the sidebar your way: hover a page and drag its grip to move it. The new default order is Dashboard, Discover, Playlists, your favorites, History and Sources.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Sidebar", "color": "blue" }]
+  },
+  {
     "date": "2026-12-01T00:00",
     "description": "Discover has new ways to dig for music. Follow a rabbit hole from any artist through related artists, then play or save the trail as a playlist. Release radar shows new releases from the artists you listen to most. The ask bar is now compact, and its suggestions change with the time of day, the season and your favorite artists.",
     "type": "feature",
@@ -201,9 +208,7 @@
     "date": "2026-11-20T00:00",
     "description": "Scrollbar tracks follow the dark theme, and the rejection shake no longer flashes a horizontal scrollbar.",
     "type": "fix",
-    "contributors": [
-      "nukeop"
-    ],
+    "contributors": ["nukeop"],
     "tags": [
       {
         "label": "Appearance",
@@ -215,9 +220,7 @@
     "date": "2026-11-20T00:00",
     "description": "The version picker stays open and downloads remain playable when no streaming source is active.",
     "type": "fix",
-    "contributors": [
-      "nukeop"
-    ],
+    "contributors": ["nukeop"],
     "tags": [
       {
         "label": "Stability",
@@ -229,9 +232,7 @@
     "date": "2026-11-20T00:00",
     "description": "Added an experimental Chromium launcher for Linux that uses Nuclear’s existing interface and profiles.",
     "type": "improvement",
-    "contributors": [
-      "nukeop"
-    ],
+    "contributors": ["nukeop"],
     "tags": [
       {
         "label": "Linux",

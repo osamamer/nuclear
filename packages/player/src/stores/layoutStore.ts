@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { DEFAULT_SIDEBAR_ORDER } from '../components/sidebarItemIds';
+
 export type LayoutState = {
   leftSidebar: {
     isCollapsed: boolean;
@@ -17,6 +19,8 @@ export type LayoutState = {
   setLeftSidebarWidth: (width: number) => void;
   setRightSidebarWidth: (width: number) => void;
   hiddenSidebarItems: string[];
+  sidebarOrder: string[];
+  moveSidebarItem: (id: string, targetId: string) => void;
   playlistsExpanded: boolean;
   togglePlaylistsExpanded: () => void;
   setSidebarItemVisible: (id: string, isVisible: boolean) => void;
@@ -35,6 +39,16 @@ export const useLayoutStore = create<LayoutState>()(
         width: 200,
       },
       hiddenSidebarItems: [],
+      sidebarOrder: DEFAULT_SIDEBAR_ORDER,
+      moveSidebarItem: (id, targetId) =>
+        set((state) => {
+          const targetIndex = state.sidebarOrder.indexOf(targetId);
+          const sidebarOrder = state.sidebarOrder.filter(
+            (itemId) => itemId !== id,
+          );
+          sidebarOrder.splice(targetIndex, 0, id);
+          return { sidebarOrder };
+        }),
       playlistsExpanded: false,
       togglePlaylistsExpanded: () =>
         set((state) => ({ playlistsExpanded: !state.playlistsExpanded })),

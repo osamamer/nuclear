@@ -415,7 +415,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                     </thead>
                     <tbody>
                       <tr
-                        aria-describedby="DndDescribedBy-0"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-roledescription="sortable"
                         class="group transition-colors select-none hover:bg-muted/65 cursor-pointer"
@@ -591,7 +591,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                         </td>
                       </tr>
                       <tr
-                        aria-describedby="DndDescribedBy-0"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-roledescription="sortable"
                         class="group transition-colors select-none hover:bg-muted/65 cursor-pointer"
@@ -769,7 +769,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                     </tbody>
                   </table>
                   <div
-                    id="DndDescribedBy-0"
+                    id="DndDescribedBy-1"
                     style="display: none;"
                   >
                     
@@ -781,7 +781,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                   <div
                     aria-atomic="true"
                     aria-live="assertive"
-                    id="DndLiveRegion-0"
+                    id="DndLiveRegion-1"
                     role="status"
                     style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip-path: inset(100%); white-space: nowrap;"
                   />

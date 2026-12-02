@@ -4,6 +4,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import sortBy from 'lodash-es/sortBy';
 import {
   CableIcon,
   CompassIcon,
@@ -25,6 +26,8 @@ import {
   RouteTransition,
   SidebarNavigation,
   SidebarNavigationItem,
+  SidebarNavigationSortable,
+  SidebarNavigationSortableItem,
   Toaster,
 } from '@nuclearplayer/ui';
 
@@ -75,6 +78,8 @@ const RootComponent = () => {
     leftSidebar,
     rightSidebar,
     hiddenSidebarItems,
+    sidebarOrder,
+    moveSidebarItem,
     playlistsExpanded,
     toggleLeftSidebar,
     togglePlaylistsExpanded,
@@ -147,11 +152,14 @@ const RootComponent = () => {
   ];
   const sidebarItems = isLight
     ? allSidebarItems.filter((item) => item.id === SIDEBAR_ITEM_IDS.playlists)
-    : allSidebarItems;
+    : sortBy(allSidebarItems, (item) => sidebarOrder.indexOf(item.id));
   const isSidebarItemVisible = (id: string) =>
     isLight
       ? id === SIDEBAR_ITEM_IDS.playlists
       : !hiddenSidebarItems.includes(id);
+  const visibleSidebarItems = sidebarItems.filter((item) =>
+    isSidebarItemVisible(item.id),
+  );
 
   useEffect(() => {
     const window = getCurrentWindow();
@@ -186,53 +194,64 @@ const RootComponent = () => {
                       : 'flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-1 overflow-y-auto'
                   }
                 >
-                  {sidebarItems
-                    .filter((item) => isSidebarItemVisible(item.id))
-                    .map((item) =>
-                      item.id === SIDEBAR_ITEM_IDS.playlists ? (
-                        <div key={item.id} className="shrink-0">
+                  <SidebarNavigationSortable
+                    itemIds={visibleSidebarItems.map((item) => item.id)}
+                    instructions={t('reorderSidebarInstructions')}
+                    onReorder={moveSidebarItem}
+                  >
+                    {visibleSidebarItems.map((item) => (
+                      <SidebarNavigationSortableItem
+                        key={item.id}
+                        id={item.id}
+                        handleLabel={t('reorderSidebarItem', {
+                          label: item.label,
+                        })}
+                      >
+                        {item.id === SIDEBAR_ITEM_IDS.playlists ? (
+                          <>
+                            <SidebarNavigationItem
+                              icon={item.icon}
+                              label={item.label}
+                              isFeatured={item.isFeatured}
+                              isExpanded={playlistsExpanded}
+                              onClick={togglePlaylistsExpanded}
+                            />
+                            {!playlistsExpanded && (
+                              <PlaylistSidebarEntries
+                                isCompact={leftSidebar.isCollapsed}
+                                activeOnly
+                              />
+                            )}
+                            <div
+                              aria-hidden={!playlistsExpanded}
+                              {...{ inert: playlistsExpanded ? undefined : '' }}
+                              className={cn(
+                                'grid grid-cols-1 transition-[grid-template-rows,opacity] duration-250 ease-out motion-reduce:transition-none',
+                                playlistsExpanded
+                                  ? 'grid-rows-[1fr] opacity-100'
+                                  : 'grid-rows-[0fr] opacity-0',
+                              )}
+                            >
+                              <div className="min-h-0 overflow-clip">
+                                {playlistsExpanded && (
+                                  <PlaylistSidebarEntries
+                                    isCompact={leftSidebar.isCollapsed}
+                                  />
+                                )}
+                              </div>
+                            </div>
+                          </>
+                        ) : (
                           <SidebarNavigationItem
+                            to={item.to}
                             icon={item.icon}
                             label={item.label}
                             isFeatured={item.isFeatured}
-                            isExpanded={playlistsExpanded}
-                            onClick={togglePlaylistsExpanded}
                           />
-                          {!playlistsExpanded && (
-                            <PlaylistSidebarEntries
-                              isCompact={leftSidebar.isCollapsed}
-                              activeOnly
-                            />
-                          )}
-                          <div
-                            aria-hidden={!playlistsExpanded}
-                            {...{ inert: playlistsExpanded ? undefined : '' }}
-                            className={cn(
-                              'grid grid-cols-1 transition-[grid-template-rows,opacity] duration-250 ease-out motion-reduce:transition-none',
-                              playlistsExpanded
-                                ? 'grid-rows-[1fr] opacity-100'
-                                : 'grid-rows-[0fr] opacity-0',
-                            )}
-                          >
-                            <div className="min-h-0 overflow-clip">
-                              {playlistsExpanded && (
-                                <PlaylistSidebarEntries
-                                  isCompact={leftSidebar.isCollapsed}
-                                />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <SidebarNavigationItem
-                          key={item.id}
-                          to={item.to}
-                          icon={item.icon}
-                          label={item.label}
-                          isFeatured={item.isFeatured}
-                        />
-                      ),
-                    )}
+                        )}
+                      </SidebarNavigationSortableItem>
+                    ))}
+                  </SidebarNavigationSortable>
                   {!isLight && <CustomViewSidebarEntries />}
                 </div>
                 {!isLight && (
