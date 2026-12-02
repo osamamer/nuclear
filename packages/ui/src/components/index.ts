@@ -1,3 +1,4 @@
+export * from './ActionMenu';
 export * from './Badge';
 export * from './BottomBar';
 export * from './Box';

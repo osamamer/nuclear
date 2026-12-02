@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-02T00:00",
+    "description": "See Spotify stream counts in song search, on album and artist pages, and in other song lists outside playlists when counts are available.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-02T00:00",
     "description": "Arrange the sidebar your way: hover a page and drag its grip to move it. The new default order is Dashboard, Discover, Playlists, your favorites, History and Sources.",
     "type": "feature",
     "contributors": ["osamamer"],
@@ -26,6 +32,13 @@
     "type": "improvement",
     "contributors": ["osamamer"],
     "tags": [{ "label": "Playback", "color": "purple" }]
+  },
+  {
+    "date": "2026-11-25T00:00",
+    "description": "A new three-dot menu in the header lets you check for updates on demand, even with automatic checks turned off, and install and restart straight from the notification. Nuclear now also checks for updates every four hours while it runs, not only at startup.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Updates", "color": "green" }]
   },
   {
     "date": "2026-11-22T00:00",

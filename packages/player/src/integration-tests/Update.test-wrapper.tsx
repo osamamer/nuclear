@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
-import { Update } from '@tauri-apps/plugin-updater';
+import { check, Update } from '@tauri-apps/plugin-updater';
 import { render, RenderResult, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -17,6 +17,59 @@ export const UpdateWrapper = {
     const result = render(<App routerProp={router} />);
     await screen.findByTestId('sidebar-toggle-right');
     return result;
+  },
+
+  headerMenu: {
+    get button() {
+      return screen.getByTestId('header-menu-button');
+    },
+    async open() {
+      await user.click(this.button);
+      await screen.findByTestId('action-menu');
+    },
+    get checkForUpdatesItem() {
+      return screen.getByTestId('header-menu-check-for-updates');
+    },
+    async checkForUpdates() {
+      await this.open();
+      await user.click(this.checkForUpdatesItem);
+    },
+  },
+
+  toast: {
+    async findByText(text: string) {
+      return screen.findByText(text);
+    },
+    async clickAction(label: string) {
+      await user.click(await screen.findByRole('button', { name: label }));
+    },
+  },
+
+  seedCheckResult(update: Partial<Update> | null) {
+    vi.mocked(check).mockResolvedValue(update as Update | null);
+  },
+
+  seedCheckFailure(message: string) {
+    vi.mocked(check).mockRejectedValue(new Error(message));
+  },
+
+  createUpdate(version: string) {
+    const downloadAndInstall = vi.fn(
+      async (callback?: (event: unknown) => void) => {
+        callback?.({ event: 'Started', data: { contentLength: 10 } });
+        callback?.({ event: 'Finished', data: {} });
+      },
+    );
+    return { version, downloadAndInstall } as unknown as Update;
+  },
+
+  setChecksEnabled(enabled: boolean) {
+    useSettingsStore.setState({
+      values: {
+        ...useSettingsStore.getState().values,
+        'core.updates.checkForUpdates': enabled,
+      },
+    });
   },
 
   badge: {

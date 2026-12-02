@@ -14,6 +14,8 @@ import { IconHeader } from '../Headers/IconHeader';
 import { TextHeader } from '../Headers/TextHeader';
 import { TrackTableProps } from '../types';
 
+const streamCountFormat = new Intl.NumberFormat();
+
 export function useColumns<T extends Track = Track>(
   props: Pick<TrackTableProps<T>, 'display' | 'labels' | 'actions'>,
 ): ColumnDef<T>[] {
@@ -63,6 +65,28 @@ export function useColumns<T extends Track = Track>(
             id: 'favorite',
             header: (context) => <IconHeader Icon={Heart} context={context} />,
             cell: FavoriteCell,
+          }),
+        display?.displaySpotifyStreams &&
+          columnHelper.accessor((track) => track.spotifyStreamCount, {
+            id: 'spotifyStreams',
+            enableSorting: true,
+            sortUndefined: 'last',
+            header: (context) => (
+              <TextHeader
+                context={context}
+                className="whitespace-nowrap [&>span]:justify-end"
+              >
+                {labels.headers.spotifyStreams}
+              </TextHeader>
+            ),
+            cell: (context) => {
+              const count = context.getValue();
+              return (
+                <td className="px-2 text-right whitespace-nowrap tabular-nums">
+                  {count === undefined ? '—' : streamCountFormat.format(count)}
+                </td>
+              );
+            },
           }),
         display?.displayDuration &&
           columnHelper.accessor((track) => formatTimeMillis(track.durationMs), {

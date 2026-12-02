@@ -187,7 +187,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                   aria-expanded="false"
                   class="cursor-pointer"
                   data-headlessui-state=""
-                  id="headlessui-popover-button-:rd:"
+                  id="headlessui-popover-button-:rf:"
                 >
                   <button
                     aria-label="More actions"
@@ -241,8 +241,8 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                 >
                   <label
                     class="text-foreground text-sm font-semibold"
-                    for="select-:rf:"
-                    id="select-:rf:-label"
+                    for="select-:rh:"
+                    id="select-:rh:-label"
                   >
                     Sort tracks
                   </label>
@@ -251,7 +251,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                     aria-haspopup="listbox"
                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background hover:bg-primary/10 h-9 px-3 pr-2 text-sm font-semibold"
                     data-headlessui-state=""
-                    id="select-:rf:"
+                    id="select-:rh:"
                     type="button"
                   >
                     <span
@@ -297,7 +297,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                     aria-label="Filter tracks"
                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:outline-none surface-background text-foreground placeholder:text-foreground/60 h-9 text-sm rounded-l border-0 focus-visible:ring-0 focus-visible:ring-offset-0 font-semibold"
                     data-headlessui-state=""
-                    id="input-:rm:"
+                    id="input-:ro:"
                     placeholder="Filter tracks"
                     type="text"
                     value=""
@@ -516,7 +516,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rp:"
+                                id=":rr:"
                                 type="button"
                               >
                                 <svg
@@ -692,7 +692,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rr:"
+                                id=":rt:"
                                 type="button"
                               >
                                 <svg

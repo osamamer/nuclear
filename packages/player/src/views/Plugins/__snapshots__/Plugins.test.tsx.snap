@@ -2,12 +2,12 @@
 
 exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
 <div
-  aria-labelledby="headlessui-dialog-title-:rj:"
+  aria-labelledby="headlessui-dialog-title-:rl:"
   aria-modal="true"
   class="relative z-50"
   data-headlessui-state="open"
   data-open=""
-  id="headlessui-dialog-:rc:"
+  id="headlessui-dialog-:re:"
   role="dialog"
   tabindex="-1"
 >
@@ -33,7 +33,7 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
         class="contents"
         data-headlessui-state="open"
         data-open=""
-        id="headlessui-dialog-panel-:ri:"
+        id="headlessui-dialog-panel-:rk:"
       >
         <header
           class="border-border/70 flex shrink-0 items-center gap-3 border-b px-4 py-3"
@@ -69,7 +69,7 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
             class="text-foreground text-lg font-bold"
             data-headlessui-state="open"
             data-open=""
-            id="headlessui-dialog-title-:rj:"
+            id="headlessui-dialog-title-:rl:"
           >
             Preferences
           </h2>
@@ -524,16 +524,16 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
                     <div
                       aria-orientation="horizontal"
                       class="flex w-full items-center gap-2"
-                      id="tabs-:rk:-list"
+                      id="tabs-:rm:-list"
                       role="tablist"
                     >
                       <button
-                        aria-controls="headlessui-tabs-panel-:rp:"
+                        aria-controls="headlessui-tabs-panel-:rr:"
                         aria-selected="true"
                         class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background border-border hover:bg-primary/10 border-(length:--border-width) h-10 px-4 py-2"
                         data-headlessui-state=""
                         data-selected=""
-                        id="headlessui-tabs-tab-:rl:"
+                        id="headlessui-tabs-tab-:rn:"
                         role="tab"
                         tabindex="0"
                         type="button"
@@ -541,11 +541,11 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
                         Installed
                       </button>
                       <button
-                        aria-controls="headlessui-tabs-panel-:rr:"
+                        aria-controls="headlessui-tabs-panel-:rt:"
                         aria-selected="false"
                         class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 h-10 px-4 py-2"
                         data-headlessui-state=""
-                        id="headlessui-tabs-tab-:rn:"
+                        id="headlessui-tabs-tab-:rp:"
                         role="tab"
                         tabindex="-1"
                         type="button"
@@ -555,14 +555,14 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
                     </div>
                     <div
                       class="mt-2 flex flex-col flex-1 overflow-hidden"
-                      id="tabs-:rk:-panels"
+                      id="tabs-:rm:-panels"
                     >
                       <div
-                        aria-labelledby="headlessui-tabs-tab-:rl:"
+                        aria-labelledby="headlessui-tabs-tab-:rn:"
                         class="relative outline-none flex flex-1 overflow-hidden"
                         data-headlessui-state="selected"
                         data-selected=""
-                        id="headlessui-tabs-panel-:rp:"
+                        id="headlessui-tabs-panel-:rr:"
                         role="tabpanel"
                         tabindex="0"
                       >
@@ -652,8 +652,8 @@ exports[`Plugins view > (Snapshot) renders the plugins view 1`] = `
                       </div>
                       <span
                         aria-hidden="true"
-                        aria-labelledby="headlessui-tabs-tab-:rn:"
-                        id="headlessui-tabs-panel-:rr:"
+                        aria-labelledby="headlessui-tabs-tab-:rp:"
+                        id="headlessui-tabs-panel-:rt:"
                         role="tabpanel"
                         style="position: fixed; top: 1px; left: 1px; width: 1px; height: 0px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border-width: 0px;"
                         tabindex="-1"

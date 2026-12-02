@@ -2,5 +2,5 @@
 set -eu
 
 if [ "$1" = remove ] && [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null; then
-  apparmor_parser --remove /etc/apparmor.d/nuclear-chromium
+  apparmor_parser --remove /etc/apparmor.d/nuclear-chromium 2>/dev/null || true
 fi

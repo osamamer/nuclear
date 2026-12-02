@@ -11,6 +11,7 @@ const labels: TrackTableLabels = {
     title: 'Title',
     album: 'Album',
     duration: 'Duration',
+    spotifyStreams: 'Spotify streams',
   },
   favorite: 'Add to favorites',
   unfavorite: 'Remove from favorites',
@@ -139,5 +140,37 @@ describe('TrackTable', () => {
     );
     await findByTestId('add-all-to-queue-button');
     expect(asFragment()).toMatchSnapshot();
+  });
+
+  it('shows Spotify stream counts only when enabled', async () => {
+    const tracks = makeTracks(3);
+    tracks[0].spotifyStreamCount = 1234567;
+    tracks[1].spotifyStreamCount = 0;
+    const { findByRole, queryByText, rerender } = render(
+      <TrackTable
+        tracks={tracks}
+        labels={labels}
+        actions={{}}
+        display={{ displaySpotifyStreams: true }}
+      />,
+    );
+
+    await expect(
+      findByRole('columnheader', { name: 'Spotify streams' }),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      findByRole('cell', { name: new Intl.NumberFormat().format(1234567) }),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      findByRole('cell', { name: '0' }),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      findByRole('cell', { name: '—' }),
+    ).resolves.toBeInTheDocument();
+
+    rerender(<TrackTable tracks={tracks} labels={labels} actions={{}} />);
+
+    expect(queryByText('Spotify streams')).toBeNull();
+    expect(queryByText(new Intl.NumberFormat().format(1234567))).toBeNull();
   });
 });

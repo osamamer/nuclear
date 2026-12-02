@@ -7,6 +7,7 @@ import { useCanGoForward } from '../hooks/useCanGoForward';
 import { useFramelessWindow } from '../hooks/useFramelessWindow';
 import { useIsLightProfile } from '../stores/lightProfileStore';
 import { ConnectedThemeController } from './ConnectedThemeController';
+import { HeaderMenu } from './HeaderMenu';
 import { JamQrCodeButton } from './JamQrCodeButton';
 import { PlaylistDownloadStatus } from './PlaylistDownloadStatus';
 import { SearchBox } from './SearchBox';
@@ -35,6 +36,7 @@ export const ConnectedTopBar: FC = () => {
         {!isLight && <PlaylistDownloadStatus />}
         {!isLight && <JamQrCodeButton />}
         <ConnectedThemeController />
+        <HeaderMenu />
       </div>
     </TopBar>
   );

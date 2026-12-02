@@ -13,6 +13,7 @@ export const useTrackTableLabels = (): TrackTableLabels => {
         title: t('headers.title'),
         album: t('headers.album'),
         duration: t('headers.duration'),
+        spotifyStreams: t('headers.spotifyStreams'),
       },
       favorite: t('favorite'),
       unfavorite: t('unfavorite'),

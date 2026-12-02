@@ -46,6 +46,7 @@ export const AlbumTrackList: FC<AlbumTrackListProps> = ({
 
   return (
     <ConnectedTrackTable
+      showSpotifyStreams
       tracks={tracks}
       features={{ filterable: false, playAll: true, addAllToQueue: true }}
       display={{ displayDuration: albumHasDuration }}

@@ -222,6 +222,7 @@ function TrackTableBase<T extends Track = Track>({
                   <SortableRow
                     key={getItemId(row.original, row.index)}
                     row={row}
+                    cells={row.getVisibleCells()}
                     itemId={getItemId(row.original, row.index)}
                     style={rowStyle}
                     isReorderable={isReorderable}

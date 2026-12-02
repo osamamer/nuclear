@@ -10,6 +10,7 @@ import { openNearestTrackContextMenu } from '../TrackContextMenu/openNearestTrac
 
 type SortableRowProps<T extends Track = Track> = {
   row: Row<T>;
+  cells: ReturnType<Row<T>['getVisibleCells']>;
   itemId: string;
   isReorderable?: boolean;
   isActive?: boolean;
@@ -19,6 +20,7 @@ type SortableRowProps<T extends Track = Track> = {
 
 function SortableRowImpl<T extends Track = Track>({
   row,
+  cells,
   itemId,
   isReorderable = false,
   isActive = false,
@@ -68,7 +70,7 @@ function SortableRowImpl<T extends Track = Track>({
       {...attributes}
       {...listeners}
     >
-      {row.getVisibleCells().map((cell) => (
+      {cells.map((cell) => (
         <Cell key={cell.id} cell={cell} />
       ))}
     </tr>

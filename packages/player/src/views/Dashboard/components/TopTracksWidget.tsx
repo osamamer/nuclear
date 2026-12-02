@@ -30,6 +30,7 @@ export const TopTracksWidget: FC = () => {
       {!isLoading && (
         <div className="min-h-0 flex-1">
           <ConnectedTrackTable
+            showSpotifyStreams
             tracks={tracks}
             features={{ filterable: true, playAll: true, addAllToQueue: true }}
             display={{ displayDuration: false }}

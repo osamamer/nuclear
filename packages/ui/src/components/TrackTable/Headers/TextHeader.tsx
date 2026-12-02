@@ -5,14 +5,12 @@ import { PropsWithChildren, useCallback } from 'react';
 import { Track } from '@nuclearplayer/model';
 import { cn } from '@nuclearplayer/ui';
 
-type HeaderValue = string | undefined;
-
-export function TextHeader<T extends Track>({
+export function TextHeader<T extends Track, TValue>({
   children,
   context,
   className,
 }: PropsWithChildren<{
-  context: HeaderContext<T, HeaderValue>;
+  context: HeaderContext<T, TValue>;
   className?: string;
 }>) {
   const { getCanSort, getIsSorted, toggleSorting } = context.column;

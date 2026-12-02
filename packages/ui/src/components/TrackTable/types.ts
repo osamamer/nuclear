@@ -8,6 +8,7 @@ export type TrackTableLabels = {
     title: string;
     album: string;
     duration: string;
+    spotifyStreams?: string;
   };
   favorite: string;
   unfavorite: string;
@@ -69,6 +70,7 @@ export type TrackTableProps<T extends Track = Track> = {
     displayArtist?: boolean;
     displayAlbum?: boolean;
     displayDuration?: boolean;
+    displaySpotifyStreams?: boolean;
     displayQueueControls?: boolean;
   };
   actions: TrackTableActions<T>;

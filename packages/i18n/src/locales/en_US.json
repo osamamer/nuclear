@@ -575,7 +575,19 @@
     "updateAvailable": "Update available",
     "clickToUpdate": "Click to update",
     "downloading": "Downloading... {{progress}}%",
-    "clickToRestart": "Click to restart"
+    "clickToRestart": "Click to restart",
+    "checkForUpdates": "Check for updates",
+    "moreOptions": "More options",
+    "checking": "Checking for updates...",
+    "upToDate": "You're on the latest version",
+    "updateFound": "Version {{version}} is available",
+    "installNow": "Install",
+    "installing": "Downloading and installing update...",
+    "readyToRestart": "Update installed. Restart Nuclear to finish.",
+    "restartNow": "Restart",
+    "checkFailed": "Couldn't check for updates: {{error}}",
+    "installFailed": "Couldn't install the update: {{error}}",
+    "alreadyInProgress": "An update is already being checked or downloaded"
   },
   "flatpak": {
     "sandboxWarning": "You're running Nuclear in a Flatpak sandbox. Some features may not work correctly. If you experience issues, try the .deb or AppImage instead.",
@@ -920,7 +932,8 @@
       "artist": "Artist",
       "title": "Title",
       "album": "Album",
-      "duration": "Duration"
+      "duration": "Duration",
+      "spotifyStreams": "Spotify streams"
     },
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",

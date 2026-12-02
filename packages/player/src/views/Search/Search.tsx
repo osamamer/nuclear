@@ -164,6 +164,7 @@ const SearchContent: FC<{
       content: (
         <div className="flex flex-col">
           <ConnectedTrackTable
+            showSpotifyStreams
             features={{ playAll: true, addAllToQueue: true }}
             tracks={results.tracks}
           />

@@ -46,6 +46,7 @@ export const ArtistPopularTracks: FC<ArtistPopularTracksProps> = ({
     <div className="flex flex-col">
       <h2 className="mb-2 text-lg font-semibold">{t('popularTracks')}</h2>
       <ConnectedTrackTable
+        showSpotifyStreams
         tracks={tracks ?? []}
         features={{ filterable: false, playAll: true, addAllToQueue: true }}
         display={{ displayDuration: false }}

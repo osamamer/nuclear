@@ -21,6 +21,7 @@ type ConnectedTrackTableProps = Omit<
 > & {
   actions?: Pick<TrackTableActions<Track>, 'onRemove' | 'onReorder'>;
   activeTrackKey?: string;
+  showSpotifyStreams?: boolean;
   playOnRowClick?: boolean;
   sourcePlaylistId?: string;
 };
@@ -30,6 +31,7 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
     actions: externalActions,
     activeTrackKey,
     playOnRowClick,
+    showSpotifyStreams,
     sourcePlaylistId,
     ...restProps
   } = props;
@@ -78,8 +80,11 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
     () => ({
       displayFavorite: true,
       ...display,
+      displaySpotifyStreams:
+        showSpotifyStreams &&
+        tracks.some((track) => track.spotifyStreamCount !== undefined),
     }),
-    [display],
+    [display, showSpotifyStreams, tracks],
   );
 
   const actions = useMemo<TrackTableActions<Track>>(

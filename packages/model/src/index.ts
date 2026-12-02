@@ -47,6 +47,7 @@ export type TrackRef = {
   title: string;
   artists: ArtistRef[];
   durationMs?: number;
+  spotifyStreamCount?: number;
   artwork?: ArtworkSet;
   source: ProviderRef;
 };
@@ -63,6 +64,7 @@ export type Track = {
   artists: ArtistCredit[];
   album?: AlbumRef;
   durationMs?: number;
+  spotifyStreamCount?: number;
   trackNumber?: number;
   disc?: string;
   artwork?: ArtworkSet;

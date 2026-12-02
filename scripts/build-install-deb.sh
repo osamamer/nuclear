@@ -10,7 +10,7 @@ player_dir="$repo_root/packages/player"
 config_file="$player_dir/src-tauri/tauri.conf.json"
 tauri_cli="$player_dir/node_modules/.bin/tauri"
 
-for command_name in node pnpm dpkg dpkg-deb dpkg-query; do
+for command_name in git node pnpm dpkg dpkg-deb dpkg-query; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf 'Missing required command: %s\n' "$command_name" >&2
     exit 1
@@ -22,7 +22,8 @@ if [[ ! -x "$tauri_cli" ]]; then
   exit 1
 fi
 
-version="$(node -e 'const fs = require("node:fs"); process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).version)' "$config_file")"
+base_version="$(node -e 'const fs = require("node:fs"); process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).version.replace(/-.*/, ""))' "$config_file")"
+version="${base_version}-osama.$(git -C "$repo_root" rev-list --count HEAD).local"
 architecture="$(dpkg --print-architecture)"
 bundle_dir="$player_dir/src-tauri/target/release/bundle/deb"
 backend_deb="$bundle_dir/Nuclear_${version}_${architecture}.deb"
@@ -35,7 +36,7 @@ export npm_config_manage_package_manager_versions=false
 printf 'Building Nuclear %s for %s\n' "$version" "$architecture"
 (
   cd "$player_dir"
-  "$tauri_cli" build --bundles deb --no-sign --config '{"bundle":{"createUpdaterArtifacts":false},"plugins":{"updater":{"endpoints":[]}}}'
+  "$tauri_cli" build --bundles deb --no-sign --config "{\"version\":\"$version\",\"bundle\":{\"createUpdaterArtifacts\":false}}"
 )
 
 if [[ ! -f "$backend_deb" || ! "$backend_deb" -nt "$build_marker" ]]; then

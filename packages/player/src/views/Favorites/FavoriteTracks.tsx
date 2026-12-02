@@ -30,6 +30,7 @@ export const FavoriteTracks: FC = () => {
         />
       ) : (
         <ConnectedTrackTable
+          showSpotifyStreams
           tracks={sortedTracks}
           features={{
             header: true,

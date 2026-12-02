@@ -97,6 +97,7 @@ const startBackgroundTasks = (isLight: boolean) => {
     startPlaylistDownloadService,
   );
   void useUpdaterStore.getState().checkForUpdate();
+  useUpdaterStore.getState().startPeriodicChecks();
 };
 
 export const initPlayerApp = async (
