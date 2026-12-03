@@ -8,6 +8,7 @@ export type PlayerSeekBarProps = {
   elapsedSeconds?: number;
   remainingSeconds?: number;
   isLoading?: boolean;
+  showLoadingIndicator?: boolean;
   onSeek?: (percent: number) => void;
   className?: string;
 };
@@ -15,6 +16,7 @@ export type PlayerSeekBarProps = {
 export const PlayerBarSeekBar: FC<PlayerSeekBarProps> = ({
   progress,
   isLoading = false,
+  showLoadingIndicator = isLoading,
   onSeek,
   className = '',
 }) => {
@@ -37,8 +39,11 @@ export const PlayerBarSeekBar: FC<PlayerSeekBarProps> = ({
         aria-disabled={isLoading}
       >
         <div className="surface-seekbar-track absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full">
-          {isLoading && (
-            <div className="bg-stripes-diagonal absolute inset-0 opacity-70" />
+          {isLoading && showLoadingIndicator && (
+            <div
+              data-testid="player-seek-bar-loading"
+              className="bg-stripes-diagonal absolute inset-0 opacity-70"
+            />
           )}
           {!isLoading && (
             <div

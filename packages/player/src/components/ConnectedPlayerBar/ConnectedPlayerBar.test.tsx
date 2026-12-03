@@ -28,9 +28,49 @@ beforeEach(() => {
   });
   useSoundStore.setState({
     status: 'stopped',
+    streamLoadingItemId: undefined,
     pausedAt: null,
     seek: 0,
     duration: 0,
+  });
+});
+
+describe('ConnectedSeekBar', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps the seekbar clear during the download lookup', () => {
+    vi.useFakeTimers();
+    Wrapper.seedQueueItem(
+      new Wrapper.QueueItemBuilder().withStatus('loading').build(),
+    );
+    Wrapper.seekBar.mount();
+
+    act(() => vi.advanceTimersByTime(1000));
+
+    expect(Wrapper.seekBar.element).toHaveAttribute('aria-disabled', 'true');
+    expect(Wrapper.seekBar.loadingIndicators).toHaveLength(0);
+  });
+
+  it('only shows loading stripes when a stream is still loading after the delay', () => {
+    vi.useFakeTimers();
+    const item = new Wrapper.QueueItemBuilder().withStatus('loading').build();
+    Wrapper.seedQueueItem(item);
+    useSoundStore.setState({ streamLoadingItemId: item.id });
+    Wrapper.seekBar.mount();
+
+    act(() => vi.advanceTimersByTime(100));
+    expect(Wrapper.seekBar.loadingIndicators).toHaveLength(0);
+
+    act(() => Wrapper.seedQueueItem({ ...item, status: 'success' }));
+    act(() => vi.advanceTimersByTime(300));
+    expect(Wrapper.seekBar.loadingIndicators).toHaveLength(0);
+
+    act(() => Wrapper.seedQueueItem(item));
+    act(() => vi.advanceTimersByTime(300));
+    expect(Wrapper.seekBar.loadingIndicators).toHaveLength(1);
+
+    act(() => Wrapper.seedQueueItem({ ...item, status: 'success' }));
+    expect(Wrapper.seekBar.loadingIndicators).toHaveLength(0);
   });
 });
 

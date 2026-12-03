@@ -498,6 +498,8 @@
     "query": "Query",
     "placeholder": "Search",
     "noResults": "No results found",
+    "filterResults": "Filter search results",
+    "showAllResults": "All {{category}}",
     "searching": "Searching...",
     "failedToLoad": "Failed to load results.",
     "playlistUnavailable": "This playlist could not be opened.",

@@ -16,6 +16,7 @@ import { routeTree } from '../../routeTree.gen';
 import { useQueueStore } from '../../stores/queueStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useSoundStore } from '../../stores/soundStore';
+import { ConnectedSeekBar } from './ConnectedSeekBar';
 
 const user = userEvent.setup();
 
@@ -108,6 +109,18 @@ type MountResult = RenderResult & {
 
 export const ConnectedPlayerBarWrapper = {
   QueueItemBuilder,
+
+  seekBar: {
+    mount() {
+      return render(<ConnectedSeekBar />);
+    },
+    get element() {
+      return screen.getByTestId('player-seek-bar');
+    },
+    get loadingIndicators() {
+      return within(this.element).queryAllByTestId('player-seek-bar-loading');
+    },
+  },
 
   // Explicit return type is required here to avoid the "The inferred type of 'ConnectedPlayerBarWrapper' cannot be named without a reference to" error
   async mount(): Promise<MountResult> {

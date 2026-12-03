@@ -1,6 +1,24 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Search shows tracks, artists, albums and playlists together, with filters to focus on one category.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The Explore section waits for dashboard plugins to load before appearing.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The playback seekbar skips loading stripes for downloaded tracks and streams that resolve quickly.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Sign in to an account to keep your listening history, playlists, favorites, blacklist and chosen versions the same on every device, including Nuclear for Android. Your data stays on a sync server you run yourself. Open Account at the bottom of the sidebar.",
     "type": "feature",
     "contributors": ["osamamer"],

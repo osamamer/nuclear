@@ -58,6 +58,7 @@ export class StreamResolution {
     }
     const signal = this.supersedeActiveResolution(item.id);
     const { updateItemState } = useQueueStore.getState();
+    useSoundStore.setState({ streamLoadingItemId: undefined });
 
     if (options.autoPlay) {
       useSoundStore.getState().stop();
@@ -96,24 +97,34 @@ export class StreamResolution {
       }
     }
 
+    if (signal.aborted) {
+      return;
+    }
     if (!hasActiveStreamingProvider()) {
       this.failItem(item.id, 'streaming:errors.noProviderAvailable');
       return;
     }
 
-    const candidates = await candidatesForTrack(item.track);
-    if (signal.aborted) {
-      return;
-    }
-    if (!candidates) {
-      this.failItem(item.id, 'streaming:errors.noCandidatesFound');
-      return;
-    }
+    useSoundStore.setState({ streamLoadingItemId: item.id });
+    try {
+      const candidates = await candidatesForTrack(item.track);
+      if (signal.aborted) {
+        return;
+      }
+      if (!candidates) {
+        this.failItem(item.id, 'streaming:errors.noCandidatesFound');
+        return;
+      }
 
-    updateItemState(item.id, {
-      track: { ...item.track, streamCandidates: candidates },
-    });
-    await this.tryCandidatesInOrder(item, candidates, signal, options);
+      updateItemState(item.id, {
+        track: { ...item.track, streamCandidates: candidates },
+      });
+      await this.tryCandidatesInOrder(item, candidates, signal, options);
+    } finally {
+      if (!signal.aborted) {
+        useSoundStore.setState({ streamLoadingItemId: undefined });
+      }
+    }
   }
 
   async resolveWithFreshStreams(

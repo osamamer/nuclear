@@ -132,6 +132,10 @@ export const DashboardWrapper = {
     return screen.queryByTestId('dashboard-skeleton');
   },
 
+  get exploreHeading() {
+    return screen.queryByRole('heading', { name: 'Discover music' });
+  },
+
   get emptyState() {
     return screen.queryByTestId('dashboard-empty-state');
   },

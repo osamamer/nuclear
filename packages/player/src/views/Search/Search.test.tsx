@@ -10,6 +10,11 @@ import { usePlaylistStore } from '../../stores/playlistStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
 import { PlaylistProviderBuilder } from '../../test/builders/PlaylistProviderBuilder';
+import {
+  TOP_ALBUMS_DASHBOARD,
+  TOP_ARTISTS_DASHBOARD,
+  TOP_TRACKS_RADIOHEAD,
+} from '../../test/fixtures/dashboard';
 import { PlaylistsWrapper } from '../Playlists/Playlists.test-wrapper';
 import { SearchWrapper } from './Search.test-wrapper';
 
@@ -45,6 +50,53 @@ describe('Search view', () => {
   it('shows empty state when no metadata provider is available', async () => {
     await SearchWrapper.mount('test');
     expect(SearchWrapper.emptyState).toBeInTheDocument();
+  });
+
+  it('shows tracks, artists, and albums together and lets you focus on one category', async () => {
+    providersHost.register(
+      MetadataProviderBuilder.bioStyleProvider()
+        .withSearch(async () => ({
+          tracks: TOP_TRACKS_RADIOHEAD,
+          artists: TOP_ARTISTS_DASHBOARD,
+          albums: TOP_ALBUMS_DASHBOARD,
+        }))
+        .build(),
+    );
+
+    await SearchWrapper.mount('radiohead');
+    await SearchWrapper.findResultSection('Tracks');
+
+    expect(
+      await SearchWrapper.resultSection('Tracks').findByText('Idioteque'),
+    ).toBeVisible();
+    expect(
+      SearchWrapper.resultSection('Artists').getByText('Radiohead'),
+    ).toBeVisible();
+    expect(
+      SearchWrapper.resultSection('Albums').getByText('Kid A'),
+    ).toBeVisible();
+
+    await SearchWrapper.filterResults('Albums');
+    expect(SearchWrapper.resultHeadings).toEqual(['Albums']);
+
+    await SearchWrapper.filterResults('All');
+    expect(SearchWrapper.resultHeadings).toEqual([
+      'Tracks',
+      'Artists',
+      'Albums',
+    ]);
+  });
+
+  it('shows a message when the provider returns no matches', async () => {
+    providersHost.register(
+      MetadataProviderBuilder.bioStyleProvider()
+        .withSearch(async () => ({ tracks: [], artists: [], albums: [] }))
+        .build(),
+    );
+
+    await SearchWrapper.mount('no matches');
+
+    expect(await SearchWrapper.findNoResults()).toBeVisible();
   });
 
   it('lets you search and open a saved playlist without a metadata provider', async () => {

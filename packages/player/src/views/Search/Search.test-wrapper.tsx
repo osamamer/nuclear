@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
-import { render, RenderResult, screen } from '@testing-library/react';
+import { render, RenderResult, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import App from '../../App';
@@ -143,6 +143,28 @@ export const SearchWrapper = {
 
   async findSearchQuery(query: string) {
     return screen.findByText(`Query: "${query}"`);
+  },
+
+  resultSection(name: string) {
+    return within(screen.getByRole('region', { name }));
+  },
+
+  findResultSection(name: string) {
+    return screen.findByRole('region', { name });
+  },
+
+  async filterResults(name: string) {
+    await user.click(screen.getByRole('radio', { name }));
+  },
+
+  get resultHeadings() {
+    return within(screen.getByTestId('search-view'))
+      .getAllByRole('region')
+      .map((region) => within(region).getByRole('heading').textContent);
+  },
+
+  findNoResults() {
+    return screen.findByText('No results found');
   },
 
   async clickPlaylistResult(name: string) {

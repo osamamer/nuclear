@@ -9,6 +9,7 @@ import { secondsToMs } from '../utils/time';
 
 type SoundState = {
   src: AudioSource | null;
+  streamLoadingItemId?: string;
   status: SoundStatus;
   hasStartedPlayback: boolean;
   pausedAt: number | null;

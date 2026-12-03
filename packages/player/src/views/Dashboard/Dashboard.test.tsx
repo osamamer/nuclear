@@ -188,6 +188,7 @@ describe('Dashboard view', () => {
 
     expect(DashboardWrapper.skeleton).toBeInTheDocument();
     expect(DashboardWrapper.emptyState).not.toBeInTheDocument();
+    expect(DashboardWrapper.exploreHeading).not.toBeInTheDocument();
   });
 
   it('shows widgets when a provider registers after initial mount', async () => {
@@ -199,6 +200,7 @@ describe('Dashboard view', () => {
     );
 
     expect(DashboardWrapper.emptyState).not.toBeInTheDocument();
+    expect(DashboardWrapper.exploreHeading).toBeVisible();
     expect(DashboardWrapper.topTracks.heading).toBeInTheDocument();
     expect(
       await DashboardWrapper.topTracks.findTrack(

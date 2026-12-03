@@ -152,7 +152,7 @@ export const Dashboard: FC = () => {
   return (
     <ViewShell data-testid="dashboard-view" title={t('home-title')}>
       <YourPlaylists playlists={playlists} />
-      {(isStartingUp || activeWidgets.length > 0) && (
+      {!isStartingUp && activeWidgets.length > 0 && (
         <div className="mb-5 w-full">
           <p className="text-foreground/45 mb-1 text-xs font-bold tracking-[0.2em] uppercase">
             {t('discover-label')}
