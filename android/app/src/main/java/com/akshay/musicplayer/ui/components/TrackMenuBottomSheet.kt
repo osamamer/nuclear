@@ -78,7 +78,7 @@ fun TrackMenuBottomSheet(
     val account = AccountRepository.get(context)
     // Outlives the sheet, which closes as soon as an item is tapped
     val accountScope = remember { CoroutineScope(Dispatchers.IO) }
-    val favoriteKeys by account.favoriteSongKeys.collectAsState(initial = emptySet())
+    val favoriteKeys by account.favoriteSongKeys.collectAsState()
     val tasteChoices by account.preferences.collectAsState(initial = emptyList())
     val songKey = remember(track.title, track.artist) { TrackVersionStore.keyOf(track) }
     val isFavorite = songKey in favoriteKeys

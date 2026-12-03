@@ -117,20 +117,25 @@ fun MainScreen(viewModel: PlayerViewModel) {
 
     val navigateToPlayerFromLocalPlaylist: () -> Unit = {
         playlistToReturnTo = selectedPlaylist
-        selectedPlaylist = null
         isClassicPlayerExpanded = true
     }
 
     val navigateToPlayerFromNuclearPlaylist: () -> Unit = {
         nuclearPlaylistToReturnTo = selectedNuclearPlaylist
-        selectedNuclearPlaylist = null
         isClassicPlayerExpanded = true
     }
 
     val navigateToPlayerFromOnlinePlaylist: (com.akshay.musicplayer.ui.screens.SelectedOnlinePlaylist) -> Unit = { playlist ->
         onlinePlaylistToReturnTo = playlist
-        viewModel.closeSelectedOnlinePlaylist()
         isClassicPlayerExpanded = true
+    }
+
+    androidx.compose.runtime.LaunchedEffect(isClassicPlayerExpanded) {
+        if (!isClassicPlayerExpanded) return@LaunchedEffect
+        kotlinx.coroutines.delay(450)
+        if (playlistToReturnTo != null) selectedPlaylist = null
+        if (nuclearPlaylistToReturnTo != null) selectedNuclearPlaylist = null
+        if (onlinePlaylistToReturnTo != null) viewModel.closeSelectedOnlinePlaylist()
     }
 
     androidx.activity.compose.BackHandler(enabled = browsePage != null) {

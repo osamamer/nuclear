@@ -172,7 +172,7 @@ fun ClassicPlayerScreen(
     var showAddToPlaylistSheet by remember { mutableStateOf(false) }
     val heartContext = LocalContext.current
     val heartAccount = remember { com.akshay.musicplayer.data.account.AccountRepository.get(heartContext) }
-    val favoriteSongKeys by heartAccount.favoriteSongKeys.collectAsState(initial = emptySet())
+    val favoriteSongKeys by heartAccount.favoriteSongKeys.collectAsState()
     val heartScope = rememberCoroutineScope()
 
     // Seekbar state

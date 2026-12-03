@@ -23,7 +23,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -528,8 +530,11 @@ class AccountRepository private constructor(private val context: Context) {
     }
 
     /** [TrackVersionStore.keyOf] of every favorite, because other devices can spell the artists differently. */
-    val favoriteSongKeys: Flow<Set<String>> by lazy {
-        items(FAVORITE_TRACK) { _, data -> songKey(data) }.map { it.toSet() }
+    val favoriteSongKeys: StateFlow<Set<String>> by lazy {
+        items(FAVORITE_TRACK) { _, data -> songKey(data) }
+            .map { it.toSet() }
+            .flowOn(Dispatchers.IO)
+            .stateIn(scope, SharingStarted.Eagerly, emptySet())
     }
 
     private fun songKey(data: JSONObject): String = TrackVersionStore.keyOf(data.toTrack())
