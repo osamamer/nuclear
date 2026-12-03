@@ -19,10 +19,12 @@ data class CachedExplore(
 class ExploreCache(private val directory: File) {
     constructor(context: Context) : this(File(context.filesDir, "explore-cache"))
 
-    private val adapter = Moshi.Builder()
+    private val adapter by lazy {
+        Moshi.Builder()
         .addLast(KotlinJsonAdapterFactory())
         .build()
         .adapter(CachedExplore::class.java)
+    }
 
     private fun fileFor(key: String): File =
         File(directory, key.lowercase().replace(Regex("[^a-z0-9]+"), "-") + ".json")

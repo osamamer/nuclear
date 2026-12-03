@@ -1032,6 +1032,14 @@ class PlayerViewModel(
     }
     
 
+    private val dailyMixesSource by lazy {
+        com.akshay.musicplayer.data.mixes.DailyMixes(com.akshay.musicplayer.AppContainer.getContext(), onlineRepository)
+    }
+    private val _dailyMixes = kotlinx.coroutines.flow.MutableStateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?>(null)
+    val dailyMixes: kotlinx.coroutines.flow.StateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?> = _dailyMixes
+    private val _isBuildingMixes = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val isBuildingMixes: kotlinx.coroutines.flow.StateFlow<Boolean> = _isBuildingMixes
+
     init {
         initRestoredTrackPreview()
         loadLocalTracks()
@@ -3181,14 +3189,6 @@ class PlayerViewModel(
         _currentPlayingPlaylist.value = playlistInfo
         return true
     }
-
-    private val dailyMixesSource by lazy {
-        com.akshay.musicplayer.data.mixes.DailyMixes(com.akshay.musicplayer.AppContainer.getContext(), onlineRepository)
-    }
-    private val _dailyMixes = kotlinx.coroutines.flow.MutableStateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?>(null)
-    val dailyMixes: kotlinx.coroutines.flow.StateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?> = _dailyMixes
-    private val _isBuildingMixes = kotlinx.coroutines.flow.MutableStateFlow(false)
-    val isBuildingMixes: kotlinx.coroutines.flow.StateFlow<Boolean> = _isBuildingMixes
 
     fun loadDailyMixes(force: Boolean = false) {
         if (com.akshay.musicplayer.data.profiles.LightProfiles.isLight) return

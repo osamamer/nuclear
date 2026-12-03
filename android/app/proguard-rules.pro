@@ -68,3 +68,7 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+# Caches read and written with Moshi's KotlinJsonAdapterFactory
+-keep class com.akshay.musicplayer.data.mixes.** { *; }
+-keep class com.akshay.musicplayer.data.remote.CachedExplore { *; }
+-keep class com.akshay.musicplayer.data.remote.innertube.InnerTube* { *; }

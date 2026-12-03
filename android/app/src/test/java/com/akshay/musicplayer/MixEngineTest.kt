@@ -48,6 +48,7 @@ class MixEngineTest {
             track("Teardrop", artist = "Massive Attack"),
             track("Unfinished Sympathy", artist = "Massive Attack"),
             track("Hide and Seek", artist = "Imogen Heap"),
+            track("Recording 12", artist = "Unknown Artist"),
         )
         val byArtist = MixEngine.groupByArtist(library)
         val first = MixEngine.pickAnchors(byArtist, 2, Random(7))

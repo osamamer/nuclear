@@ -39,7 +39,9 @@ object MixEngine {
         }
 
     fun groupByArtist(library: List<TrackEntity>): Map<String, List<TrackEntity>> =
-        uniqueSongs(library).groupBy(::primaryArtistKey).filterKeys { it.isNotBlank() }
+        uniqueSongs(library).groupBy(::primaryArtistKey).filterKeys { it.isNotBlank() && it !in UNKNOWN_ARTISTS }
+
+    private val UNKNOWN_ARTISTS = setOf("unknown", "unknown artist", "<unknown>", "various artists")
 
     /** Up to [count] artists to build mixes around, favouring the ones you have most songs by. */
     fun pickAnchors(byArtist: Map<String, List<TrackEntity>>, count: Int, random: Random): List<String> {

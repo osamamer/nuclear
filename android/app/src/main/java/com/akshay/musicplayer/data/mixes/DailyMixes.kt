@@ -59,9 +59,11 @@ data class CachedMixes(val day: String, val mixes: List<DailyMix>)
  * artists YouTube Music plays alongside them, and mixes in songs from that radio you don't have yet.
  */
 class DailyMixes(private val context: Context, private val online: OnlineMusicRepository) {
-    private val file = File(context.filesDir, "daily-mixes.json")
-    private val adapter = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
+    private val file = File(context.filesDir, "daily-mixes-v2.json")
+    private val adapter by lazy {
+        Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
         .adapter(CachedMixes::class.java)
+    }
 
     private fun today() = LocalDate.now().toString()
 
