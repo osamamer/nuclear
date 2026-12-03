@@ -1,0 +1,55 @@
+name: Build Nuclear for Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch, tag, or commit to build
+        type: string
+        default: master
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out Nuclear
+        uses: actions/checkout@v7
+        with:
+          repository: osamamer/nuclear
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP 'nuclear-tauri-windows.json'
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content -LiteralPath $config -Encoding utf8
+          pnpm --filter @nuclearplayer/player exec tauri build --bundles nsis --no-sign --config $config
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nuclear-windows-x64
+          path: packages/player/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
