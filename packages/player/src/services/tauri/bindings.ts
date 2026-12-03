@@ -40,6 +40,8 @@ export const commands = {
 	historyTopArtists: (range: TimeRange, limit: number) => typedError<TopArtist[], string>(__TAURI_INVOKE("history_top_artists", { range, limit })),
 	historyTopAlbums: (range: TimeRange, limit: number) => typedError<TopAlbum[], string>(__TAURI_INVOKE("history_top_albums", { range, limit })),
 	historyTopTracks: (range: TimeRange, limit: number) => typedError<TopTrack[], string>(__TAURI_INVOKE("history_top_tracks", { range, limit })),
+	historyListeningSummary: (range: TimeRange) => typedError<ListeningSummary, string>(__TAURI_INVOKE("history_listening_summary", { range })),
+	historyTrackStats: (artists: string[], title: string) => typedError<TrackListeningStats, string>(__TAURI_INVOKE("history_track_stats", { artists, title })),
 	lightProfileActive: () => typedError<ActiveLightProfile | null, string>(__TAURI_INVOKE("light_profile_active")),
 	lightProfilesList: () => typedError<LightProfile[], string>(__TAURI_INVOKE("light_profiles_list")),
 	lightProfilesSave: (profiles: LightProfile[]) => typedError<null, string>(__TAURI_INVOKE("light_profiles_save", { profiles })),
@@ -138,6 +140,14 @@ export type LightProfileAlbum = {
 	playlistJson: string,
 };
 
+export type ListeningSummary = {
+	msPlayed: number,
+	plays: number,
+	tracks: number,
+	artists: number,
+	newArtists: number,
+};
+
 export type Page<T> = {
 	items: T[],
 	total: number,
@@ -193,6 +203,13 @@ export type TopTrack = {
 	artworkUrl: string | null,
 	msPlayed: number,
 	plays: number,
+};
+
+export type TrackListeningStats = {
+	msPlayed: number,
+	plays: number,
+	firstPlayedAt: number | null,
+	lastPlayedAt: number | null,
 };
 
 export type TrackPresence = {

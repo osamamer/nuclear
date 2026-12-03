@@ -7,6 +7,7 @@ import { useQueueStore } from '../../stores/queueStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useSoundStore } from '../../stores/soundStore';
 import { DiscoveryProviderBuilder } from '../../test/builders/DiscoveryProviderBuilder';
+import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { ConnectedPlayerBarWrapper as Wrapper } from './ConnectedPlayerBar.test-wrapper';
 
 vi.mock('../../services/skipRefusalSound', () => ({
@@ -116,6 +117,11 @@ describe('ConnectedNowPlaying', () => {
   });
 
   it('navigates to the artist page when the artist name is clicked', async () => {
+    providersHost.register(
+      MetadataProviderBuilder.bioStyleProvider()
+        .withId('test-provider')
+        .build(),
+    );
     const item = new Wrapper.QueueItemBuilder()
       .withArtist('Radiohead')
       .withArtistSource('test-provider', 'artist-123')
@@ -130,18 +136,16 @@ describe('ConnectedNowPlaying', () => {
     );
   });
 
-  it('navigates to the album page when the title is clicked', async () => {
-    const item = new Wrapper.QueueItemBuilder()
-      .withAlbum('OK Computer', 'test-provider', 'album-456')
-      .build();
-    Wrapper.seedQueueItem(item);
+  it('navigates to the song page when the title is clicked', async () => {
+    Wrapper.seedQueueItem(
+      new Wrapper.QueueItemBuilder().withTitle('Paranoid Android').build(),
+    );
     const { router } = await Wrapper.mount();
 
     await Wrapper.nowPlaying.clickTitle();
 
-    expect(router.state.location.pathname).toBe(
-      '/album/test-provider/album-456',
-    );
+    expect(router.state.location.pathname).toBe('/song/test/t1');
+    expect(router.state.location.state.song?.title).toBe('Paranoid Android');
   });
 
   it('navigates to search when clicking an artist without a source', async () => {
@@ -156,20 +160,6 @@ describe('ConnectedNowPlaying', () => {
 
     expect(router.state.location.pathname).toBe('/search');
     expect(router.state.location.search).toEqual({ q: 'Radiohead' });
-  });
-
-  it('does not make the title clickable when the track has no album', async () => {
-    const item = new Wrapper.QueueItemBuilder()
-      .withTitle('Paranoid Android')
-      .build();
-    Wrapper.seedQueueItem(item);
-    const { router } = await Wrapper.mount();
-
-    expect(Wrapper.nowPlaying.title('Paranoid Android')).toBeInTheDocument();
-
-    await Wrapper.nowPlaying.clickTitle();
-
-    expect(router.state.location.pathname).toBe('/dashboard');
   });
 });
 

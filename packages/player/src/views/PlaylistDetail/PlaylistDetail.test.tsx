@@ -25,6 +25,7 @@ import { resetInMemoryTauriStore } from '../../test/utils/inMemoryTauriStore';
 import { createMockTrack } from '../../test/utils/mockTrack';
 import { mockUuid } from '../../test/utils/mockUuid';
 import { PlaylistsWrapper } from '../Playlists/Playlists.test-wrapper';
+import { SongWrapper } from '../Song/Song.test-wrapper';
 import { PlaylistDetailWrapper } from './PlaylistDetail.test-wrapper';
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({
@@ -134,6 +135,23 @@ describe('PlaylistDetail view', () => {
     expect(queue.getCurrentItem()?.track.title).toBe('Playing');
     act(queue.goToPrevious);
     expect(queue.getCurrentItem()?.track.title).toBe('Earlier');
+  });
+
+  it('opens the song page from a title without playing the song', async () => {
+    await PlaylistDetailWrapper.mount('test-playlist');
+
+    await PlaylistDetailWrapper.openSong('Giant Steps');
+
+    expect(await SongWrapper.findTitle()).toBe('Giant Steps');
+    expect(useQueueStore.getState().items).toEqual([]);
+  });
+
+  it('scrolls the playlist header away with the tracks', async () => {
+    await PlaylistDetailWrapper.mount('test-playlist');
+
+    expect(PlaylistDetailWrapper.scrollingHeader).toContainElement(
+      PlaylistDetailWrapper.title.display,
+    );
   });
 
   it('displays the playlist name', async () => {

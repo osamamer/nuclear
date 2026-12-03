@@ -9,6 +9,7 @@ import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
 import { usePlaybackActivity } from '../hooks/usePlaybackActivity';
 import { useQueue } from '../hooks/useQueue';
 import { useQueueActions } from '../hooks/useQueueActions';
+import { useSongNavigation } from '../hooks/useSongNavigation';
 import { usePlaylistStore } from '../stores/playlistStore';
 
 type ConnectedQueuePanelProps = {
@@ -26,6 +27,7 @@ export const ConnectedQueuePanel: FC<ConnectedQueuePanelProps> = ({
   const currentItem = useCurrentQueueItem();
   const { isPaused } = usePlaybackActivity();
   const actions = useQueueActions();
+  const { openSong, openArtist } = useSongNavigation();
 
   const handleSelectItem = (itemId: string) => {
     actions.goToId(itemId);
@@ -45,6 +47,8 @@ export const ConnectedQueuePanel: FC<ConnectedQueuePanelProps> = ({
       onMove={actions.moveBefore}
       onSelectItem={handleSelectItem}
       onRemoveItem={handleRemoveItem}
+      onTitleClick={openSong}
+      onArtistClick={openArtist}
       onSelectCandidate={actions.selectCandidate}
       labels={{
         emptyTitle: t('empty.title'),

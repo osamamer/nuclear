@@ -2,6 +2,8 @@ import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 
+import { useQueueActions } from '../../../hooks/useQueueActions';
+import { useSongNavigation } from '../../../hooks/useSongNavigation';
 import type { TimeRange } from '../../../services/tauri/bindings';
 import { useTopAlbums } from '../hooks/queries/useTopAlbums';
 import { useTopArtists } from '../hooks/queries/useTopArtists';
@@ -21,6 +23,8 @@ type HistoryTopListsProps = {
 
 export const HistoryTopLists: FC<HistoryTopListsProps> = ({ range }) => {
   const { t } = useTranslation('history');
+  const navigation = useSongNavigation();
+  const { playNow } = useQueueActions();
   const { data: artists } = useTopArtists(range, TOP_LIST_SIZE);
   const { data: albums } = useTopAlbums(range, TOP_LIST_SIZE);
   const { data: tracks } = useTopTracks(range, TOP_LIST_SIZE);
@@ -34,17 +38,17 @@ export const HistoryTopLists: FC<HistoryTopListsProps> = ({ range }) => {
       <StatsTopList
         testId="history-top-artists"
         title={t('stats.topArtists')}
-        entries={artistEntries(artists ?? [])}
+        entries={artistEntries(artists ?? [], navigation.openArtist)}
       />
       <StatsTopList
         testId="history-top-albums"
         title={t('stats.topAlbums')}
-        entries={albumEntries(albums ?? [])}
+        entries={albumEntries(albums ?? [], navigation.openArtist)}
       />
       <StatsTopList
         testId="history-top-tracks"
         title={t('stats.topTracks')}
-        entries={trackEntries(tracks ?? [])}
+        entries={trackEntries(tracks ?? [], { ...navigation, playNow })}
       />
     </div>
   );

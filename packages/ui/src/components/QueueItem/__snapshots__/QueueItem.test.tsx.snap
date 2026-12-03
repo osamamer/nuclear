@@ -91,13 +91,19 @@ exports[`QueueItem > (Snapshot) renders current state 1`] = `
       class="truncate text-sm leading-5 font-semibold"
       data-testid="queue-item-title"
     >
-      Bohemian Rhapsody
+      <span>
+        Bohemian Rhapsody
+      </span>
     </div>
     <div
       class="text-foreground/60 truncate text-xs"
       data-testid="queue-item-artist"
     >
-      Queen
+      <span>
+        <span>
+          Queen
+        </span>
+      </span>
     </div>
   </div>
   <div
@@ -165,13 +171,19 @@ exports[`QueueItem > (Snapshot) renders default state 1`] = `
       class="truncate text-sm leading-5 font-semibold"
       data-testid="queue-item-title"
     >
-      Bohemian Rhapsody
+      <span>
+        Bohemian Rhapsody
+      </span>
     </div>
     <div
       class="text-foreground/60 truncate text-xs"
       data-testid="queue-item-artist"
     >
-      Queen
+      <span>
+        <span>
+          Queen
+        </span>
+      </span>
     </div>
   </div>
   <div
@@ -242,13 +254,19 @@ exports[`QueueItem > (Snapshot) renders error state 1`] = `
       class="truncate text-sm leading-5 font-semibold"
       data-testid="queue-item-title"
     >
-      Bohemian Rhapsody
+      <span>
+        Bohemian Rhapsody
+      </span>
     </div>
     <div
       class="text-foreground/60 truncate text-xs"
       data-testid="queue-item-artist"
     >
-      Queen
+      <span>
+        <span>
+          Queen
+        </span>
+      </span>
     </div>
     <div
       class="surface-accent-red border-border mt-1 inline-flex max-w-full items-center gap-1 rounded-sm border px-1 py-0.5 text-xs"
@@ -357,13 +375,19 @@ exports[`QueueItem > (Snapshot) renders loading state 1`] = `
       class="truncate text-sm leading-5 font-semibold"
       data-testid="queue-item-title"
     >
-      Bohemian Rhapsody
+      <span>
+        Bohemian Rhapsody
+      </span>
     </div>
     <div
       class="text-foreground/60 truncate text-xs"
       data-testid="queue-item-artist"
     >
-      Queen
+      <span>
+        <span>
+          Queen
+        </span>
+      </span>
     </div>
   </div>
   <div
@@ -434,13 +458,19 @@ exports[`QueueItem > renders without callbacks 1`] = `
       class="truncate text-sm leading-5 font-semibold"
       data-testid="queue-item-title"
     >
-      Bohemian Rhapsody
+      <span>
+        Bohemian Rhapsody
+      </span>
     </div>
     <div
       class="text-foreground/60 truncate text-xs"
       data-testid="queue-item-artist"
     >
-      Queen
+      <span>
+        <span>
+          Queen
+        </span>
+      </span>
     </div>
   </div>
   <div

@@ -1,6 +1,6 @@
 import { type VariantProps } from 'class-variance-authority';
 
-import type { Track } from '@nuclearplayer/model';
+import type { ArtistCredit, Track } from '@nuclearplayer/model';
 
 import { queueItemVariants } from './variants';
 
@@ -13,6 +13,8 @@ export type QueueItemProps = VariantProps<typeof queueItemVariants> & {
   track: Track;
   onSelect?: () => void;
   onRemove?: () => void;
+  onTitleClick?: (track: Track) => void;
+  onArtistClick?: (artist: ArtistCredit) => void;
   errorMessage?: string;
   isPaused?: boolean;
   labels: QueueItemLabels;

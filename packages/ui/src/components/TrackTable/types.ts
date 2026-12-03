@@ -1,6 +1,6 @@
 import { FC, ReactNode } from 'react';
 
-import { Track } from '@nuclearplayer/model';
+import { ArtistCredit, Track } from '@nuclearplayer/model';
 
 export type TrackTableLabels = {
   headers: {
@@ -30,7 +30,8 @@ export type TrackTableClasses = {
 export type TrackTableActions<T extends Track = Track> = {
   onReorder?: (fromIndex: number, toIndex: number) => void;
   onRowClick?: (track: T, index: number) => void;
-  onPlayNow?: (track: T, index: number) => void;
+  onTitleClick?: (track: T) => void;
+  onArtistClick?: (artist: ArtistCredit) => void;
   onPlayNext?: (track: T) => void;
   onAddToQueue?: (track: T) => void;
   onToggleFavorite?: (track: T) => void;
@@ -47,6 +48,7 @@ export type ContextMenuWrapperProps<T extends Track = Track> = {
 
 export type TrackTableProps<T extends Track = Track> = {
   tracks: T[];
+  scrollHeader?: ReactNode;
   filterValue?: string;
   onFilterChange?: (value: string) => void;
   getItemId?: (track: T, index: number) => string;

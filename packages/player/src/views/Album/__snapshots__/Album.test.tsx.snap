@@ -1613,7 +1613,7 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                               aria-describedby=""
                               aria-disabled="true"
                               aria-roledescription="sortable"
-                              class="group transition-colors select-none hover:bg-muted/65"
+                              class="group transition-colors select-none hover:bg-muted/65 cursor-pointer"
                               data-testid="track-row"
                               role="button"
                               style="height: 56px;"
@@ -1641,16 +1641,26 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                                     <div
                                       class="flex min-w-0 items-center gap-1.5"
                                     >
-                                      <button
-                                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                                      <span
+                                        class="cursor-pointer hover:underline min-w-0 truncate text-sm leading-5 font-semibold"
+                                        data-testid="track-title"
+                                        role="link"
+                                        tabindex="0"
                                       >
                                         Going Solo
-                                      </button>
+                                      </span>
                                     </div>
                                     <span
                                       class="text-foreground/60 truncate text-xs leading-4"
+                                      data-testid="track-artists"
                                     >
-                                      John Butler
+                                      <span
+                                        class="cursor-pointer hover:underline"
+                                        role="link"
+                                        tabindex="0"
+                                      >
+                                        John Butler
+                                      </span>
                                     </span>
                                   </div>
                                   <div
@@ -1762,7 +1772,7 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                               aria-describedby=""
                               aria-disabled="true"
                               aria-roledescription="sortable"
-                              class="group transition-colors select-none hover:bg-muted/65"
+                              class="group transition-colors select-none hover:bg-muted/65 cursor-pointer"
                               data-testid="track-row"
                               role="button"
                               style="height: 56px;"
@@ -1790,16 +1800,26 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                                     <div
                                       class="flex min-w-0 items-center gap-1.5"
                                     >
-                                      <button
-                                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                                      <span
+                                        class="cursor-pointer hover:underline min-w-0 truncate text-sm leading-5 font-semibold"
+                                        data-testid="track-title"
+                                        role="link"
+                                        tabindex="0"
                                       >
                                         King of California
-                                      </button>
+                                      </span>
                                     </div>
                                     <span
                                       class="text-foreground/60 truncate text-xs leading-4"
+                                      data-testid="track-artists"
                                     >
-                                      John Butler
+                                      <span
+                                        class="cursor-pointer hover:underline"
+                                        role="link"
+                                        tabindex="0"
+                                      >
+                                        John Butler
+                                      </span>
                                     </span>
                                   </div>
                                   <div

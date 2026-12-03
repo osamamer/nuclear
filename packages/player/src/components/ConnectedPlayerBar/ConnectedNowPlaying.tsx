@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router';
 import { Layers } from 'lucide-react';
 import { FC } from 'react';
 
@@ -6,6 +5,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork } from '@nuclearplayer/model';
 import { Button, FavoriteButton, PlayerBar, Tooltip } from '@nuclearplayer/ui';
 
+import { useSongNavigation } from '../../hooks/useSongNavigation';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queueStore';
 import { useVersionPickerStore } from '../../stores/versionPickerStore';
@@ -14,7 +14,7 @@ import { ConnectedTrackContextMenu } from '../ConnectedTrackContextMenu';
 export const ConnectedNowPlaying: FC = () => {
   const { t } = useTranslation('playerBar');
   const { t: tTrack } = useTranslation('track');
-  const navigate = useNavigate();
+  const { openSong, openArtist } = useSongNavigation();
   const currentItem = useQueueStore((s) => s.getCurrentItem());
   const { isTrackFavorite, addTrack, removeTrack } = useFavoritesStore();
   const openVersionPicker = useVersionPickerStore((state) => state.open);
@@ -25,8 +25,6 @@ export const ConnectedNowPlaying: FC = () => {
   const artwork = pickArtwork(track?.artwork, 'thumbnail', 64);
   const title = track?.title ?? t('noTrackPlaying');
   const artist = track?.artists[0]?.name ?? '';
-  const artistSource = track?.artists[0]?.source;
-  const album = track?.album;
   const chooseVersionLabel = tTrack('actions.chooseVersion');
 
   const handleToggleFavorite = () => {
@@ -46,34 +44,9 @@ export const ConnectedNowPlaying: FC = () => {
       artist={artist}
       coverUrl={artwork?.url}
       onArtistClick={
-        artist
-          ? () => {
-              if (artistSource) {
-                navigate({
-                  to: '/artist/$providerId/$artistId',
-                  params: {
-                    providerId: artistSource.provider,
-                    artistId: artistSource.id,
-                  },
-                });
-              } else {
-                navigate({ to: '/search', search: { q: artist } });
-              }
-            }
-          : undefined
+        track?.artists[0] ? () => openArtist(track.artists[0]) : undefined
       }
-      onTitleClick={
-        album
-          ? () =>
-              navigate({
-                to: '/album/$providerId/$albumId',
-                params: {
-                  providerId: album.source.provider,
-                  albumId: album.source.id,
-                },
-              })
-          : undefined
-      }
+      onTitleClick={track ? () => openSong(track) : undefined}
       action={
         currentItem && (
           <div className="flex shrink-0 items-center gap-2">

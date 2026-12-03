@@ -1,6 +1,7 @@
 use crate::pagination::{Page, PageRequest};
 
 use super::stats::listening_time::{DailyListeningTime, FirstPlay, HourlyListeningTime};
+use super::stats::summary::{ListeningSummary, TrackListeningStats};
 use super::stats::top_lists::{TopAlbum, TopArtist, TopTrack};
 use super::types::{HistoryEntry, PlayEvent, TimeRange};
 use super::HistoryDb;
@@ -80,6 +81,25 @@ pub async fn history_top_tracks(
     limit: u32,
 ) -> Result<Vec<TopTrack>, String> {
     state.top_tracks(range.from, range.to, limit.into()).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_listening_summary(
+    state: tauri::State<'_, HistoryDb>,
+    range: TimeRange,
+) -> Result<ListeningSummary, String> {
+    state.listening_summary(range.from, range.to).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_track_stats(
+    state: tauri::State<'_, HistoryDb>,
+    artists: Vec<String>,
+    title: String,
+) -> Result<TrackListeningStats, String> {
+    state.track_stats(&artists, &title).await
 }
 
 #[tauri::command]

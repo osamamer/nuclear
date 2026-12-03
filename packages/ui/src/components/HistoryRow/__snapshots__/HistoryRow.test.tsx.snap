@@ -45,7 +45,11 @@ exports[`HistoryRow > (Snapshot) renders a placeholder when artwork is missing 1
       class="truncate px-2"
       data-testid="history-row-artist"
     >
-      Radiohead
+      <span>
+        <span>
+          Radiohead
+        </span>
+      </span>
     </div>
     <div
       class="truncate px-2"
@@ -53,12 +57,12 @@ exports[`HistoryRow > (Snapshot) renders a placeholder when artwork is missing 1
       <div
         class="flex items-center justify-between gap-2"
       >
-        <button
-          class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+        <span
+          class="min-w-0 truncate"
           data-testid="history-row-title"
         >
           Paranoid Android
-        </button>
+        </span>
       </div>
     </div>
     <div
@@ -74,7 +78,7 @@ exports[`HistoryRow > (Snapshot) renders a placeholder when artwork is missing 1
 exports[`HistoryRow > (Snapshot) renders with artwork and all actions 1`] = `
 <div>
   <div
-    class="border-border bg-muted group grid grid-cols-[auto_auto_1fr_1fr_auto] items-center border-b-(length:--border-width) select-none last:border-b-0"
+    class="border-border bg-muted group grid grid-cols-[auto_auto_1fr_1fr_auto] items-center border-b-(length:--border-width) select-none last:border-b-0 hover:bg-primary/10 cursor-pointer"
     data-testid="history-row"
   >
     <div
@@ -120,7 +124,11 @@ exports[`HistoryRow > (Snapshot) renders with artwork and all actions 1`] = `
       class="truncate px-2"
       data-testid="history-row-artist"
     >
-      Radiohead
+      <span>
+        <span>
+          Radiohead
+        </span>
+      </span>
     </div>
     <div
       class="truncate px-2"
@@ -128,12 +136,12 @@ exports[`HistoryRow > (Snapshot) renders with artwork and all actions 1`] = `
       <div
         class="flex items-center justify-between gap-2"
       >
-        <button
-          class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+        <span
+          class="min-w-0 truncate"
           data-testid="history-row-title"
         >
           Paranoid Android
-        </button>
+        </span>
         <button
           aria-label="Add to queue"
           class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-8 justify-center opacity-0 transition-none group-hover:opacity-100"

@@ -80,7 +80,23 @@ export const PlaylistDetailWrapper = {
   },
 
   async playTrack(name: string) {
-    await user.click(screen.getByRole('button', { name, exact: true }));
+    await user.click(this.trackRow(name));
+  },
+
+  trackRow(name: string) {
+    return screen
+      .getAllByTestId('track-row')
+      .find(
+        (row) => within(row).getByTestId('track-title').textContent === name,
+      )!;
+  },
+
+  async openSong(name: string) {
+    await user.click(screen.getByRole('link', { name, exact: true }));
+  },
+
+  get scrollingHeader() {
+    return screen.getByTestId('track-table-scroll-header');
   },
   get dates() {
     return screen.getByTestId('playlist-detail-dates');
@@ -155,10 +171,11 @@ export const PlaylistDetailWrapper = {
   },
 
   async openTrackMenu(trackTitle: string) {
-    const row = screen
-      .getByRole('button', { name: trackTitle, exact: true })
-      .closest('tr')!;
-    await user.click(within(row).getByTestId('track-context-menu-button'));
+    await user.click(
+      within(this.trackRow(trackTitle)).getByTestId(
+        'track-context-menu-button',
+      ),
+    );
   },
 
   async playTrackVersion(trackTitle: string, versionTitle: string) {
@@ -172,7 +189,7 @@ export const PlaylistDetailWrapper = {
   async removeTrack(trackTitle: string) {
     await user.pointer({
       keys: '[MouseRight]',
-      target: screen.getByRole('button', { name: trackTitle, exact: true }),
+      target: screen.getByRole('link', { name: trackTitle, exact: true }),
     });
     await user.click(
       screen.getByRole('menuitem', { name: 'Remove from playlist' }),

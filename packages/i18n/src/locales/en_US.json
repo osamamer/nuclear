@@ -57,7 +57,8 @@
     "yesterday": "Yesterday",
     "tabs": {
       "stats": "Stats",
-      "listeningHistory": "Listening history"
+      "listeningHistory": "Listening history",
+      "wrapped": "Wrapped"
     },
     "row": {
       "favorite": "Add to favorites",
@@ -83,6 +84,72 @@
         "last90Days": "Last 90 days",
         "last12Months": "Last 12 months",
         "allTime": "All time"
+      }
+    },
+    "wrapped": {
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "invalidRange": "Pick a start date that isn't after the end date.",
+      "failed": "Couldn't put your Wrapped together.",
+      "empty": "Nothing to wrap yet",
+      "emptyDescription": "You didn't listen to anything in this period. Try another one.",
+      "periods": {
+        "thisWeek": "This week",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "thisYear": "This year",
+        "lastYear": "Last year",
+        "allTime": "All time",
+        "custom": "Custom dates"
+      },
+      "slide": "Go to slide {{number}}",
+      "previous": "Previous",
+      "next": "Next",
+      "time": {
+        "title": "Your time in music",
+        "unit_one": "minute",
+        "unit_other": "minutes",
+        "songs_one": "{{count}} song",
+        "songs_other": "{{count}} songs"
+      },
+      "artist": {
+        "title": "Your top artist"
+      },
+      "song": {
+        "title": "Your top song"
+      },
+      "album": {
+        "title": "Your top album"
+      },
+      "plays_one": "{{count}} play",
+      "plays_other": "{{count}} plays",
+      "rhythm": {
+        "title": "Your listening rhythm",
+        "earlyBird": "Early bird",
+        "daydreamer": "Daydreamer",
+        "eveningListener": "Evening listener",
+        "nightOwl": "Night owl",
+        "peak": "You listen most around {{hour}}",
+        "weekday": "{{weekday}} is your favorite day",
+        "biggestDay": "Your biggest day was {{date}}, with {{duration}}"
+      },
+      "discovery": {
+        "title": "Your musical world",
+        "artists_one": "artist",
+        "artists_other": "artists",
+        "new_one": "{{count}} of them was new to you",
+        "new_other": "{{count}} of them were new to you"
+      },
+      "summary": {
+        "title": "Your Wrapped",
+        "topArtists": "Top artists",
+        "topSongs": "Top songs",
+        "play": "Play top songs",
+        "save": "Save as playlist",
+        "playlistName": "Wrapped: {{period}}",
+        "saved": "Playlist saved",
+        "saveFailed": "Couldn't save the playlist"
       }
     }
   },
@@ -1097,5 +1164,19 @@
       "plugin": "Plugin",
       "docs": "Docs"
     }
+  },
+  "song": {
+    "unavailable": "This song isn't available",
+    "unavailableDescription": "Open it again from a playlist, album or search.",
+    "duration": "Duration",
+    "spotifyStreams": "Spotify streams",
+    "options": "Song options",
+    "yourListening": "Your listening",
+    "neverPlayed": "You haven't played this song yet.",
+    "plays": "Plays",
+    "timeListened": "Listened",
+    "firstPlayed": "First played",
+    "lastPlayed": "Last played",
+    "moreFrom": "More from {{artist}}"
   }
 }

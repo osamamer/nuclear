@@ -3,10 +3,16 @@ import { FC, ReactNode } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork, Track } from '@nuclearplayer/model';
-import { Button, openNearestTrackContextMenu } from '@nuclearplayer/ui';
+import {
+  ArtistLinks,
+  Button,
+  InlineLink,
+  openNearestTrackContextMenu,
+} from '@nuclearplayer/ui';
 
 import { ConnectedTrackContextMenu } from '../../../components/ConnectedTrackContextMenu';
 import { useQueueActions } from '../../../hooks/useQueueActions';
+import { useSongNavigation } from '../../../hooks/useSongNavigation';
 import { playbackManager } from '../../../services/playback';
 import { SectionHeader } from './SectionHeader';
 
@@ -24,20 +30,24 @@ type TrackRowProps = {
 const TrackRow: FC<TrackRowProps> = ({ entry, onPlay }) => {
   const { t } = useTranslation('discovery');
   const { track, note } = entry;
+  const { openSong, openArtist } = useSongNavigation();
   const artwork = pickArtwork(track.artwork, 'cover', 96)?.url;
-  const artists = track.artists.map((artist) => artist.name).join(', ');
 
   return (
     <div
       data-testid="discover-track-card"
+      onClick={onPlay}
       onContextMenu={openNearestTrackContextMenu}
-      className="group hover:bg-foreground/5 flex min-w-0 items-center gap-3 rounded-lg p-1.5 pr-1 transition-colors"
+      className="group hover:bg-foreground/5 flex min-w-0 cursor-pointer items-center gap-3 rounded-lg p-1.5 pr-1 transition-colors"
     >
       <button
         type="button"
         data-testid="discover-track-play"
         aria-label={t('page.playTrack', { title: track.title })}
-        onClick={onPlay}
+        onClick={(event) => {
+          event.stopPropagation();
+          onPlay();
+        }}
         className="bg-muted relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-md"
       >
         {artwork ? (
@@ -58,14 +68,16 @@ const TrackRow: FC<TrackRowProps> = ({ entry, onPlay }) => {
         </span>
       </button>
       <div className="min-w-0 flex-1 leading-tight">
-        <span
-          data-testid="discover-track-title"
-          className="text-foreground block truncate text-sm font-semibold"
-        >
-          {track.title}
-        </span>
+        <div className="text-foreground truncate text-sm font-semibold">
+          <InlineLink
+            data-testid="discover-track-title"
+            onClick={() => openSong(track)}
+          >
+            {track.title}
+          </InlineLink>
+        </div>
         <span className="text-foreground/60 block truncate text-xs">
-          {artists}
+          <ArtistLinks artists={track.artists} onArtistClick={openArtist} />
           {note && (
             <>
               <span className="text-foreground/30"> · </span>

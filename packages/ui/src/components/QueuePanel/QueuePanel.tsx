@@ -1,7 +1,11 @@
 import { Music } from 'lucide-react';
 import { FC, useRef } from 'react';
 
-import type { QueueItem as QueueItemType } from '@nuclearplayer/model';
+import type {
+  ArtistCredit,
+  QueueItem as QueueItemType,
+  Track,
+} from '@nuclearplayer/model';
 
 import { useVirtualRows } from '../../hooks';
 import { cn } from '../../utils';
@@ -22,6 +26,8 @@ export type QueuePanelProps = {
   onMove?: (itemId: string, beforeItemId: string | null) => void;
   onSelectItem?: (itemId: string) => void;
   onRemoveItem?: (itemId: string) => void;
+  onTitleClick?: (track: Track) => void;
+  onArtistClick?: (artist: ArtistCredit) => void;
   onSelectCandidate?: (itemId: string, candidateId: string) => void;
   labels: QueueItemLabels & {
     emptyTitle?: string;
@@ -45,6 +51,8 @@ export const QueuePanel: FC<QueuePanelProps> = ({
   onMove,
   onSelectItem,
   onRemoveItem,
+  onTitleClick,
+  onArtistClick,
   onSelectCandidate,
   labels,
   classes,
@@ -145,6 +153,8 @@ export const QueuePanel: FC<QueuePanelProps> = ({
                     isDropSlot={item.id === draggedItem?.id}
                     onSelect={onSelectItem}
                     onRemove={onRemoveItem}
+                    onTitleClick={onTitleClick}
+                    onArtistClick={onArtistClick}
                     onSelectCandidate={onSelectCandidate}
                     labels={labels}
                   />

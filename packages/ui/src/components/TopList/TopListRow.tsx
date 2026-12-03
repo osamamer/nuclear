@@ -1,6 +1,8 @@
 import { CassetteTape } from 'lucide-react';
 import { FC } from 'react';
 
+import { cn } from '../../utils';
+import { InlineLink } from '../InlineLink';
 import type { TopListEntry } from './types';
 
 type TopListRowProps = {
@@ -18,7 +20,11 @@ export const TopListRow: FC<TopListRowProps> = ({
 }) => (
   <div
     data-testid="top-list-row"
-    className="border-border grid grid-cols-[auto_auto_1fr_1fr] items-center gap-3 border-b-(length:--border-width) py-1.5 last:border-b-0"
+    className={cn(
+      'border-border grid grid-cols-[auto_auto_1fr_1fr] items-center gap-3 border-b-(length:--border-width) py-1.5 last:border-b-0',
+      { 'hover:bg-primary/10 cursor-pointer': entry.onClick },
+    )}
+    onClick={entry.onClick}
   >
     <span className="text-muted-foreground w-5 text-right text-sm tabular-nums">
       {rank}
@@ -40,7 +46,7 @@ export const TopListRow: FC<TopListRowProps> = ({
     </div>
     <div className="min-w-0">
       <div data-testid="top-list-label" className="truncate font-medium">
-        {entry.label}
+        <InlineLink onClick={entry.onLabelClick}>{entry.label}</InlineLink>
       </div>
       {entry.sublabel && (
         <div

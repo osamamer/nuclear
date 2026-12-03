@@ -29,7 +29,7 @@ const InteractiveFavoriteRow = () => {
   return (
     <HistoryRow
       title="Paranoid Android"
-      artist="Radiohead"
+      artists={[{ name: 'Radiohead', roles: [] }]}
       time="11:55 AM"
       artworkUrl="https://picsum.photos/seed/okcomputer/64"
       labels={labels}
@@ -47,7 +47,7 @@ export const AllVariants: Story = {
       <InteractiveFavoriteRow />
       <HistoryRow
         title="Sit Down. Stand Up. (Snakes & Ladders)"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="9:03 AM"
         artworkUrl="https://picsum.photos/seed/hail/64"
         labels={labels}
@@ -57,7 +57,7 @@ export const AllVariants: Story = {
       />
       <HistoryRow
         title="Intro"
-        artist="The xx"
+        artists={[{ name: 'The xx', roles: [] }]}
         time="12:00 PM"
         labels={labels}
         onToggleFavorite={onToggleFavorite}
@@ -66,7 +66,12 @@ export const AllVariants: Story = {
       />
       <HistoryRow
         title="Everything in Its Right Place"
-        artist="A Very Long Artist Name That Should Truncate Somewhere"
+        artists={[
+          {
+            name: 'A Very Long Artist Name That Should Truncate Somewhere',
+            roles: [],
+          },
+        ]}
         time="8:41 PM"
         artworkUrl="https://picsum.photos/seed/kida/64"
         labels={labels}

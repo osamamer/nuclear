@@ -1,8 +1,6 @@
 import { useParams, useSearch } from '@tanstack/react-router';
 import { useCallback, useMemo, type FC } from 'react';
 
-import { ScrollableArea } from '@nuclearplayer/ui';
-
 import { ConnectedTrackTable } from '../../components/ConnectedTrackTable';
 import { buildThumbnails } from '../../services/playlistFileService/buildThumbnails';
 import { PlaylistDetailHeader } from '../Playlists/components/PlaylistDetailHeader';
@@ -29,36 +27,38 @@ export const PlaylistImport: FC = () => {
     [items],
   );
 
+  const header = playlist && (
+    <PlaylistDetailHeader
+      playlist={playlist}
+      thumbnails={thumbnails}
+      className="mb-4"
+    >
+      <PlaylistImportActions tracks={tracks} onSaveLocally={saveLocally} />
+    </PlaylistDetailHeader>
+  );
+
   return (
-    <ScrollableArea
-      className="surface-background"
+    <div
+      className="surface-background h-full min-h-0 px-6 pt-4 pb-6"
       data-testid="playlist-import-view"
     >
-      {playlist && (
-        <PlaylistDetailHeader
-          playlist={playlist}
-          thumbnails={thumbnails}
-          className="mx-6 mt-4"
-        >
-          <PlaylistImportActions tracks={tracks} onSaveLocally={saveLocally} />
-        </PlaylistDetailHeader>
+      {tracks.length > 0 ? (
+        <ConnectedTrackTable
+          scrollHeader={header}
+          tracks={tracks}
+          getItemId={getItemId}
+          features={{ header: true, reorderable: false }}
+          display={{
+            displayThumbnail: true,
+            displayArtist: true,
+            displayDuration: tracks.some((track) => track.durationMs != null),
+            displayQueueControls: true,
+            displayDeleteButton: false,
+          }}
+        />
+      ) : (
+        header
       )}
-      {tracks.length > 0 && (
-        <div className="h-full p-6">
-          <ConnectedTrackTable
-            tracks={tracks}
-            getItemId={getItemId}
-            features={{ header: true, reorderable: false }}
-            display={{
-              displayThumbnail: true,
-              displayArtist: true,
-              displayDuration: tracks.some((track) => track.durationMs != null),
-              displayQueueControls: true,
-              displayDeleteButton: false,
-            }}
-          />
-        </div>
-      )}
-    </ScrollableArea>
+    </div>
   );
 };

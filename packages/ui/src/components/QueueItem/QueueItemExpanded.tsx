@@ -6,6 +6,7 @@ import { pickArtwork } from '@nuclearplayer/model';
 import { cn } from '../../utils';
 import { formatTimeMillis } from '../../utils/time';
 import { Button } from '../Button';
+import { ArtistLinks, InlineLink } from '../InlineLink';
 import { MovingEqualizer } from '../MovingEqualizer';
 import type { QueueItemProps } from './types';
 import { queueItemVariants } from './variants';
@@ -17,12 +18,13 @@ export const QueueItemExpanded: FC<QueueItemProps> = ({
   isPaused = false,
   onSelect,
   onRemove,
+  onTitleClick,
+  onArtistClick,
   labels,
   classes,
 }) => {
   const thumbnail = pickArtwork(track.artwork, 'thumbnail', 48);
   const duration = formatTimeMillis(track.durationMs);
-  const artists = track.artists.map((artist) => artist.name).join(', ');
 
   return (
     <div
@@ -74,13 +76,17 @@ export const QueueItemExpanded: FC<QueueItemProps> = ({
             classes?.title,
           )}
         >
-          {track.title}
+          <InlineLink
+            onClick={onTitleClick ? () => onTitleClick(track) : undefined}
+          >
+            {track.title}
+          </InlineLink>
         </div>
         <div
           data-testid="queue-item-artist"
           className={cn('text-foreground/60 truncate text-xs', classes?.artist)}
         >
-          {artists}
+          <ArtistLinks artists={track.artists} onArtistClick={onArtistClick} />
         </div>
         {status === 'error' && (
           <div

@@ -347,13 +347,19 @@ exports[`QueuePanel > (Snapshot) renders default state 1`] = `
                         class="truncate text-sm leading-5 font-semibold"
                         data-testid="queue-item-title"
                       >
-                        Bohemian Rhapsody
+                        <span>
+                          Bohemian Rhapsody
+                        </span>
                       </div>
                       <div
                         class="text-foreground/60 truncate text-xs"
                         data-testid="queue-item-artist"
                       >
-                        Queen
+                        <span>
+                          <span>
+                            Queen
+                          </span>
+                        </span>
                       </div>
                     </div>
                     <div
@@ -446,13 +452,19 @@ exports[`QueuePanel > (Snapshot) renders default state 1`] = `
                         class="truncate text-sm leading-5 font-semibold"
                         data-testid="queue-item-title"
                       >
-                        Stairway to Heaven
+                        <span>
+                          Stairway to Heaven
+                        </span>
                       </div>
                       <div
                         class="text-foreground/60 truncate text-xs"
                         data-testid="queue-item-artist"
                       >
-                        Led Zeppelin
+                        <span>
+                          <span>
+                            Led Zeppelin
+                          </span>
+                        </span>
                       </div>
                     </div>
                     <div
@@ -545,13 +557,19 @@ exports[`QueuePanel > (Snapshot) renders default state 1`] = `
                         class="truncate text-sm leading-5 font-semibold"
                         data-testid="queue-item-title"
                       >
-                        Hotel California
+                        <span>
+                          Hotel California
+                        </span>
                       </div>
                       <div
                         class="text-foreground/60 truncate text-xs"
                         data-testid="queue-item-artist"
                       >
-                        Eagles
+                        <span>
+                          <span>
+                            Eagles
+                          </span>
+                        </span>
                       </div>
                     </div>
                     <div

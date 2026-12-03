@@ -14,6 +14,7 @@ export * from './EmptyState';
 export * from './FilterChips';
 export * from './HistoryDayGroup';
 export * from './HistoryRow';
+export * from './InlineLink';
 export * from './Input';
 export * from './HistoryCharts';
 export * from './KeyCombo';

@@ -6,6 +6,7 @@ type UseVirtualRowsOptions = {
   rowHeight: number;
   overscan: number;
   scrollParentRef: RefObject<HTMLDivElement | null>;
+  scrollMargin?: number;
 };
 
 export const useVirtualRows = ({
@@ -13,12 +14,14 @@ export const useVirtualRows = ({
   rowHeight,
   overscan,
   scrollParentRef,
+  scrollMargin = 0,
 }: UseVirtualRowsOptions) => {
   const virtualizer = useVirtualizer({
     count,
     estimateSize: () => rowHeight,
     getScrollElement: () => scrollParentRef.current,
     overscan,
+    scrollMargin,
     useFlushSync: false,
   });
 
@@ -27,12 +30,12 @@ export const useVirtualRows = ({
   }, [virtualizer, rowHeight]);
 
   const virtualItems = virtualizer.getVirtualItems();
-  const firstRowStart = virtualItems.at(0)?.start ?? 0;
-  const lastRowEnd = virtualItems.at(-1)?.end ?? 0;
+  const firstRowStart = virtualItems.at(0)?.start ?? scrollMargin;
+  const lastRowEnd = virtualItems.at(-1)?.end ?? scrollMargin;
 
   return {
     virtualItems,
-    paddingTop: firstRowStart,
-    paddingBottom: virtualizer.getTotalSize() - lastRowEnd,
+    paddingTop: firstRowStart - scrollMargin,
+    paddingBottom: virtualizer.getTotalSize() + scrollMargin - lastRowEnd,
   };
 };

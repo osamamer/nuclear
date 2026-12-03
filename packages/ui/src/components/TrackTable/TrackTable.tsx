@@ -7,7 +7,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Track } from '@nuclearplayer/model';
 
@@ -36,6 +36,7 @@ const defaultGetItemId = <T extends Track>(track: T) => track.source.id;
 
 function TrackTableBase<T extends Track = Track>({
   tracks,
+  scrollHeader,
   filterValue: externalFilterValue,
   onFilterChange: externalOnFilterChange,
   getItemId = defaultGetItemId,
@@ -125,11 +126,27 @@ function TrackTableBase<T extends Track = Track>({
   const visibleColumns = table.getVisibleLeafColumns();
 
   const scrollParentRef = useRef<HTMLDivElement | null>(null);
+  const scrollHeaderRef = useRef<HTMLDivElement | null>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const hasScrollHeader = Boolean(scrollHeader);
+  useLayoutEffect(() => {
+    const element = scrollHeaderRef.current;
+    if (!element) {
+      setScrollMargin(0);
+      return;
+    }
+    const measure = () => setScrollMargin(element.offsetHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [hasScrollHeader]);
   const { virtualItems, paddingTop, paddingBottom } = useVirtualRows({
     count: rows.length,
     rowHeight,
     overscan,
     scrollParentRef,
+    scrollMargin,
   });
 
   const isReorderable = Boolean(
@@ -162,19 +179,33 @@ function TrackTableBase<T extends Track = Track>({
 
   const testViewportHeight = rowHeight * 12;
 
+  const toolbar = (
+    <Toolbar
+      filterValue={globalFilter}
+      onFilterChange={setGlobalFilter}
+      className="mb-2 shrink-0"
+    />
+  );
+
   return (
     <TrackTableProvider value={contextValue}>
       <div className="flex h-full flex-col">
-        <Toolbar
-          filterValue={globalFilter}
-          onFilterChange={setGlobalFilter}
-          className="mb-2 shrink-0"
-        />
+        {!hasScrollHeader && toolbar}
         <ScrollableArea
           viewportRef={scrollParentRef}
           className="min-h-0 flex-1"
           testViewportHeight={testViewportHeight}
         >
+          {hasScrollHeader && (
+            <div
+              ref={scrollHeaderRef}
+              className="shrink-0"
+              data-testid="track-table-scroll-header"
+            >
+              {scrollHeader}
+              {toolbar}
+            </div>
+          )}
           <ReorderLayer
             enabled={isReorderable}
             items={dndItems}

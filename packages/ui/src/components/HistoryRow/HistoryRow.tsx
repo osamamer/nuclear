@@ -4,17 +4,20 @@ import { FC } from 'react';
 import { cn } from '../../utils';
 import { Button } from '../Button';
 import { FavoriteButton } from '../FavoriteButton';
+import { ArtistLinks, InlineLink } from '../InlineLink';
 import type { HistoryRowProps } from './types';
 
 export const HistoryRow: FC<HistoryRowProps> = ({
   title,
-  artist,
+  artists,
   time,
   artworkUrl,
   isFavorite = false,
   onToggleFavorite,
   onAddToQueue,
   onPlayNow,
+  onTitleClick,
+  onArtistClick,
   labels,
   classes,
   className,
@@ -24,9 +27,11 @@ export const HistoryRow: FC<HistoryRowProps> = ({
     data-testid="history-row"
     className={cn(
       'border-border bg-muted group grid grid-cols-[auto_auto_1fr_1fr_auto] items-center border-b-(length:--border-width) select-none last:border-b-0',
+      { 'hover:bg-primary/10 cursor-pointer': onPlayNow },
       classes?.root,
       className,
     )}
+    onClick={onPlayNow}
     {...props}
   >
     <div className="flex w-10 justify-center">
@@ -68,24 +73,18 @@ export const HistoryRow: FC<HistoryRowProps> = ({
       data-testid="history-row-artist"
       className={cn('truncate px-2', classes?.artist)}
     >
-      {artist}
+      <ArtistLinks artists={artists} onArtistClick={onArtistClick} />
     </div>
 
     <div className="truncate px-2">
       <div className="flex items-center justify-between gap-2">
-        <button
+        <InlineLink
           data-testid="history-row-title"
-          className={cn(
-            'min-w-0 flex-1 cursor-pointer truncate text-left hover:underline',
-            classes?.title,
-          )}
-          onClick={(e) => {
-            e.stopPropagation();
-            onPlayNow?.();
-          }}
+          className={cn('min-w-0 truncate', classes?.title)}
+          onClick={onTitleClick}
         >
           {title}
-        </button>
+        </InlineLink>
         {onAddToQueue && (
           <Button
             data-testid="history-row-add-to-queue"

@@ -64,47 +64,49 @@ export const PlaylistDetail: FC = () => {
     [hasDurations],
   );
 
+  const header = playlist && (
+    <PlaylistDetailHeader
+      key={playlistId}
+      playlist={playlist}
+      thumbnails={thumbnails}
+      className={isEmpty(tracks) ? 'mx-6 mt-4 shrink-0' : 'mb-4'}
+      controls={
+        !isEmpty(tracks) && (
+          <>
+            <PlaylistTrackSort
+              value={trackSortBy}
+              onChange={(sortBy) => setTrackSortBy(playlistId, sortBy)}
+            />
+            <Input
+              size="sm"
+              tone="secondary"
+              className="font-semibold"
+              value={filterValue}
+              onChange={(event) => setFilterValue(event.target.value)}
+              placeholder={tTrackTable('filterPlaceholder')}
+              aria-label={tTrackTable('filterPlaceholder')}
+              endAddon={
+                <FilterIcon
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                  strokeWidth={3}
+                />
+              }
+            />
+          </>
+        )
+      }
+    >
+      <PlaylistDetailActions playlistId={playlistId} tracks={tracks} />
+    </PlaylistDetailHeader>
+  );
+
   return (
     <div
       className="surface-background flex h-full min-h-0 flex-col"
       data-testid="playlist-detail-view"
     >
-      {playlist && (
-        <PlaylistDetailHeader
-          key={playlistId}
-          playlist={playlist}
-          thumbnails={thumbnails}
-          className="mx-6 mt-4 shrink-0"
-          controls={
-            !isEmpty(tracks) && (
-              <>
-                <PlaylistTrackSort
-                  value={trackSortBy}
-                  onChange={(sortBy) => setTrackSortBy(playlistId, sortBy)}
-                />
-                <Input
-                  size="sm"
-                  tone="secondary"
-                  className="font-semibold"
-                  value={filterValue}
-                  onChange={(event) => setFilterValue(event.target.value)}
-                  placeholder={tTrackTable('filterPlaceholder')}
-                  aria-label={tTrackTable('filterPlaceholder')}
-                  endAddon={
-                    <FilterIcon
-                      className="h-4 w-4"
-                      aria-hidden="true"
-                      strokeWidth={3}
-                    />
-                  }
-                />
-              </>
-            )
-          }
-        >
-          <PlaylistDetailActions playlistId={playlistId} tracks={tracks} />
-        </PlaylistDetailHeader>
-      )}
+      {isEmpty(tracks) && header}
       {isEmpty(tracks) ? (
         <EmptyState
           icon={<ListMusicIcon size={48} />}
@@ -120,7 +122,7 @@ export const PlaylistDetail: FC = () => {
               tracks={tracks}
               filterValue={filterValue}
               onFilterChange={setFilterValue}
-              playOnRowClick
+              scrollHeader={header}
               sourcePlaylistId={playlistId}
               activeTrackKey={
                 currentTrack

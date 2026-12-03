@@ -5,6 +5,7 @@ import { FC, forwardRef } from 'react';
 import { pickArtwork, Track } from '@nuclearplayer/model';
 
 import { Button } from '../../Button';
+import { ArtistLinks, InlineLink } from '../../InlineLink';
 import { MovingEqualizer } from '../../MovingEqualizer';
 import { useTrackTableContext } from '../TrackTableContext';
 import { ContextMenuWrapperProps } from '../types';
@@ -77,9 +78,6 @@ export const TitleCell = <T extends Track>({
   const artwork = meta?.displayThumbnail
     ? pickArtwork(track.artwork, 'thumbnail', 64)
     : undefined;
-  const artists = meta?.displayArtist
-    ? track.artists.map((artist) => artist.name).join(', ')
-    : '';
   const hasAddToQueue = Boolean(meta?.onAddToQueue);
   const hasContextMenu = Boolean(ContextMenuWrapper);
   const hasActions = hasAddToQueue || hasContextMenu;
@@ -112,26 +110,31 @@ export const TitleCell = <T extends Track>({
                 {labels.nowPlaying}
               </span>
             )}
-            <button
-              className="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+            <InlineLink
+              data-testid="track-title"
+              className="min-w-0 truncate text-sm leading-5 font-semibold"
               aria-current={isActiveTrack ? 'true' : undefined}
               aria-label={
                 isActiveTrack && labels.nowPlaying
                   ? `${getValue()} — ${labels.nowPlaying}`
                   : undefined
               }
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onPlayNow?.(track, row.index);
-              }}
+              onClick={
+                actions?.onTitleClick
+                  ? () => actions.onTitleClick?.(track)
+                  : undefined
+              }
             >
               {getValue()}
-            </button>
+            </InlineLink>
           </div>
-          {artists && (
-            <span className="text-foreground/60 truncate text-xs leading-4">
-              {artists}
-            </span>
+          {meta?.displayArtist && track.artists.length > 0 && (
+            <ArtistLinks
+              data-testid="track-artists"
+              className="text-foreground/60 truncate text-xs leading-4"
+              artists={track.artists}
+              onArtistClick={actions?.onArtistClick}
+            />
           )}
         </div>
         {showControls && hasActions && (

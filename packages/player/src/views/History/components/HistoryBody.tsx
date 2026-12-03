@@ -4,6 +4,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import type { HistoryRowLabels } from '@nuclearplayer/ui';
 import { HistoryDayGroup, HistoryRow } from '@nuclearplayer/ui';
 
+import { useSongNavigation } from '../../../hooks/useSongNavigation';
 import type { HistoryEntry } from '../../../services/tauri/bindings';
 import { formatTimeOfDay } from '../../../utils/time';
 import { useDayMarker } from '../hooks/useDayMarker';
@@ -20,6 +21,7 @@ export const HistoryBody: FC<HistoryBodyProps> = ({ isPending, entries }) => {
   const { t } = useTranslation('history');
   const markerFor = useDayMarker();
   const actionsFor = useHistoryRowActions();
+  const { openArtist } = useSongNavigation();
   const rowLabels: HistoryRowLabels = {
     favorite: t('row.favorite'),
     unfavorite: t('row.unfavorite'),
@@ -45,7 +47,8 @@ export const HistoryBody: FC<HistoryBodyProps> = ({ isPending, entries }) => {
             <HistoryRow
               key={entry.playId}
               title={entry.title}
-              artist={entry.artists.join(', ')}
+              artists={entry.artists.map((name) => ({ name, roles: [] }))}
+              onArtistClick={openArtist}
               time={formatTimeOfDay(entry.startedAt)}
               artworkUrl={entry.artworkUrl}
               labels={rowLabels}

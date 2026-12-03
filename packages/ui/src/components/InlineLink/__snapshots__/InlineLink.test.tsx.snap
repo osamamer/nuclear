@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ArtistLinks > (Snapshot) renders every artist as a link 1`] = `
+<div>
+  <span>
+    <span
+      class="cursor-pointer hover:underline"
+      role="link"
+      tabindex="0"
+    >
+      Ariel Pink
+    </span>
+    , 
+    <span
+      class="cursor-pointer hover:underline"
+      role="link"
+      tabindex="0"
+    >
+      John Maus
+    </span>
+  </span>
+</div>
+`;
+
+exports[`InlineLink > (Snapshot) renders with and without a destination 1`] = `
+<div>
+  <span
+    class="cursor-pointer hover:underline"
+    role="link"
+    tabindex="0"
+  >
+    Believer
+  </span>
+  <span>
+    Believer
+  </span>
+</div>
+`;

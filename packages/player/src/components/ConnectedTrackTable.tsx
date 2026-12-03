@@ -10,6 +10,7 @@ import {
 
 import { usePlaybackActivity } from '../hooks/usePlaybackActivity';
 import { useQueueActions } from '../hooks/useQueueActions';
+import { useSongNavigation } from '../hooks/useSongNavigation';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { useTrackTableLabels } from '../hooks/useTrackTableLabels';
 import { playbackManager } from '../services/playback';
@@ -22,7 +23,6 @@ type ConnectedTrackTableProps = Omit<
   actions?: Pick<TrackTableActions<Track>, 'onRemove' | 'onReorder'>;
   activeTrackKey?: string;
   showSpotifyStreams?: boolean;
-  playOnRowClick?: boolean;
   sourcePlaylistId?: string;
 };
 
@@ -30,7 +30,6 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
   const {
     actions: externalActions,
     activeTrackKey,
-    playOnRowClick,
     showSpotifyStreams,
     sourcePlaylistId,
     ...restProps
@@ -38,6 +37,7 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
   const { tracks, display } = restProps;
   const trackActions = useTrackActions();
   const queueActions = useQueueActions();
+  const { openSong, openArtist } = useSongNavigation();
   const labels = useTrackTableLabels();
   const { hasStartedPlayback, isPaused } = usePlaybackActivity();
   const onRemove = externalActions?.onRemove;
@@ -91,8 +91,9 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
     () => ({
       onAddToQueue: (track: Track) =>
         queueActions.addToQueue([track], sourcePlaylistId),
-      onPlayNow: playNow,
-      onRowClick: playOnRowClick ? playNow : undefined,
+      onRowClick: playNow,
+      onTitleClick: openSong,
+      onArtistClick: openArtist,
       onPlayNext: (track: Track) =>
         queueActions.addNext([track], sourcePlaylistId),
       onToggleFavorite: trackActions.toggleFavorite,
@@ -106,7 +107,8 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
       queueActions,
       sourcePlaylistId,
       playNow,
-      playOnRowClick,
+      openSong,
+      openArtist,
       trackActions.toggleFavorite,
       onReorder,
       tracks,

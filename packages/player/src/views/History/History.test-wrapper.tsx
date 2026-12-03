@@ -12,6 +12,7 @@ import App from '../../App';
 import { routeTree } from '../../routeTree.gen';
 import type {
   HistoryEntry,
+  ListeningSummary,
   TopAlbum,
   TopArtist,
   TopTrack,
@@ -49,6 +50,7 @@ export const createHistoryWrapper = (commandMocks: TauriCommandMocks) => ({
     this.mockFirstPlayAt(Date.parse('2026-06-01T00:00:00Z'));
     this.mockHourlyListeningTime(Array.from({ length: 24 }, () => 0));
     this.mockDailyListeningTime([]);
+    this.mockListeningSummary();
     this.mockTopArtists();
     this.mockTopAlbums();
     this.mockTopTracks();
@@ -82,6 +84,19 @@ export const createHistoryWrapper = (commandMocks: TauriCommandMocks) => ({
     commandMocks
       .command('historyHourlyListeningTime')
       .mockResolvedValue(ok({ values }));
+  },
+
+  mockListeningSummary(summary: Partial<ListeningSummary> = {}) {
+    commandMocks.command('historyListeningSummary').mockResolvedValue(
+      ok({
+        msPlayed: 0,
+        plays: 0,
+        tracks: 0,
+        artists: 0,
+        newArtists: 0,
+        ...summary,
+      }),
+    );
   },
 
   mockDailyListeningTime(days: { date: string; value: number }[]) {
@@ -131,6 +146,53 @@ export const createHistoryWrapper = (commandMocks: TauriCommandMocks) => ({
           screen.getByRole('tab', { name: 'Listening history' }),
         );
       },
+    },
+  },
+
+  wrapped: {
+    async open() {
+      await user.click(screen.getByRole('tab', { name: 'Wrapped' }));
+      await screen.findByTestId('wrapped-period');
+    },
+    async selectPeriod(label: string) {
+      await user.click(
+        within(screen.getByTestId('wrapped-period')).getByRole('button'),
+      );
+      await user.click(await screen.findByRole('option', { name: label }));
+    },
+    async setDate(label: string, value: string) {
+      const input = screen.getByLabelText(label);
+      await user.clear(input);
+      await user.type(input, value);
+    },
+    async next() {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    },
+    async goToSlide(number: number) {
+      await user.click(
+        screen.getByRole('button', { name: `Go to slide ${number}` }),
+      );
+    },
+    async findMinutes() {
+      return (await screen.findByTestId('wrapped-minutes')).textContent;
+    },
+    async findEmptyState() {
+      return screen.findByTestId('wrapped-empty');
+    },
+    get hero() {
+      return screen.getByTestId('wrapped-hero').textContent;
+    },
+    get persona() {
+      return screen.getByTestId('wrapped-persona').textContent;
+    },
+    get newArtists() {
+      return screen.getByTestId('wrapped-new-artists').textContent;
+    },
+    get alert() {
+      return screen.getByRole('alert');
+    },
+    async playTopSongs() {
+      await user.click(screen.getByRole('button', { name: 'Play top songs' }));
     },
   },
 
@@ -292,7 +354,7 @@ export const createHistoryWrapper = (commandMocks: TauriCommandMocks) => ({
       },
       playButton: {
         async click() {
-          await user.click(within(element()).getByTestId('history-row-title'));
+          await user.click(element());
         },
       },
     };

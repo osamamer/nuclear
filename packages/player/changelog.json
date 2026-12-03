@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-03T00:00",
+    "description": "Wrapped is here. Open it from History to see your top artists, songs and albums, listening rhythm and discoveries for any period, from this week to custom dates, then play your top songs or save them as a playlist.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "History", "color": "purple" }]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Songs have their own page, with your listening stats and more from the artist. Click a song or artist name anywhere to open its page, or click anywhere else on the song to play it.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The playlist header now scrolls away with the tracks, leaving more room for the list.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-02T00:00",
     "description": "See Spotify stream counts in song search, on album and artist pages, and in other song lists outside playlists when counts are available.",
     "type": "feature",

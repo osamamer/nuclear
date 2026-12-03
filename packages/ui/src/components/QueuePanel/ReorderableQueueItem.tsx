@@ -2,7 +2,11 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCombinedRefs } from '@dnd-kit/utilities';
 import { FC } from 'react';
 
-import type { QueueItem as QueueItemType } from '@nuclearplayer/model';
+import type {
+  ArtistCredit,
+  QueueItem as QueueItemType,
+  Track,
+} from '@nuclearplayer/model';
 
 import { cn } from '../../utils';
 import { QueueItem } from '../QueueItem';
@@ -18,6 +22,8 @@ export type ReorderableQueueItemProps = {
   isDropSlot?: boolean;
   onSelect?: (id: string) => void;
   onRemove?: (id: string) => void;
+  onTitleClick?: (track: Track) => void;
+  onArtistClick?: (artist: ArtistCredit) => void;
   onSelectCandidate?: (itemId: string, candidateId: string) => void;
   labels: QueueItemLabels & {
     noCandidates?: string;
@@ -34,6 +40,8 @@ export const ReorderableQueueItem: FC<ReorderableQueueItemProps> = ({
   isDropSlot = false,
   onSelect,
   onRemove,
+  onTitleClick,
+  onArtistClick,
   onSelectCandidate,
   labels,
 }) => {
@@ -84,6 +92,8 @@ export const ReorderableQueueItem: FC<ReorderableQueueItemProps> = ({
             errorMessage={item.error}
             onSelect={() => onSelect?.(item.id)}
             onRemove={() => onRemove?.(item.id)}
+            onTitleClick={onTitleClick}
+            onArtistClick={onArtistClick}
             labels={labels}
           />
         </QueueItemPopover>

@@ -36,7 +36,9 @@ exports[`TopList > (Snapshot) renders a list of albums with their artists 1`] = 
             class="truncate font-medium"
             data-testid="top-list-label"
           >
-            Before Today
+            <span>
+              Before Today
+            </span>
           </div>
           <div
             class="text-muted-foreground truncate text-sm"
@@ -110,7 +112,9 @@ exports[`TopList > (Snapshot) renders a list of albums with their artists 1`] = 
             class="truncate font-medium"
             data-testid="top-list-label"
           >
-            Hot Rats
+            <span>
+              Hot Rats
+            </span>
           </div>
           <div
             class="text-muted-foreground truncate text-sm"
@@ -168,7 +172,9 @@ exports[`TopList > (Snapshot) renders a list of artists 1`] = `
             class="truncate font-medium"
             data-testid="top-list-label"
           >
-            John Maus
+            <span>
+              John Maus
+            </span>
           </div>
         </div>
         <div
@@ -236,7 +242,9 @@ exports[`TopList > (Snapshot) renders a list of artists 1`] = `
             class="truncate font-medium"
             data-testid="top-list-label"
           >
-            Ariel Pink
+            <span>
+              Ariel Pink
+            </span>
           </div>
         </div>
         <div
@@ -272,7 +280,9 @@ exports[`TopList > (Snapshot) renders a list of artists 1`] = `
             class="truncate font-medium"
             data-testid="top-list-label"
           >
-            Swans
+            <span>
+              Swans
+            </span>
           </div>
         </div>
         <div

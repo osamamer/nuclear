@@ -102,6 +102,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_top_artists,
         history::commands::history_top_albums,
         history::commands::history_top_tracks,
+        history::commands::history_listening_summary,
+        history::commands::history_track_stats,
         light_profile::light_profile_active,
         light_profile::light_profiles_list,
         light_profile::light_profiles_save,

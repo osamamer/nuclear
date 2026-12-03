@@ -198,16 +198,20 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 1
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -268,16 +272,20 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 2
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -338,16 +346,20 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 3
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -577,16 +589,20 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 1
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -647,16 +663,20 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 2
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -717,16 +737,20 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 3
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -787,16 +811,20 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 4
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -857,16 +885,20 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 5
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1113,16 +1145,20 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 1
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1183,16 +1219,20 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 2
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1253,16 +1293,20 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 3
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1323,16 +1367,20 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 4
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1393,16 +1441,20 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 5
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1635,16 +1687,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 1
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -1705,16 +1761,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 2
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -1775,16 +1835,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 3
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -1845,16 +1909,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 4
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -1915,16 +1983,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 5
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -1985,16 +2057,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 6
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2055,16 +2131,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 7
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2125,16 +2205,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 8
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2195,16 +2279,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 9
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2265,16 +2353,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 10
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2335,16 +2427,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 11
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2405,16 +2501,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 12
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2475,16 +2575,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 13
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2545,16 +2649,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 14
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2615,16 +2723,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 15
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2685,16 +2797,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 16
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2755,16 +2871,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 17
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2825,16 +2945,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 18
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2895,16 +3019,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 19
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -2965,16 +3093,20 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                       <div
                         class="flex min-w-0 items-center gap-1.5"
                       >
-                        <button
-                          class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                        <span
+                          class="min-w-0 truncate text-sm leading-5 font-semibold"
+                          data-testid="track-title"
                         >
                           Track 20
-                        </button>
+                        </span>
                       </div>
                       <span
                         class="text-foreground/60 truncate text-xs leading-4"
+                        data-testid="track-artists"
                       >
-                        Frank Zappa
+                        <span>
+                          Frank Zappa
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -3268,16 +3400,20 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 1
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -3338,16 +3474,20 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 2
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -3408,16 +3548,20 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                     <div
                       class="flex min-w-0 items-center gap-1.5"
                     >
-                      <button
-                        class="min-w-0 cursor-pointer truncate text-left text-sm leading-5 font-semibold hover:underline"
+                      <span
+                        class="min-w-0 truncate text-sm leading-5 font-semibold"
+                        data-testid="track-title"
                       >
                         Track 3
-                      </button>
+                      </span>
                     </div>
                     <span
                       class="text-foreground/60 truncate text-xs leading-4"
+                      data-testid="track-artists"
                     >
-                      Frank Zappa
+                      <span>
+                        Frank Zappa
+                      </span>
                     </span>
                   </div>
                 </div>

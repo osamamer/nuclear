@@ -17,7 +17,7 @@ describe('HistoryRow', () => {
     const { container } = render(
       <HistoryRow
         title="Paranoid Android"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="11:55 AM"
         artworkUrl="https://example.com/ok-computer.jpg"
         labels={labels}
@@ -33,7 +33,7 @@ describe('HistoryRow', () => {
     const { container } = render(
       <HistoryRow
         title="Paranoid Android"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="11:55 AM"
         labels={labels}
       />,
@@ -45,7 +45,7 @@ describe('HistoryRow', () => {
     render(
       <HistoryRow
         title="Paranoid Android"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="11:55 AM"
         artworkUrl="https://example.com/ok-computer.jpg"
         labels={labels}
@@ -67,31 +67,40 @@ describe('HistoryRow', () => {
     );
   });
 
-  it('plays on title click and calls the matching callback for each action button', async () => {
+  it('plays on row click, opens pages from names and calls the matching callback for each action button', async () => {
     const onToggleFavorite = vi.fn();
     const onAddToQueue = vi.fn();
     const onPlayNow = vi.fn();
+    const onTitleClick = vi.fn();
+    const onArtistClick = vi.fn();
     render(
       <HistoryRow
         title="Paranoid Android"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="11:55 AM"
         labels={labels}
         onToggleFavorite={onToggleFavorite}
         onAddToQueue={onAddToQueue}
         onPlayNow={onPlayNow}
+        onTitleClick={onTitleClick}
+        onArtistClick={onArtistClick}
       />,
     );
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Paranoid Android' }),
+      screen.getByRole('link', { name: 'Paranoid Android' }),
     );
+    await userEvent.click(screen.getByRole('link', { name: 'Radiohead' }));
+    expect(onPlayNow).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId('history-row-played-at'));
     await userEvent.click(
       screen.getByRole('button', { name: 'Add to favorites' }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Add to queue' }));
 
     expect(onPlayNow).toHaveBeenCalledTimes(1);
+    expect(onTitleClick).toHaveBeenCalledTimes(1);
+    expect(onArtistClick).toHaveBeenCalledTimes(1);
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
     expect(onAddToQueue).toHaveBeenCalledTimes(1);
   });
@@ -100,7 +109,7 @@ describe('HistoryRow', () => {
     render(
       <HistoryRow
         title="Paranoid Android"
-        artist="Radiohead"
+        artists={[{ name: 'Radiohead', roles: [] }]}
         time="11:55 AM"
         labels={labels}
         isFavorite

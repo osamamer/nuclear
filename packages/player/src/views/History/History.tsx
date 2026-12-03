@@ -5,6 +5,7 @@ import { Tabs, ViewShell } from '@nuclearplayer/ui';
 
 import { HistoryList } from './components/HistoryList';
 import { HistoryStats } from './components/HistoryStats';
+import { HistoryWrapped } from './components/wrapped/HistoryWrapped';
 
 export const History: FC = () => {
   const { t } = useTranslation('history');
@@ -23,6 +24,11 @@ export const History: FC = () => {
             id: 'stats',
             label: t('tabs.stats'),
             content: <HistoryStats />,
+          },
+          {
+            id: 'wrapped',
+            label: t('tabs.wrapped'),
+            content: <HistoryWrapped />,
           },
           {
             id: 'listening-history',

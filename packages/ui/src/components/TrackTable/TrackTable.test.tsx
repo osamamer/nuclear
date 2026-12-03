@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
 import type { Track } from '@nuclearplayer/model';
@@ -172,5 +173,47 @@ describe('TrackTable', () => {
 
     expect(queryByText('Spotify streams')).toBeNull();
     expect(queryByText(new Intl.NumberFormat().format(1234567))).toBeNull();
+  });
+
+  it('opens pages from names and treats the rest of the row as a play target', async () => {
+    const onRowClick = vi.fn();
+    const onTitleClick = vi.fn();
+    const onArtistClick = vi.fn();
+    const tracks = makeTracks(1);
+    render(
+      <TrackTable
+        tracks={tracks}
+        labels={labels}
+        actions={{ onRowClick, onTitleClick, onArtistClick }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Track 1' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Frank Zappa' }));
+
+    expect(onTitleClick).toHaveBeenCalledExactlyOnceWith(tracks[0]);
+    expect(onArtistClick).toHaveBeenCalledExactlyOnceWith(tracks[0].artists[0]);
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('img', { name: 'Track 1' }));
+
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith(tracks[0], 0);
+  });
+
+  it('scrolls its header together with the rows', () => {
+    render(
+      <TrackTable
+        tracks={makeTracks(1)}
+        labels={labels}
+        actions={{}}
+        scrollHeader={<h1>My playlist</h1>}
+      />,
+    );
+
+    const header = screen.getByTestId('track-table-scroll-header');
+    expect(
+      within(header).getByRole('heading', { name: 'My playlist' }),
+    ).toBeInTheDocument();
+    expect(header.parentElement).toContainElement(screen.getByRole('table'));
   });
 });

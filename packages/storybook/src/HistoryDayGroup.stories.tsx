@@ -32,7 +32,7 @@ export const GroupedByDay: Story = {
       <HistoryDayGroup marker="Today">
         <HistoryRow
           title="Paranoid Android"
-          artist="Radiohead"
+          artists={[{ name: 'Radiohead', roles: [] }]}
           time="11:55 AM"
           artworkUrl="https://picsum.photos/seed/okcomputer/64"
           labels={labels}
@@ -42,7 +42,7 @@ export const GroupedByDay: Story = {
         />
         <HistoryRow
           title="Intro"
-          artist="The xx"
+          artists={[{ name: 'The xx', roles: [] }]}
           time="9:03 AM"
           labels={labels}
           onToggleFavorite={onToggleFavorite}
@@ -53,7 +53,7 @@ export const GroupedByDay: Story = {
       <HistoryDayGroup marker="July 8, 2026">
         <HistoryRow
           title="Everything in Its Right Place"
-          artist="Radiohead"
+          artists={[{ name: 'Radiohead', roles: [] }]}
           time="8:41 PM"
           artworkUrl="https://picsum.photos/seed/kida/64"
           labels={labels}

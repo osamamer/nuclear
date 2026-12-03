@@ -1,5 +1,7 @@
 import { ComponentProps } from 'react';
 
+import type { ArtistCredit } from '@nuclearplayer/model';
+
 export type HistoryRowLabels = {
   favorite: string;
   unfavorite: string;
@@ -16,13 +18,15 @@ export type HistoryRowClasses = {
 
 export type HistoryRowProps = ComponentProps<'div'> & {
   title: string;
-  artist: string;
+  artists: ArtistCredit[];
   time: string;
   artworkUrl?: string | null;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onAddToQueue?: () => void;
   onPlayNow?: () => void;
+  onTitleClick?: () => void;
+  onArtistClick?: (artist: ArtistCredit) => void;
   labels: HistoryRowLabels;
   classes?: HistoryRowClasses;
 };
