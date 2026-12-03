@@ -15,12 +15,15 @@ concurrency:
 env:
   DO_NOT_TRACK: 1
 
+permissions:
+  contents: read
+
 jobs:
-  release:
+  version:
     if: github.repository == 'osamamer/nuclear'
     runs-on: ubuntu-22.04
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Checkout code
@@ -29,24 +32,52 @@ jobs:
           fetch-depth: 0
 
       - name: Compute fork version
+        id: version
         run: |
-          CONF=packages/player/src-tauri/tauri.conf.json
-          BASE=$(jq -r .version "$CONF" | sed 's/-.*//')
+          BASE=$(jq -r .version packages/player/src-tauri/tauri.conf.json | sed 's/-.*//')
           VERSION="${BASE}-osama.$(git rev-list --count HEAD)"
-          jq --arg v "$VERSION" '.version = $v' "$CONF" > "$CONF.tmp" && mv "$CONF.tmp" "$CONF"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Building $VERSION"
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: debian-x64
+          - runner: windows-latest
+            platform: windows-x64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: "24"
 
+      - name: Set installer version
+        run: >-
+          node -e 'const fs = require("node:fs");
+          const path = "packages/player/src-tauri/tauri.conf.json";
+          const config = JSON.parse(fs.readFileSync(path, "utf8"));
+          config.version = process.env.VERSION;
+          fs.writeFileSync(path, JSON.stringify(config, null, 2));'
+
       - name: Setup PNPM
         uses: pnpm/action-setup@v6
 
       - name: Get PNPM store directory
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+        shell: pwsh
+        run: '"STORE_PATH=$(pnpm store path --silent)" >> $env:GITHUB_ENV'
 
       - name: Setup PNPM cache
         uses: actions/cache@v6
@@ -73,6 +104,7 @@ jobs:
             ${{ runner.os }}-cargo-fork-
 
       - name: Install system dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-libav libasound2 libgbm1 libnss3 libxss1
@@ -81,6 +113,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Chromium Debian package
+        if: runner.os == 'Linux'
         run: |
           pnpm --filter @nuclearplayer/player exec tauri build --bundles deb --no-sign --config '{"bundle":{"createUpdaterArtifacts":false}}'
           mkdir -p release-assets
@@ -88,26 +121,82 @@ jobs:
             "packages/player/src-tauri/target/release/bundle/deb/Nuclear_${VERSION}_amd64.deb" \
             "release-assets/Nuclear_${VERSION}_amd64.deb"
 
-      - name: Sign package and write updater manifest
+      - name: Build Windows NSIS installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP 'nuclear-tauri-windows.json'
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content -LiteralPath $config -Encoding utf8
+          pnpm --filter @nuclearplayer/player exec tauri build --bundles nsis --no-sign --config $config
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path release-assets | Out-Null
+          Copy-Item -LiteralPath "packages/player/src-tauri/target/release/bundle/nsis/Nuclear_${env:VERSION}_x64-setup.exe" -Destination release-assets
+
+      - name: Sign updater package
+        shell: pwsh
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          asset="Nuclear_${VERSION}_amd64.deb"
-          pnpm --filter @nuclearplayer/player exec tauri signer sign "$GITHUB_WORKSPACE/release-assets/$asset"
+          $asset = @(Get-ChildItem -LiteralPath release-assets -File)
+          if ($asset.Count -ne 1) { throw 'Expected exactly one installer to sign' }
+          pnpm --filter @nuclearplayer/player exec tauri signer sign $asset[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $signature = Get-Item -LiteralPath "$($asset[0].FullName).sig"
+          if ($signature.Length -eq 0) { throw 'Updater signature is empty' }
+
+      - name: Upload signed installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: fork-${{ matrix.platform }}
+          path: release-assets/
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - name: Download signed installers
+        uses: actions/download-artifact@v8
+        with:
+          pattern: fork-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Write updater manifest
+        run: |
+          deb="Nuclear_${VERSION}_amd64.deb"
+          nsis="Nuclear_${VERSION}_x64-setup.exe"
+          base_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          test -s "release-assets/$deb"
+          test -s "release-assets/$nsis"
           jq -n --arg version "$VERSION" \
-            --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION/$asset" \
-            --rawfile signature "release-assets/$asset.sig" \
-            '{version: $version, platforms: {"linux-x86_64-deb": {url: $url, signature: ($signature | rtrimstr("\n"))}}}' \
+            --arg deb_url "$base_url/$deb" --rawfile deb_sig "release-assets/$deb.sig" \
+            --arg nsis_url "$base_url/$nsis" --rawfile nsis_sig "release-assets/$nsis.sig" \
+            'def signature: sub("[[:space:]]+$"; "") | if length > 0 then . else error("Empty updater signature") end;
+            {version: $version, platforms: {
+              "linux-x86_64-deb": {url: $deb_url, signature: ($deb_sig | signature)},
+              "windows-x86_64-nsis": {url: $nsis_url, signature: ($nsis_sig | signature)}
+            }}' \
             > release-assets/latest.json
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release upload "v$VERSION" release-assets/* --clobber
+          tag="v$VERSION"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == true ]]; then
+              gh release upload "$tag" release-assets/* --clobber
+              gh release edit "$tag" --draft=false --latest
+            fi
           else
-            gh release create "v$VERSION" release-assets/* --target "$GITHUB_SHA" --latest \
-              --title "Nuclear v$VERSION" --notes "Debian build with sandboxed Chromium from $GITHUB_SHA."
+            gh release create "$tag" release-assets/* --target "$GITHUB_SHA" --latest \
+              --title "Nuclear v$VERSION" --notes "Debian build with sandboxed Chromium and a Windows x64 installer from $GITHUB_SHA."
           fi
