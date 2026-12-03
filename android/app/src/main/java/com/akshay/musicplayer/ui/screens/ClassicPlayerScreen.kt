@@ -76,6 +76,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import com.akshay.musicplayer.ui.components.WebSeekBar
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -512,46 +513,13 @@ fun ClassicPlayerScreen(
                     )
                 }
 
-                // Seekbar & Timestamps
-                Column {
-                    val sliderColors = SliderDefaults.colors(
-                        thumbColor = accent,
-                        activeTrackColor = accent,
-                        inactiveTrackColor = if (isDarkMode) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f)
-                    )
-                    Slider(
-                        value = currentPosMs.toFloat(),
-                        onValueChange = {
-                            isDraggingSlider = true
-                            dragSliderValue = it
-                        },
-                        onValueChangeFinished = {
-                            isDraggingSlider = false
-                            viewModel.seekTo(dragSliderValue.toLong())
-                        },
-                        valueRange = 0f..durationMs.toFloat(),
-                        colors = sliderColors,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = formatTime(currentPosMs),
-                            color = textSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = formatTime(durationMs),
-                            color = textSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+                WebSeekBar(
+                    positionMs = currentPosMs,
+                    durationMs = durationMs,
+                    accent = accent,
+                    isDarkMode = isDarkMode,
+                    onSeek = { viewModel.seekTo(it) }
+                )
 
                 // Main Playback Controls: Shuffle, Prev, Play/Pause, Next, Repeat
                 Row(

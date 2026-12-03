@@ -95,7 +95,6 @@ fun SettingsScreen(
     val isBackupInProgress by viewModel.isBackupInProgress.collectAsState()
     val isRestoreInProgress by viewModel.isRestoreInProgress.collectAsState()
 
-    val showOnLockscreen by viewModel.showOnLockscreen.collectAsState()
     val highRefreshRate by viewModel.highRefreshRate.collectAsState()
     val audioQuality by viewModel.audioQuality.collectAsState()
     val downloadQuality by viewModel.downloadQuality.collectAsState()
@@ -403,16 +402,6 @@ fun SettingsScreen(
                             isDarkMode = isDarkMode,
                             accentColor = accentColor,
                             onCheckedChange = { viewModel.setEnableLyrics(it) }
-                        )
-                        HorizontalDivider(color = dividerColor)
-                        SettingsToggleItem(
-                            title = "Show Over Lockscreen",
-                            subtitle = "Keep full player view available when phone is locked",
-                            icon = Icons.Default.Lock,
-                            checked = showOnLockscreen,
-                            isDarkMode = isDarkMode,
-                            accentColor = accentColor,
-                            onCheckedChange = { viewModel.setShowOnLockscreen(it) }
                         )
                         HorizontalDivider(color = dividerColor)
                         SettingsToggleItem(

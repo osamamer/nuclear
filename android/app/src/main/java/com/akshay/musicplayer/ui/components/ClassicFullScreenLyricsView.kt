@@ -636,55 +636,22 @@ fun ClassicFullScreenLyricsView(
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
             ) {
-                // Seekbar slider & Timestamps
-                Slider(
-                    value = currentPosMs.toFloat(),
-                    onValueChange = {
-                        isDraggingSlider = true
-                        dragSliderValue = it
-                    },
-                    onValueChangeFinished = {
-                        viewModel.seekTo(dragSliderValue.toLong())
-                        isDraggingSlider = false
-                    },
-                    valueRange = 0f..durationMs.toFloat(),
-                    colors = SliderDefaults.colors(
-                        thumbColor = accent,
-                        activeTrackColor = accent,
-                        inactiveTrackColor = if (isDarkMode) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.1f)
-                    ),
-                    modifier = Modifier.fillMaxWidth()
+                WebSeekBar(
+                    positionMs = currentPosMs,
+                    durationMs = durationMs,
+                    accent = accent,
+                    isDarkMode = isDarkMode,
+                    onSeek = { viewModel.seekTo(it) },
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = formatTime(currentPosMs), color = textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                    Text(text = formatTime(durationMs), color = textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                }
+                Spacer(modifier = Modifier.height(14.dp))
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Playback Controls Row: Shuffle, Prev, Play/Pause Hero, Next, Repeat, Dismiss Lyrics
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Shuffle
-                    PlayerModeToggle(
-                        icon = Icons.Default.Shuffle,
-                        label = if (isShuffleEnabled) "Shuffle on" else "Shuffle off",
-                        active = isShuffleEnabled,
-                        activeTint = accent,
-                        inactiveTint = textSecondary,
-                        onClick = { viewModel.toggleShuffleMode() },
-                        iconSize = 22.dp
-                    )
-
                     // Previous Track
                     IconButton(onClick = { viewModel.playPreviousTrack() }) {
                         Icon(
@@ -732,33 +699,6 @@ fun ClassicFullScreenLyricsView(
                             contentDescription = "Next",
                             tint = textPrimary,
                             modifier = Modifier.size(30.dp)
-                        )
-                    }
-
-                    // Repeat Mode
-                    val isRepeatOne = repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
-                    val isRepeatAll = repeatMode == androidx.media3.common.Player.REPEAT_MODE_ALL
-                    PlayerModeToggle(
-                        icon = if (isRepeatOne) Icons.Default.RepeatOne else Icons.Default.Repeat,
-                        label = when {
-                            isRepeatOne -> "Repeat one"
-                            isRepeatAll -> "Repeat all"
-                            else -> "Repeat off"
-                        },
-                        active = isRepeatOne || isRepeatAll,
-                        activeTint = accent,
-                        inactiveTint = textSecondary,
-                        onClick = { viewModel.cycleRepeatMode(context) },
-                        iconSize = 22.dp
-                    )
-
-                    // Active Lyrics Icon (Tap to close full-screen lyrics back to album art)
-                    IconButton(onClick = onClose) {
-                        Icon(
-                            imageVector = Icons.Default.Lyrics,
-                            contentDescription = "Hide Lyrics",
-                            tint = accent,
-                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }

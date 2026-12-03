@@ -78,7 +78,6 @@ class MainActivity : ComponentActivity() {
             val cornerRadiusOption by playerViewModel.cornerRadiusOption.collectAsState()
             val lyricsFontSizeOption by playerViewModel.lyricsFontSizeOption.collectAsState()
 
-            val showOnLockscreen by playerViewModel.showOnLockscreen.collectAsState()
             val highRefreshRate by playerViewModel.highRefreshRate.collectAsState()
 
             val systemInDark = androidx.compose.foundation.isSystemInDarkTheme()
@@ -137,8 +136,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            LaunchedEffect(showOnLockscreen) {
-                updateLockScreenDisplay(showOnLockscreen)
+            LaunchedEffect(Unit) {
+                updateLockScreenDisplay(false)
             }
             LaunchedEffect(highRefreshRate) {
                 updateRefreshRate(highRefreshRate)
@@ -322,18 +321,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun setupLockScreenDisplay() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-        } else {
-            @Suppress("DEPRECATION")
-            window.addFlags(
-                android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            )
-        }
-    }
 
     private fun updateLockScreenDisplay(enabled: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
