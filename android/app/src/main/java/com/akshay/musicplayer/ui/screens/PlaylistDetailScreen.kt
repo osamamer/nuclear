@@ -2,6 +2,7 @@ package com.akshay.musicplayer.ui.screens
 
 import com.akshay.musicplayer.ui.components.SwipeToQueue
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.akshay.musicplayer.ui.components.nowPlayingRing
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -418,6 +420,21 @@ fun PlaylistDetailScreen(
                             Text("Shuffle", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                         }
 
+                        IconButton(
+                            onClick = { viewModel.touchPlaylist(playlist.id); viewModel.playSmartShuffle(filteredTracks); onNavigateToPlayer() },
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, AccentOrange, CircleShape)
+                        ) {
+                            Icon(
+                                Icons.Default.AutoAwesome,
+                                contentDescription = "Smart shuffle",
+                                tint = AccentOrange,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
                         // 3-Dots Action Menu Button
                         var showActionMenu by remember { mutableStateOf(false) }
                         Box {
@@ -780,6 +797,7 @@ private fun PlaylistTrackItem(
         val accent = com.akshay.musicplayer.ui.theme.LocalAccentColor.current
         Box(
             modifier = Modifier
+                .nowPlayingRing(isCurrent, accent, RoundedCornerShape(15.dp))
                 .size(48.dp)
                 .clip(RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
@@ -789,25 +807,18 @@ private fun PlaylistTrackItem(
                 contentDescription = track.title,
                 modifier = Modifier.fillMaxSize()
             )
-            if (isCurrent) {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    com.akshay.musicplayer.ui.components.NowPlayingBars(color = accent, isPlaying = isPlaying, size = 18.dp)
-                }
-            }
         }
 
         // Track info
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.title,
-                color = if (isCurrent) accent else textPrimary,
+            com.akshay.musicplayer.ui.components.NowPlayingTitle(
+                title = track.title,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                accent = accent,
+                textColor = textPrimary,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.height(2.dp))
             Row(

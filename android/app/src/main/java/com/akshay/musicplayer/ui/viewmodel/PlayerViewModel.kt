@@ -63,6 +63,8 @@ data class DownloadProgress(
 
 private const val MIN_TRACKS_FOR_REPEAT_ALL = 3
 
+private const val EXPLORE_TIMEOUT_MS = 25_000L
+
 class PlayerViewModel(
     private val getLocalTracksUseCase: GetLocalTracksUseCase,
     val mediaPlayerController: MediaPlayerController,
@@ -184,32 +186,55 @@ class PlayerViewModel(
         loadExploreAndCharts(mood = mood, force = true)
     }
 
+    private val exploreCache by lazy {
+        com.akshay.musicplayer.data.remote.ExploreCache(com.akshay.musicplayer.AppContainer.getContext())
+    }
+
     fun loadExploreAndCharts(mood: String = _selectedMoodCategory.value, force: Boolean = false) {
         if (!force && _exploreShelves.value.isNotEmpty() && _selectedMoodCategory.value == mood) {
             Log.d("NUCLEAR_EXPLORE", "loadExploreAndCharts skipped (already loaded for $mood)")
             return
         }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val isAuthed = youtubeAuthManager.isLoggedIn.value
+            val cacheKey = com.akshay.musicplayer.data.remote.ExploreCache.keyFor(mood, isAuthed)
+            val cached = exploreCache.read(cacheKey)
+            if (cached != null) {
+                _exploreShelves.value = cached.explore
+                _chartsShelves.value = cached.charts
+            } else if (_selectedMoodCategory.value == mood) {
+                _exploreShelves.value = emptyList()
+                _chartsShelves.value = emptyList()
+            }
+            if (cached != null && cached.isFresh() && !force) {
+                return@launch
+            }
             _isExploreLoading.value = true
             try {
-                val isAuthed = youtubeAuthManager.isLoggedIn.value
                 Log.d("NUCLEAR_EXPLORE", "loadExploreAndCharts called (mood: $mood, isAuthed: $isAuthed, force: $force)")
-                val explore = if (mood == "All") {
-                    if (isAuthed) {
-                        onlineRepository.innerTube.getHomeFeedShelves()
+                val loaded = kotlinx.coroutines.withTimeoutOrNull(EXPLORE_TIMEOUT_MS) {
+                    val explore = if (mood == "All") {
+                        if (isAuthed) {
+                            onlineRepository.innerTube.getHomeFeedShelves()
+                        } else {
+                            onlineRepository.fetchExploreShelves()
+                        }
                     } else {
-                        onlineRepository.fetchExploreShelves()
+                        onlineRepository.fetchMoodShelves(mood)
                     }
-                } else {
-                    onlineRepository.fetchMoodShelves(mood)
+                    val charts = if (mood == "All") onlineRepository.fetchChartsShelves() else emptyList()
+                    explore to charts
                 }
-                _exploreShelves.value = explore
-                if (mood == "All") {
-                    val charts = onlineRepository.fetchChartsShelves()
+                if (loaded == null) {
+                    Log.w("NUCLEAR_EXPLORE", "Explore took too long; keeping what was shown")
+                    return@launch
+                }
+                val (explore, charts) = loaded
+                if (_selectedMoodCategory.value == mood && (explore.isNotEmpty() || cached == null)) {
+                    _exploreShelves.value = explore
                     _chartsShelves.value = charts
-                } else {
-                    _chartsShelves.value = emptyList()
                 }
+                exploreCache.write(cacheKey, explore, charts)
                 Log.d("NUCLEAR_EXPLORE", "Loaded explore shelves (${explore.size}): ${explore.map { it.title }}")
             } catch (e: Exception) {
                 Log.e("NUCLEAR_EXPLORE", "Failed to load explore and charts", e)
@@ -1020,6 +1045,16 @@ class PlayerViewModel(
             loadExploreAndCharts()
         }
         loadExploreAndCharts()
+        loadDailyMixes()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val appContext = com.akshay.musicplayer.AppContainer.getContext()
+            runCatching {
+                com.akshay.musicplayer.data.account.LikedSongsPlaylists.likeSongsFromEarlierImports(
+                    appContext,
+                    com.akshay.musicplayer.data.db.AppDatabase.getDatabase(appContext).onlinePlaylistDao()
+                )
+            }
+        }
         NotificationHelper.onPlayDownloadedTrackRequested = { filePath ->
             playLocalTrackByPath(filePath)
         }
@@ -3145,6 +3180,78 @@ class PlayerViewModel(
         if (!playQueue(tracks, tracks.indices.random(), shuffle = true)) return false
         _currentPlayingPlaylist.value = playlistInfo
         return true
+    }
+
+    private val dailyMixesSource by lazy {
+        com.akshay.musicplayer.data.mixes.DailyMixes(com.akshay.musicplayer.AppContainer.getContext(), onlineRepository)
+    }
+    private val _dailyMixes = kotlinx.coroutines.flow.MutableStateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?>(null)
+    val dailyMixes: kotlinx.coroutines.flow.StateFlow<List<com.akshay.musicplayer.data.mixes.DailyMix>?> = _dailyMixes
+    private val _isBuildingMixes = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val isBuildingMixes: kotlinx.coroutines.flow.StateFlow<Boolean> = _isBuildingMixes
+
+    fun loadDailyMixes(force: Boolean = false) {
+        if (com.akshay.musicplayer.data.profiles.LightProfiles.isLight) return
+        if (_isBuildingMixes.value) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val cached = dailyMixesSource.cachedForToday()
+            if (cached != null) _dailyMixes.value = cached
+            if (cached != null && !force) return@launch
+            _isBuildingMixes.value = true
+            try {
+                _dailyMixes.value = dailyMixesSource.build()
+            } catch (e: Exception) {
+                Log.w("NUCLEAR_MIXES", "Could not build daily mixes", e)
+                if (_dailyMixes.value == null) _dailyMixes.value = emptyList()
+            } finally {
+                _isBuildingMixes.value = false
+            }
+        }
+    }
+
+    private val _smartShuffleTrackIds = kotlinx.coroutines.flow.MutableStateFlow<Set<Long>>(emptySet())
+    /** Songs smart shuffle added to the queue, so the queue can mark them. */
+    val smartShuffleTrackIds: kotlinx.coroutines.flow.StateFlow<Set<Long>> = _smartShuffleTrackIds
+
+    /**
+     * Plays [tracks] shuffled right away, then adds a fitting song you don't have after every three,
+     * taken from YouTube Music radio for a few of the songs.
+     */
+    fun playSmartShuffle(tracks: List<TrackEntity>, playlistInfo: SelectedOnlinePlaylist? = null) {
+        if (tracks.isEmpty()) return
+        val shuffled = tracks.shuffled()
+        if (!playQueue(shuffled, 0, shuffle = false)) return
+        _currentPlayingPlaylist.value = playlistInfo
+        _smartShuffleTrackIds.value = emptySet()
+        val queued = currentTracks.map { it.id }
+        val wanted = minOf(40, queued.size / com.akshay.musicplayer.data.mixes.MixEngine.SMART_SHUFFLE_EVERY)
+        if (wanted == 0) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val known = tracks.map(com.akshay.musicplayer.data.TrackVersionStore::keyOf).toSet()
+            val seeds = shuffled.take(3)
+            val radio = seeds.flatMap { seed ->
+                kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                    runCatching { onlineRepository.getRelatedRecommendations(seed) }.getOrDefault(emptyList())
+                }.orEmpty()
+            }
+            val picks = com.akshay.musicplayer.data.mixes.MixEngine
+                .freshOnly(radio.shuffled(), known)
+                .filterNot { blacklistManager.isBlocked(it) }
+                .take(wanted)
+            if (picks.isEmpty()) return@launch
+            withContext(Dispatchers.Main) {
+                if (currentTracks.map { it.id }.take(queued.size) != queued) return@withContext
+                val positions = com.akshay.musicplayer.data.mixes.MixEngine.smartShufflePositions(queued.size, picks.size)
+                positions.zip(picks).forEach { (position, pick) ->
+                    if (position > liveCurrentTrackIndex() && position <= currentTracks.size) {
+                        currentTracks = currentTracks.toMutableList().apply { add(position, pick) }
+                        _playlistTrackCount.value += 1
+                        mediaPlayerController.insertTracksToQueue(position, listOf(pick))
+                        _smartShuffleTrackIds.value = _smartShuffleTrackIds.value + pick.id
+                    }
+                }
+            }
+        }
     }
 
     fun startMix(tracks: List<TrackEntity>) {

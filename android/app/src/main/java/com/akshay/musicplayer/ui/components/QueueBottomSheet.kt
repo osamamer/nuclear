@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.DragHandle
@@ -86,6 +87,7 @@ fun QueueBottomSheet(
     isPlaylistContext: Boolean = false,
     playlistTrackCount: Int = 0,
     isDarkMode: Boolean = true,
+    smartShuffleTrackIds: Set<Long> = emptySet(),
     onTrackClick: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit = { _, _ -> },
     onRemove: (Int, TrackEntity) -> Unit = { _, _ -> },
@@ -215,6 +217,7 @@ fun QueueBottomSheet(
                         QueueTrackItem(
                             track = track,
                             isPlaying = false,
+                            isSmartShufflePick = track.id in smartShuffleTrackIds,
                             isDragging = isDragging,
                             dragOffsetY = if (isDragging) dragOffset else 0f,
                             isDarkMode = isDarkMode,
@@ -339,6 +342,7 @@ fun QueueBottomSheet(
 private fun QueueTrackItem(
     track: TrackEntity,
     isPlaying: Boolean,
+    isSmartShufflePick: Boolean = false,
     isDragging: Boolean,
     dragOffsetY: Float,
     isDarkMode: Boolean = true,
@@ -398,6 +402,15 @@ private fun QueueTrackItem(
 
 
         Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isSmartShufflePick) {
+                Icon(
+                    Icons.Default.AutoAwesome,
+                    contentDescription = "Added by smart shuffle",
+                    tint = AccentOrange,
+                    modifier = Modifier.padding(end = 4.dp).size(13.dp)
+                )
+            }
             Text(
                 text = track.title,
                 color = if (isDarkMode) Color.White else Color(0xFF1D1D1F),
@@ -406,6 +419,7 @@ private fun QueueTrackItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            }
             Text(
                 text = track.artist,
                 color = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73),

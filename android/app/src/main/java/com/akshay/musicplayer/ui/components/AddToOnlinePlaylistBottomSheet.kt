@@ -95,6 +95,18 @@ fun AddToPlaylistBottomSheet(
     val saved = remember { mutableStateMapOf<String, Boolean>() }
     // Playlists listed first: the ones that already had the song, and the ones just created.
     var pinnedKeys by remember { mutableStateOf<Set<String>?>(null) }
+    val account = remember { com.akshay.musicplayer.data.account.AccountRepository.get(context) }
+    val singleTrack = effectiveTracks.singleOrNull()
+    // Liked state when the sheet opened, and what the user set it to.
+    var wasLiked by remember { mutableStateOf<Boolean?>(null) }
+    var isLiked by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(singleTrack) {
+        if (singleTrack != null) {
+            val liked = account.isFavorite(singleTrack)
+            wasLiked = liked
+            isLiked = liked
+        }
+    }
 
     val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
     val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)) else Color(0xFFFFFFFF)
@@ -212,6 +224,10 @@ fun AddToPlaylistBottomSheet(
             changes[item.key]?.takeIf { it != (saved[item.key] ?: false) }?.let { item to it }
         }
         onDismiss()
+        val likedChange = isLiked?.takeIf { it != wasLiked }
+        if (singleTrack != null && likedChange != null) {
+            viewModel.viewModelScope.launch { account.setFavorite(singleTrack, likedChange) }
+        }
         if (wanted.isEmpty()) return
         val appContext = context.applicationContext
         viewModel.viewModelScope.launch {
@@ -403,6 +419,17 @@ fun AddToPlaylistBottomSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            val liked = isLiked
+            if (singleTrack != null && liked != null) {
+                LikedSongsChoiceRow(
+                    checked = liked,
+                    onCheckedChange = { isLiked = it },
+                    cardBg = cardBg,
+                    textPrimary = textPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
             if (pinnedKeys == null) {
                 Box(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
@@ -466,6 +493,49 @@ fun AddToPlaylistBottomSheet(
                 Text("Done", fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
+    }
+}
+
+@Composable
+private fun LikedSongsChoiceRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    cardBg: Color,
+    textPrimary: Color
+) {
+    val accent = com.akshay.musicplayer.ui.theme.LocalAccentColor.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(cardBg)
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(accent),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.Favorite, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Text(
+            text = "Liked Songs",
+            color = textPrimary,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f)
+        )
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = CheckboxDefaults.colors(checkedColor = accent)
+        )
     }
 }
 

@@ -419,6 +419,12 @@ class SpotifyImportManager(
                             )
                         )
                     }
+                    com.akshay.musicplayer.data.account.LikedSongsPlaylists.likeSongsOf(
+                        context.applicationContext,
+                        playlistId,
+                        playlist.name,
+                        resolvedTracks.filterNotNull().distinctBy { it.id }
+                    )
                     markDirty()
                     completedPlaylists++
                     _bulkImportProgress.value = _bulkImportProgress.value.copy(
@@ -860,6 +866,14 @@ class SpotifyImportManager(
                     )
                 }
 
+                lastContext?.let { appContext ->
+                    com.akshay.musicplayer.data.account.LikedSongsPlaylists.likeSongsOf(
+                        appContext,
+                        playlistId,
+                        playlistData.name,
+                        matches.filter { it.isSelected }.mapNotNull { it.matchedTrack }
+                    )
+                }
                 markDirty()
                 _importState.value = SpotifyImportState.Done
                 Log.d(TAG, "Created online playlist \"${playlistData.name}\" with $orderIndex tracks (ID: $playlistId)")

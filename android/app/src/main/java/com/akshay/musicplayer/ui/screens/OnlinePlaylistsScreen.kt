@@ -501,7 +501,7 @@ fun OnlinePlaylistsScreen(
             }
 
             // Loading Indicator
-            if (isExploreLoading) {
+            if (isExploreLoading && exploreShelves.isEmpty() && chartsShelves.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier

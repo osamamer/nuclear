@@ -557,6 +557,28 @@ class AccountRepository private constructor(private val context: Context) {
         }
     }
 
+    suspend fun isFavorite(track: TrackEntity): Boolean = withContext(Dispatchers.IO) {
+        val key = TrackVersionStore.keyOf(track)
+        dao.items(FAVORITE_TRACK).any { songKey(JSONObject(it.data)) == key }
+    }
+
+    suspend fun setFavorite(track: TrackEntity, liked: Boolean) {
+        if (isFavorite(track) != liked) toggleFavorite(track)
+    }
+
+    /** Likes every song in [tracks] that isn't liked yet, keeping their order as the order they were liked. */
+    suspend fun addFavorites(tracks: List<TrackEntity>) = withContext(Dispatchers.IO) {
+        val known = dao.items(FAVORITE_TRACK).map { songKey(JSONObject(it.data)) }.toMutableSet()
+        val now = System.currentTimeMillis()
+        tracks.forEachIndexed { index, track ->
+            val key = TrackVersionStore.keyOf(track)
+            if (known.add(key)) {
+                val data = track.toAccountJson().put("addedAtIso", PlaylistSync.toIso(now - index))
+                put(FAVORITE_TRACK, SyncText.favoriteTrackId(track.title, track.artist), data)
+            }
+        }
+    }
+
     suspend fun removeFavorite(favorite: FavoriteTrack) = removeItem(FAVORITE_TRACK, favorite.id)
 
     suspend fun removeFavorite(favorite: FavoriteLink) = removeItem(favorite.collection, favorite.id)

@@ -57,6 +57,8 @@ import com.akshay.musicplayer.ui.components.ProfileAvatar
 import com.akshay.musicplayer.ui.components.rememberUserProfile
 import com.akshay.musicplayer.ui.components.suggestionShelves
 import com.akshay.musicplayer.ui.theme.LocalAccentColor
+import com.akshay.musicplayer.ui.components.DailyMixSheet
+import com.akshay.musicplayer.ui.components.dailyMixShelf
 import com.akshay.musicplayer.ui.theme.LocalIsPureBlack
 import com.akshay.musicplayer.ui.viewmodel.PlayerViewModel
 import java.util.Calendar
@@ -121,6 +123,29 @@ fun HomeScreen(
     val account = AccountRepository.get(LocalContext.current)
     val suggestions by account.suggestions.collectAsState()
     val tasteChoices by account.preferences.collectAsState(initial = emptyList())
+    val dailyMixes by viewModel.dailyMixes.collectAsState()
+    val isBuildingMixes by viewModel.isBuildingMixes.collectAsState()
+    var openMixIndex by remember { mutableStateOf<Int?>(null) }
+    val openMix = openMixIndex?.let { dailyMixes?.getOrNull(it) }
+    if (openMix != null) {
+        DailyMixSheet(
+            mix = openMix,
+            number = (openMixIndex ?: 0) + 1,
+            accent = accent,
+            sheetBg = if (isPureBlack) Color(0xFF0D0D0D) else if (isDarkMode) Color(0xFF14141E) else Color(0xFFF9F9FB),
+            textPrimary = if (isDarkMode) Color.White else Color(0xFF111115),
+            textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73),
+            onPlay = { index ->
+                viewModel.playOnlinePlaylist(openMix.entities, index)
+                openMixIndex = null
+            },
+            onShuffle = {
+                viewModel.playOnlineShuffle(openMix.entities)
+                openMixIndex = null
+            },
+            onDismiss = { openMixIndex = null }
+        )
+    }
 
     val bg = if (isPureBlack) Color.Black else if (isDarkMode) MaterialTheme.colorScheme.background else Color.White
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
@@ -277,6 +302,19 @@ fun HomeScreen(
                 }
             }
         }
+
+        // ── Daily mixes ──
+        dailyMixShelf(
+            mixes = dailyMixes,
+            isBuilding = isBuildingMixes,
+            accent = accent,
+            textPrimary = textPrimary,
+            textSecondary = textSecondary,
+            placeholder = tileBg,
+            onOpen = { openMixIndex = it },
+            onPlay = { mix -> viewModel.playOnlinePlaylist(mix.entities, 0) },
+            onRefresh = { viewModel.loadDailyMixes(force = true) }
+        )
 
         // ── Suggestions from the Nuclear account ──
         suggestions?.let { picks ->

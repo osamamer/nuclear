@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,6 +59,8 @@ import androidx.compose.material.icons.filled.AvTimer
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -167,6 +170,10 @@ fun ClassicPlayerScreen(
     var showQueueSheet by remember { mutableStateOf(false) }
     var showSleepTimerSheet by remember { mutableStateOf(false) }
     var showAddToPlaylistSheet by remember { mutableStateOf(false) }
+    val heartContext = LocalContext.current
+    val heartAccount = remember { com.akshay.musicplayer.data.account.AccountRepository.get(heartContext) }
+    val favoriteSongKeys by heartAccount.favoriteSongKeys.collectAsState(initial = emptySet())
+    val heartScope = rememberCoroutineScope()
 
     // Seekbar state
     var isDraggingSlider by remember { mutableStateOf(false) }
@@ -314,11 +321,19 @@ fun ClassicPlayerScreen(
                 }
             }
 
-            IconButton(onClick = { showAddToPlaylistSheet = true }) {
+            val isLiked = remember(track.title, track.artist, favoriteSongKeys) {
+                com.akshay.musicplayer.data.TrackVersionStore.keyOf(track) in favoriteSongKeys
+            }
+            IconButton(onClick = {
+                heartScope.launch {
+                    heartAccount.setFavorite(track, true)
+                    showAddToPlaylistSheet = true
+                }
+            }) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
-                    contentDescription = "Add to Playlist",
-                    tint = textSecondary,
+                    imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = if (isLiked) "Liked, add to playlists" else "Like and add to playlists",
+                    tint = if (isLiked) com.akshay.musicplayer.ui.theme.LocalAccentColor.current else textSecondary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -724,12 +739,14 @@ fun ClassicPlayerScreen(
     }
 
     if (showQueueSheet) {
+        val smartShuffleTrackIds by viewModel.smartShuffleTrackIds.collectAsState()
         QueueBottomSheet(
             tracks = activeQueue,
             currentTrackId = playbackState.currentTrackId,
             isPlaylistContext = isPlaylistContext,
             playlistTrackCount = playlistTrackCount,
             isDarkMode = isDarkMode,
+            smartShuffleTrackIds = smartShuffleTrackIds,
             onTrackClick = { index ->
                 viewModel.requestPlayTrackAtIndex(index)
                 showQueueSheet = false

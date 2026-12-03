@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +24,7 @@ import androidx.compose.runtime.*
 import com.akshay.musicplayer.ui.viewmodel.DownloadProgress
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.akshay.musicplayer.ui.components.nowPlayingRing
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -608,6 +610,22 @@ fun OnlinePlaylistDetailScreen(
                             Text("Shuffle", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                         }
 
+                        IconButton(
+                            onClick = { viewModel?.playSmartShuffle(filteredTracks) },
+                            enabled = tracks.isNotEmpty() && !isLoading && viewModel != null,
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, AccentOrange, CircleShape)
+                        ) {
+                            Icon(
+                                Icons.Default.AutoAwesome,
+                                contentDescription = "Smart shuffle",
+                                tint = AccentOrange,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
                         // 3-Dots Action Row Menu Button
                         var showActionMenu by remember { mutableStateOf(false) }
                         Box {
@@ -1181,6 +1199,7 @@ private fun OnlineTrackListItem(
         // Thumbnail artwork
         Box(
             modifier = Modifier
+                .nowPlayingRing(isCurrent, AccentOrange, RoundedCornerShape(11.dp))
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)),
@@ -1193,25 +1212,18 @@ private fun OnlineTrackListItem(
                 contentScale = ContentScale.Crop,
                 thumbnailQuality = "Low (Fast)"
             )
-            if (isCurrent) {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    com.akshay.musicplayer.ui.components.NowPlayingBars(color = AccentOrange, isPlaying = isPlaying, size = 18.dp)
-                }
-            }
         }
 
         // Title and Artist
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.title,
-                color = if (isCurrent) AccentOrange else textColor,
+            com.akshay.musicplayer.ui.components.NowPlayingTitle(
+                title = track.title,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                accent = AccentOrange,
+                textColor = textColor,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
