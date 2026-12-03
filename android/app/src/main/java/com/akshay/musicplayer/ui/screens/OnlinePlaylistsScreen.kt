@@ -1007,7 +1007,7 @@ fun OnlinePlaylistsScreen(
                         Text("Cancel")
                     }
                 },
-                containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color.White
+                containerColor = if (isDarkMode) Color(0xFF303030) else Color.White
             )
         }
     }
@@ -1020,7 +1020,7 @@ fun OnlineSongCard(
     onClick: () -> Unit
 ) {
     val isPureBlack = LocalIsPureBlack.current
-    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
+    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
     val cardBorder = if (isDarkMode) (if (isPureBlack) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.08f)) else Color(0xFFE2E2E8)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSec = if (isDarkMode) TextSecondary else Color(0xFF6E6E73)
@@ -1105,7 +1105,7 @@ fun DynamicPlaylistCard(
     onClick: () -> Unit
 ) {
     val isPureBlack = LocalIsPureBlack.current
-    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
+    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
     val cardBorder = if (isDarkMode) (if (isPureBlack) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.08f)) else Color(0xFFE2E2E8)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSec = if (isDarkMode) TextSecondary else Color(0xFF6E6E73)
@@ -1182,7 +1182,7 @@ fun CustomPlaylistCard(
     val tracksFlow = remember(playlist.id) { viewModel.getOnlinePlaylistTracks(playlist.id) }
     val tracks by tracksFlow.collectAsState(initial = emptyList())
     val isPureBlack = LocalIsPureBlack.current
-    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
+    val cardBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF1C1C1E)) else Color(0xFFFFFFFF)
     val cardBorder = if (isDarkMode) (if (isPureBlack) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.08f)) else Color(0xFFE2E2E8)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSec = if (isDarkMode) TextSecondary else Color(0xFF6E6E73)
@@ -1407,7 +1407,7 @@ fun AccountSwitcherDialog(
     onAddNewAccount: () -> Unit,
     onLogoutCurrent: () -> Unit
 ) {
-    val bg = if (isDarkMode) Color(0xFF1E1E24) else Color.White
+    val bg = if (isDarkMode) Color(0xFF2B2B2B) else Color.White
     val textColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) TextSecondary else Color(0xFF6E6E73)
 

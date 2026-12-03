@@ -3,6 +3,7 @@ import shuffle from 'lodash-es/shuffle';
 import type { ArtistRef, Track, TrackRef } from '@nuclearplayer/model';
 
 import { useQueueStore } from '../../stores/queueStore';
+import { useSmartShuffleStore } from '../../stores/smartShuffleStore';
 import { trackRefToTrack } from '../../utils/trackRefToTrack';
 import { discoveryHost } from '../discoveryHost';
 import { metadataHost } from '../metadataHost';
@@ -171,6 +172,7 @@ export const startSmartShuffle = async (
   playlistId?: string,
 ) => {
   playbackManager.playTracks(shuffle(tracks), playlistId);
+  useSmartShuffleStore.setState({ isActive: true });
   const ownItemIds = useQueueStore.getState().items.map((item) => item.id);
   const profile = await buildTasteProfile();
   const recommendations = await findSmartShuffleRecommendations(
@@ -180,4 +182,35 @@ export const startSmartShuffle = async (
   useQueueStore
     .getState()
     .weaveInRecommendations(recommendations, ownItemIds, SMART_SHUFFLE_EVERY);
+};
+
+export const turnOnSmartShuffle = async () => {
+  useSmartShuffleStore.setState({ isActive: true });
+  const ownItems = useQueueStore
+    .getState()
+    .items.filter((item) => !item.isRecommendation);
+  const profile = await buildTasteProfile();
+  const recommendations = await findSmartShuffleRecommendations(
+    ownItems.map((item) => item.track),
+    profile,
+  );
+  if (!useSmartShuffleStore.getState().isActive) {
+    return;
+  }
+  useQueueStore.getState().weaveInRecommendations(
+    recommendations,
+    ownItems.map((item) => item.id),
+    SMART_SHUFFLE_EVERY,
+  );
+};
+
+export const turnOffSmartShuffle = () => {
+  useSmartShuffleStore.setState({ isActive: false });
+  const recommendationIds = useQueueStore
+    .getState()
+    .items.filter((item) => item.isRecommendation)
+    .map((item) => item.id);
+  if (recommendationIds.length > 0) {
+    useQueueStore.getState().removeByIds(recommendationIds);
+  }
 };

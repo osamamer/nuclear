@@ -109,7 +109,7 @@ fun AddToPlaylistBottomSheet(
     }
 
     val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
-    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)) else Color(0xFFFFFFFF)
+    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
@@ -651,7 +651,7 @@ fun CreatePlaylistChoiceDialog(
     onDismiss: () -> Unit
 ) {
     val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
-    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)) else Color(0xFFFFFFFF)
+    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)

@@ -7,6 +7,7 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Sparkles,
 } from 'lucide-react';
 import { FC } from 'react';
 
@@ -19,6 +20,7 @@ import { Tooltip } from '../Tooltip';
 type PlayerBarControlsLabels = {
   shuffleOn?: string;
   shuffleOff?: string;
+  smartShuffleOn?: string;
   repeatOff?: string;
   repeatAll?: string;
   repeatOne?: string;
@@ -36,6 +38,7 @@ type PlayerBarControlsProps = {
   isPlaying?: boolean;
   isTrackChangeDisabled?: boolean;
   isShuffleActive?: boolean;
+  isSmartShuffleActive?: boolean;
   isDiscoveryActive?: boolean;
   repeatMode?: RepeatMode;
   labels: PlayerBarControlsLabels;
@@ -53,6 +56,7 @@ export const PlayerBarControls: FC<PlayerBarControlsProps> = ({
   isPlaying = false,
   isTrackChangeDisabled = false,
   isShuffleActive = false,
+  isSmartShuffleActive = false,
   isDiscoveryActive = false,
   repeatMode = 'off',
   labels,
@@ -67,19 +71,34 @@ export const PlayerBarControls: FC<PlayerBarControlsProps> = ({
 }) => (
   <div className={cn('flex items-center justify-center gap-2', className)}>
     <Tooltip
-      content={isShuffleActive ? labels?.shuffleOn : labels?.shuffleOff}
+      content={
+        isSmartShuffleActive
+          ? labels?.smartShuffleOn
+          : isShuffleActive
+            ? labels?.shuffleOn
+            : labels?.shuffleOff
+      }
       side="top"
     >
       <Button
         size="icon"
         variant={isShuffleActive ? 'default' : 'text'}
-        className="rounded-full"
+        className="relative rounded-full"
         aria-pressed={isShuffleActive}
         data-selected={isShuffleActive || undefined}
+        data-smart={isSmartShuffleActive || undefined}
         onClick={onShuffleToggle}
         data-testid="player-shuffle-button"
       >
         <Shuffle size={16} />
+        {isSmartShuffleActive && (
+          <Sparkles
+            size={9}
+            className="absolute top-1 right-1"
+            fill="currentColor"
+            data-testid="player-smart-shuffle-indicator"
+          />
+        )}
       </Button>
     </Tooltip>
     <Button

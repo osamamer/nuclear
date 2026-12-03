@@ -7,8 +7,13 @@ import { PlayerBar } from '@nuclearplayer/ui';
 
 import { useCoreSetting } from '../../hooks/useCoreSetting';
 import { useProviders } from '../../hooks/useProviders';
+import {
+  turnOffSmartShuffle,
+  turnOnSmartShuffle,
+} from '../../services/discover/smartShuffle';
 import { playbackManager } from '../../services/playback';
 import { useQueueStore } from '../../stores/queueStore';
+import { useSmartShuffleStore } from '../../stores/smartShuffleStore';
 import { useSoundStore } from '../../stores/soundStore';
 
 export const ConnectedControls: FC = () => {
@@ -28,9 +33,24 @@ export const ConnectedControls: FC = () => {
     })),
   );
   const status = useSoundStore((state) => state.status);
+  const hasRecommendations = useQueueStore((state) =>
+    state.items.some((item) => item.isRecommendation),
+  );
+  const isSmartShuffleOn = useSmartShuffleStore((state) => state.isActive);
+  const isSmartShuffleActive =
+    Boolean(shuffleEnabled) && (isSmartShuffleOn || hasRecommendations);
 
   const handleToggleShuffle = () => {
-    setShuffleEnabled(!shuffleEnabled);
+    if (!shuffleEnabled) {
+      setShuffleEnabled(true);
+      return;
+    }
+    if (!isSmartShuffleActive) {
+      void turnOnSmartShuffle();
+      return;
+    }
+    turnOffSmartShuffle();
+    setShuffleEnabled(false);
   };
 
   const handleToggleDiscovery = () => {
@@ -48,6 +68,7 @@ export const ConnectedControls: FC = () => {
     <PlayerBar.Controls
       isPlaying={status === 'playing'}
       isShuffleActive={Boolean(shuffleEnabled)}
+      isSmartShuffleActive={isSmartShuffleActive}
       repeatMode={repeatMode ?? 'off'}
       onPlayPause={playbackManager.toggle}
       onNext={() => goToNext()}
@@ -62,6 +83,7 @@ export const ConnectedControls: FC = () => {
       labels={{
         shuffleOn: t('shuffleOn'),
         shuffleOff: t('shuffleOff'),
+        smartShuffleOn: t('smartShuffleOn'),
         repeatOff: t('repeatOff'),
         repeatAll: t('repeatAll'),
         repeatOne: t('repeatOne'),

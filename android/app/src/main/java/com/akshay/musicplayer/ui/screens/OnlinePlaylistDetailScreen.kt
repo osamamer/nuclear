@@ -57,7 +57,7 @@ import com.akshay.musicplayer.ui.components.sortedForPlaylist
 
 private val BgDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF0F0F0F)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF212121)
 
 private val AccentOrange: Color
     @Composable
@@ -207,7 +207,7 @@ fun OnlinePlaylistDetailScreen(
                     Text("Cancel", color = textSecondary)
                 }
             },
-            containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color.White
+            containerColor = if (isDarkMode) Color(0xFF303030) else Color.White
         )
     }
 
@@ -289,7 +289,7 @@ fun OnlinePlaylistDetailScreen(
                     Text("Cancel", color = textSecondary)
                 }
             },
-            containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color.White
+            containerColor = if (isDarkMode) Color(0xFF303030) else Color.White
         )
     }
 
@@ -311,7 +311,7 @@ fun OnlinePlaylistDetailScreen(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     dynamicGradient.firstOrNull() ?: AccentOrange,
-                                    dynamicGradient.lastOrNull() ?: Color(0xFF1A1A2E),
+                                    dynamicGradient.lastOrNull() ?: Color(0xFF292929),
                                     if (isDarkMode) BgDark else MaterialTheme.colorScheme.background
                                 )
                             )
@@ -359,7 +359,7 @@ fun OnlinePlaylistDetailScreen(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
                                     shape = RoundedCornerShape(16.dp),
-                                    containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color.White,
+                                    containerColor = if (isDarkMode) Color(0xFF303030) else Color.White,
                                     shadowElevation = 16.dp
                                 ) {
                                     if (onSyncSpotify != null) {
@@ -649,7 +649,7 @@ fun OnlinePlaylistDetailScreen(
                                 expanded = showActionMenu,
                                 onDismissRequest = { showActionMenu = false },
                                 shape = RoundedCornerShape(16.dp),
-                                containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color.White,
+                                containerColor = if (isDarkMode) Color(0xFF303030) else Color.White,
                                 shadowElevation = 16.dp
                             ) {
                                 if (onSyncSpotify != null) {
@@ -1032,7 +1032,7 @@ private fun DownloadPlaylistDialog(
     onDismiss: () -> Unit
 ) {
     val selectedTracks = remember { mutableStateListOf<TrackEntity>().apply { addAll(tracks) } }
-    val dialogBg = if (isDarkMode) Color(0xFF1F1F2E) else Color(0xFFFFFFFF)
+    val dialogBg = if (isDarkMode) Color(0xFF303030) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
     val itemBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
@@ -1282,7 +1282,7 @@ private fun OnlineTrackListItem(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
                 shape = RoundedCornerShape(16.dp),
-                containerColor = if (isDarkMode) Color(0xFF1F1F2E) else Color(0xFFFFFFFF),
+                containerColor = if (isDarkMode) Color(0xFF303030) else Color(0xFFFFFFFF),
                 shadowElevation = 16.dp
             ) {
                 DropdownMenuItem(
@@ -1417,7 +1417,7 @@ private fun EditPlaylistDetailsDialog(
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     var description by remember(initialDescription) { mutableStateOf(initialDescription) }
-    val dialogBg = if (isDarkMode) Color(0xFF1F1F2E) else Color(0xFFFFFFFF)
+    val dialogBg = if (isDarkMode) Color(0xFF303030) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
 

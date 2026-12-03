@@ -92,6 +92,7 @@ pub struct TrackPresence {
 fn build_activity(track: &TrackPresence) -> activity::Activity<'_> {
     let mut payload = activity::Activity::new()
         .activity_type(activity::ActivityType::Listening)
+        .status_display_type(activity::StatusDisplayType::Details)
         .details(&track.title)
         .state(&track.artist);
 

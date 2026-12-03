@@ -73,6 +73,7 @@ internal fun WidePlayerContent(
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     val isShuffleEnabled by viewModel.isShuffleModeEnabled.collectAsState()
+    val isSmartShuffleOn by viewModel.isSmartShuffleOn.collectAsState()
     val repeatMode by viewModel.repeatMode.collectAsState()
     var seekPosition by remember(track.id) { mutableStateOf<Float?>(null) }
     val duration = playbackState.durationMs.coerceAtLeast(0L)
@@ -90,15 +91,16 @@ internal fun WidePlayerContent(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 com.akshay.musicplayer.ui.components.PlayerModeToggle(
-                    icon = Icons.Default.Shuffle,
-                    label = if (isShuffleEnabled) "Shuffle on" else "Shuffle off",
-                    active = isShuffleEnabled,
+                    icon = com.akshay.musicplayer.ui.components.LucideIcons.Shuffle,
+                    label = if (isSmartShuffleOn) "Smart shuffle on" else if (isShuffleEnabled) "Shuffle on" else "Shuffle off",
+                    active = isShuffleEnabled || isSmartShuffleOn,
+                    badge = isSmartShuffleOn,
                     activeTint = colors.primary,
                     inactiveTint = colors.onBackground,
-                    onClick = { viewModel.toggleShuffleMode() }
+                    onClick = { viewModel.cycleShuffleMode() }
                 )
                 com.akshay.musicplayer.ui.components.PlayerModeToggle(
-                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) com.akshay.musicplayer.ui.components.LucideIcons.Repeat1 else com.akshay.musicplayer.ui.components.LucideIcons.Repeat,
                     label = when (repeatMode) {
                         Player.REPEAT_MODE_ONE -> "Repeat one"
                         Player.REPEAT_MODE_ALL -> "Repeat all"

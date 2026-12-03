@@ -361,9 +361,9 @@ fun MainScreen(viewModel: PlayerViewModel) {
                 val searchContainerBg = if (!isDarkMode) {
                     Color.White.copy(alpha = 0.98f)
                 } else if (isPureBlack) {
-                    Color(0xFF0F0F10).copy(alpha = 0.98f)
+                    Color(0xFF212121).copy(alpha = 0.98f)
                 } else {
-                    Color(0xFF16161A).copy(alpha = 0.98f)
+                    Color(0xFF292929).copy(alpha = 0.98f)
                 }
                 val searchBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
 
@@ -675,13 +675,13 @@ fun MainScreen(viewModel: PlayerViewModel) {
                                                     Icon(
                                                         imageVector = Icons.Default.MoreVert,
                                                         contentDescription = "Options",
-                                                        tint = if (isDarkMode) Color.White.copy(alpha = 0.7f) else Color(0xFF3A3A3C),
+                                                        tint = if (isDarkMode) Color.White.copy(alpha = 0.7f) else Color(0xFF3A3A3A),
                                                         modifier = Modifier.size(20.dp)
                                                     )
                                                 }
                                                 androidx.compose.material3.MaterialTheme(
                                                     colorScheme = androidx.compose.material3.MaterialTheme.colorScheme.copy(
-                                                        surface = if (isDarkMode) (if (isPureBlack) Color(0xFF141416) else Color(0xFF1E1E24)) else Color(0xFFFFFFFF)
+                                                        surface = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF2B2B2B)) else Color(0xFFFFFFFF)
                                                     ),
                                                     shapes = androidx.compose.material3.MaterialTheme.shapes.copy(
                                                         extraSmall = RoundedCornerShape(12.dp)

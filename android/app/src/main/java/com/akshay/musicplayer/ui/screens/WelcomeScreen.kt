@@ -53,12 +53,12 @@ fun WelcomeScreen(
     val isPureBlack = LocalIsPureBlack.current
 
     val bgColor = if (isDarkMode) {
-        if (isPureBlack) Color(0xFF000000) else Color(0xFF0D0D12)
+        if (isPureBlack) Color(0xFF000000) else Color(0xFF212121)
     } else {
         Color(0xFFF7F8FA)
     }
     val cardBg = if (isDarkMode) {
-        if (isPureBlack) Color(0xFF141416) else Color(0xFF1A1A24)
+        if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)
     } else {
         Color.White
     }
@@ -250,27 +250,6 @@ fun WelcomeScreen(
                         }
                     )
 
-                    // Card 4: Google Drive Backup
-                    val isDriveConnected = !googleAccountEmail.isNullOrBlank() || googleAccount != null
-                    val driveEmail = googleAccountEmail ?: googleAccount?.email
-                    WelcomePermissionCard(
-                        title = "Google Drive Backup",
-                        description = if (isDriveConnected && driveEmail != null) "Connected as $driveEmail\nPlaylists & preferences synced safely." else "Optional • Securely syncs your custom playlists, favorites, and player preferences to your private Google Drive account.",
-                        icon = Icons.Default.CloudUpload,
-                        isGranted = isDriveConnected,
-                        grantedLabel = "Synced",
-                        actionLabel = "Connect",
-                        accentColor = accentColor,
-                        cardBg = cardBg,
-                        textPrimary = textPrimary,
-                        textSub = textSub,
-                        successColor = successColor,
-                        isOptional = true,
-                        onAction = {
-                            val repo = GoogleDriveBackupRepository(context)
-                            googleSignInLauncher.launch(repo.getSignInIntent(context))
-                        }
-                    )
                 }
             }
 

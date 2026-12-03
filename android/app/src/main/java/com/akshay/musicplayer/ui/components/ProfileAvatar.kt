@@ -136,7 +136,7 @@ fun EditProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = if (isDarkMode) Color(0xFF1E1E24) else Color.White,
+        containerColor = if (isDarkMode) Color(0xFF2B2B2B) else Color.White,
         title = { Text("Edit profile", color = textPrimary, fontWeight = FontWeight.Bold) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {

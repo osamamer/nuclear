@@ -1686,7 +1686,7 @@ exports[`Sources view > (Snapshot) renders the view 1`] = `
               <div>
                 <button
                   aria-pressed="false"
-                  class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-10 justify-center rounded-full"
+                  class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-10 justify-center relative rounded-full"
                   data-headlessui-state=""
                   data-testid="player-shuffle-button"
                   type="button"

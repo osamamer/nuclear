@@ -50,18 +50,14 @@ fun MusicPlayerTheme(
         palette.secondary
     }
 
-    val accentGradient = if (isDynamic) {
-        Brush.horizontalGradient(listOf(primaryColor, secondaryColor))
-    } else {
-        palette.gradient
-    }
+    val accentGradient = Brush.horizontalGradient(listOf(primaryColor, primaryColor))
 
     val isPureBlackActive = isDark && usePureBlack
 
     val colorScheme = if (isDark) {
-        val bg = if (isPureBlackActive) Color(0xFF000000) else Color(0xFF0F0F0F)
-        val surf = if (isPureBlackActive) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)
-        val tert = if (isPureBlackActive) Color(0xFF141414) else Color(0xFF1E1E2E)
+        val bg = if (isPureBlackActive) Color(0xFF000000) else Color(0xFF212121)
+        val surf = if (isPureBlackActive) Color(0xFF212121) else Color(0xFF292929)
+        val tert = Color(0xFF2B2B2B)
         darkColorScheme(
             primary = primaryColor,
             secondary = secondaryColor,
@@ -72,16 +68,16 @@ fun MusicPlayerTheme(
             onPrimary = Color.White,
             onSecondary = Color.White,
             onTertiary = Color.White,
-            onBackground = Color.White,
-            onSurface = Color.White,
+            onBackground = Color(0xFFECECEC),
+            onSurface = Color(0xFFECECEC),
         )
     } else {
         lightColorScheme(
             primary = primaryColor,
             secondary = secondaryColor,
-            tertiary = Color(0xFFE5E5EA),
-            background = Color(0xFFF2F2F7),
-            surface = Color(0xFFFFFFFF),
+            tertiary = Color(0xFFE9EAED),
+            background = Color(0xFFF1F2F4),
+            surface = Color(0xFFFBFBFC),
             error = Color(0xFFFF3B30),
             onPrimary = Color.White,
             onSecondary = Color.White,

@@ -281,6 +281,9 @@ export const ConnectedPlayerBarWrapper = {
       get element() {
         return screen.getByTestId('player-shuffle-button');
       },
+      get isSmart() {
+        return this.element.hasAttribute('data-smart');
+      },
       async click() {
         await user.click(this.element);
       },

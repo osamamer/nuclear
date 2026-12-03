@@ -16,7 +16,7 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     private val _usePureBlack = MutableStateFlow(false)
     val usePureBlack: StateFlow<Boolean> = _usePureBlack.asStateFlow()
 
-    private val _accentColorId = MutableStateFlow(sharedPreferences.getString("accent_color_id", "sunset_orange") ?: "sunset_orange")
+    private val _accentColorId = MutableStateFlow(sharedPreferences.getString("accent_color_id", "nuclear_blue") ?: "nuclear_blue")
     val accentColorId: StateFlow<String> = _accentColorId.asStateFlow()
 
     private val _fontScaleOption = MutableStateFlow("standard")
@@ -294,7 +294,7 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
         _isDarkMode.value = sharedPreferences.getBoolean("is_dark_mode", true)
         _themeMode.value = sharedPreferences.getString("theme_mode", "dark") ?: "dark"
         _usePureBlack.value = sharedPreferences.getBoolean("use_pure_black", false)
-        _accentColorId.value = sharedPreferences.getString("accent_color_id", "sunset_orange") ?: "sunset_orange"
+        _accentColorId.value = sharedPreferences.getString("accent_color_id", "nuclear_blue") ?: "nuclear_blue"
         _fontScaleOption.value = sharedPreferences.getString("font_scale_option", "standard") ?: "standard"
         _cornerRadiusOption.value = sharedPreferences.getString("corner_radius_option", "rounded") ?: "rounded"
         _lyricsFontSizeOption.value = sharedPreferences.getString("lyrics_font_size_option", "standard") ?: "standard"

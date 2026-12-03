@@ -137,7 +137,7 @@ fun ClassicPlayerScreen(
     val accentGradient = LocalAccentGradient.current
     val isDarkMode by viewModel.isDarkMode.collectAsState()
     val isPureBlack = LocalIsPureBlack.current
-    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF101018) else Color(0xFFF7F7FA)
+    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF212121) else Color(0xFFF7F7FA)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
 
@@ -148,6 +148,7 @@ fun ClassicPlayerScreen(
     val isEqActive by viewModel.audioEffectsController.isEnabled.collectAsState()
 
     val isShuffleEnabled by viewModel.isShuffleModeEnabled.collectAsState()
+    val isSmartShuffleOn by viewModel.isSmartShuffleOn.collectAsState()
     val repeatMode by viewModel.repeatMode.collectAsState()
     val enableLyrics by viewModel.enableLyrics.collectAsState()
     val lyricsFetchStatusMap by viewModel.lyricsFetchStatus.collectAsState()
@@ -457,7 +458,7 @@ fun ClassicPlayerScreen(
                         )
                         .shadow(20.dp, RoundedCornerShape(artCorner), ambientColor = accent.copy(alpha = 0.25f), spotColor = accent.copy(alpha = 0.35f))
                         .clip(RoundedCornerShape(artCorner))
-                        .background(if (isDarkMode) Color(0xFF1E1E28) else Color.LightGray)
+                        .background(if (isDarkMode) Color(0xFF292929) else Color.LightGray)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -529,12 +530,13 @@ fun ClassicPlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     com.akshay.musicplayer.ui.components.PlayerModeToggle(
-                        icon = Icons.Default.Shuffle,
-                        label = if (isShuffleEnabled) "Shuffle on" else "Shuffle off",
-                        active = isShuffleEnabled,
+                        icon = com.akshay.musicplayer.ui.components.LucideIcons.Shuffle,
+                        label = if (isSmartShuffleOn) "Smart shuffle on" else if (isShuffleEnabled) "Shuffle on" else "Shuffle off",
+                        active = isShuffleEnabled || isSmartShuffleOn,
+                        badge = isSmartShuffleOn,
                         activeTint = accent,
                         inactiveTint = textSecondary,
-                        onClick = { viewModel.toggleShuffleMode() }
+                        onClick = { viewModel.cycleShuffleMode() }
                     )
 
                     IconButton(onClick = { viewModel.playPreviousTrack() }) {
@@ -588,7 +590,7 @@ fun ClassicPlayerScreen(
                     val isRepeatOne = repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
                     val isRepeatAll = repeatMode == androidx.media3.common.Player.REPEAT_MODE_ALL
                     com.akshay.musicplayer.ui.components.PlayerModeToggle(
-                        icon = if (isRepeatOne) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                        icon = if (isRepeatOne) com.akshay.musicplayer.ui.components.LucideIcons.Repeat1 else com.akshay.musicplayer.ui.components.LucideIcons.Repeat,
                         label = when {
                             isRepeatOne -> "Repeat one"
                             isRepeatAll -> "Repeat all"

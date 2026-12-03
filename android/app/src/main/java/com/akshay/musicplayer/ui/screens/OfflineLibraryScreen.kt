@@ -82,7 +82,7 @@ private val AccentGradient: Brush
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF292929)
 
 @Composable
 fun OfflineLibraryScreen(
@@ -545,7 +545,7 @@ private fun SortChip(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val chipBg = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)
-    val textTint = if (isDarkMode) Color.White.copy(alpha = 0.7f) else Color(0xFF3A3A3C)
+    val textTint = if (isDarkMode) Color.White.copy(alpha = 0.7f) else Color(0xFF3A3A3A)
     val dropdownBg = if (isDarkMode) SurfaceDark else Color(0xFFFFFFFF)
     val itemTextColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
 
@@ -688,7 +688,7 @@ fun TrackListItem(
     val minutes = (track.duration / 1000) / 60
     val seconds = (track.duration / 1000) % 60
 
-    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF3A3A3C)
+    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF3A3A3A)
     val dropdownBg = if (isDarkMode) SurfaceDark else Color(0xFFFFFFFF)
     val itemTextColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     Row(
@@ -1168,7 +1168,7 @@ private fun PlaylistSortChip(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val chipBg = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)
-    val textColor = if (isDarkMode) Color.White.copy(alpha = 0.72f) else Color(0xFF3A3A3C)
+    val textColor = if (isDarkMode) Color.White.copy(alpha = 0.72f) else Color(0xFF3A3A3A)
     val menuTextColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
 
     Box {
@@ -1320,7 +1320,7 @@ private fun PlaylistItem(
     val itemBg = if (isDarkMode) Color.White.copy(alpha = 0.04f) else Color.Black.copy(alpha = 0.04f)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.35f) else Color(0xFF6E6E73)
-    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF3A3A3C)
+    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF3A3A3A)
     val dropdownBg = if (isDarkMode) SurfaceDark else Color(0xFFFFFFFF)
 
     Row(
@@ -1546,7 +1546,7 @@ fun AddToPlaylistDialog(
     val context = LocalContext.current
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    val sheetBg = if (isDarkMode) Color(0xFF1A1A2E) else Color(0xFFFFFFFF)
+    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)

@@ -66,7 +66,7 @@ private val AccentOrange: Color
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF292929)
 
 @Composable
 fun PlaylistDetailScreen(
@@ -197,8 +197,8 @@ fun PlaylistDetailScreen(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     dynamicGradient.firstOrNull() ?: AccentOrange,
-                                    dynamicGradient.lastOrNull() ?: Color(0xFF1A1A2E),
-                                    if (isDarkMode) Color(0xFF121212) else MaterialTheme.colorScheme.background
+                                    dynamicGradient.lastOrNull() ?: Color(0xFF292929),
+                                    if (isDarkMode) Color(0xFF212121) else MaterialTheme.colorScheme.background
                                 )
                             )
                         )
@@ -770,7 +770,7 @@ private fun PlaylistTrackItem(
 
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.45f) else Color(0xFF6E6E73)
-    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.4f) else Color(0xFF3A3A3C)
+    val iconTint = if (isDarkMode) Color.White.copy(alpha = 0.4f) else Color(0xFF3A3A3A)
     val dropdownBg = if (isDarkMode) SurfaceDark else Color(0xFFFFFFFF)
 
     Row(

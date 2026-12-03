@@ -129,7 +129,7 @@ fun SignalPathDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(26.dp),
-            color = Color(0xFF141416),
+            color = Color(0xFF212121),
             contentColor = Color.White,
             tonalElevation = 8.dp,
             modifier = Modifier
@@ -158,7 +158,7 @@ fun SignalPathDialog(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isAllBitPerfect) Color(0xFF00E676) else Color(0xFF24242A))
+                            .background(if (isAllBitPerfect) Color(0xFF00E676) else Color(0xFF292929))
                             .clickable {
                                 isCheckingPath = !isCheckingPath
                             }

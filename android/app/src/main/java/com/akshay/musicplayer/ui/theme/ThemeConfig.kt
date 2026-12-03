@@ -97,13 +97,13 @@ object ThemePresets {
                 return AccentPalette(id, "Custom (#${hex.take(6).uppercase()})", primary, secondary)
             } catch (_: Exception) {}
         }
-        return AllPalettes.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: SunsetOrange
+        return AllPalettes.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: NuclearBlue
     }
 }
 
-val LocalAccentColor = staticCompositionLocalOf { Color(0xFFFF512F) }
+val LocalAccentColor = staticCompositionLocalOf { Color(0xFF4F86FF) }
 val LocalAccentGradient = staticCompositionLocalOf {
-    Brush.horizontalGradient(listOf(Color(0xFFFF512F), Color(0xFFDD2476)))
+    Brush.horizontalGradient(listOf(Color(0xFF4F86FF), Color(0xFF4F86FF)))
 }
 val LocalIsPureBlack = staticCompositionLocalOf { false }
 val LocalCornerRadius = staticCompositionLocalOf { CornerRadiusOption.ROUNDED }

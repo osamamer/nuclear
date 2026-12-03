@@ -84,7 +84,7 @@ fun SleepTimerBottomSheet(
     val accentGradient = com.akshay.musicplayer.ui.theme.LocalAccentGradient.current
 
     val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
-    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF0D0D0D) else Color(0xFF1A1A2E)) else Color(0xFFFFFFFF)
+    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
 
     var selectedTab by remember { mutableIntStateOf(0) }

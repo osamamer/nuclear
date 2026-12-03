@@ -132,7 +132,7 @@ fun HomeScreen(
             mix = openMix,
             number = (openMixIndex ?: 0) + 1,
             accent = accent,
-            sheetBg = if (isPureBlack) Color(0xFF0D0D0D) else if (isDarkMode) Color(0xFF14141E) else Color(0xFFF9F9FB),
+            sheetBg = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC),
             textPrimary = if (isDarkMode) Color.White else Color(0xFF111115),
             textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73),
             onPlay = { index ->

@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Discord now shows the current song title in the member list while you're listening in Nuclear.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The shuffle button in the player bar has a third step: click it again while shuffle is on to turn on smart shuffle, which adds a fitting new song after every three in your queue. One more click turns shuffle off and takes the added songs out again.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Daily mixes on the dashboard: up to four mixes a day, each grouping your own songs by sound and mixing in similar songs you don't have yet. Open a mix to see its songs, or play it straight from its cover.",
     "type": "feature",
     "contributors": ["osamamer"]

@@ -105,7 +105,7 @@ fun VersionPickerBottomSheet(
     val scope = rememberCoroutineScope()
     val accent = LocalAccentColor.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sheetBg = if (isDarkMode) Color(0xFF14141E) else Color(0xFFF9F9FB)
+    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
     val borderColor = if (isDarkMode) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.10f)

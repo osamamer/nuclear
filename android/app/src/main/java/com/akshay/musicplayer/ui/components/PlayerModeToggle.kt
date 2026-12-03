@@ -1,14 +1,14 @@
 package com.akshay.musicplayer.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,15 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
- * Shuffle / repeat button with a short caption under the icon (e.g. "Shuffle on", "Repeat off"),
- * so it's clear what each side button is and whether it's active.
+ * Shuffle / repeat button like the desktop player bar: just the icon, in a filled accent circle
+ * while it's on. [badge] adds a small sparkle, used for smart shuffle.
  */
 @Composable
 fun PlayerModeToggle(
@@ -34,27 +31,34 @@ fun PlayerModeToggle(
     activeTint: Color,
     inactiveTint: Color,
     onClick: () -> Unit,
-    iconSize: Dp = 24.dp,
+    iconSize: Dp = 22.dp,
     modifier: Modifier = Modifier,
+    badge: Boolean = false,
 ) {
-    val tint = if (active) activeTint else inactiveTint
-    Column(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-            .widthIn(min = 56.dp)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .size(46.dp)
+            .clip(CircleShape)
+            .background(if (active) activeTint else Color.Transparent)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Icon(imageVector = icon, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
-        Text(
-            text = label,
-            color = tint,
-            fontSize = 10.sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (active) Color.White else inactiveTint,
+            modifier = Modifier.size(iconSize)
         )
+        if (badge) {
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-7).dp, y = 7.dp)
+                    .size(11.dp)
+            )
+        }
     }
 }

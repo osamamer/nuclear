@@ -85,7 +85,7 @@ fun TrackMenuBottomSheet(
     val isRejected = tasteChoices.any { it.songKey == songKey }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val accent = LocalAccentColor.current
-    val sheetBg = if (isDarkMode) Color(0xFF14141E) else Color(0xFFF9F9FB)
+    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
     val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.08f)

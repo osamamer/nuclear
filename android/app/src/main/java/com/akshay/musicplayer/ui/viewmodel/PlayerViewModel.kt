@@ -3223,6 +3223,7 @@ class PlayerViewModel(
         if (!playQueue(shuffled, 0, shuffle = false)) return
         _currentPlayingPlaylist.value = playlistInfo
         _smartShuffleTrackIds.value = emptySet()
+        _isSmartShuffleOn.value = true
         val queued = currentTracks.map { it.id }
         val wanted = minOf(40, queued.size / com.akshay.musicplayer.data.mixes.MixEngine.SMART_SHUFFLE_EVERY)
         if (wanted == 0) return
@@ -3317,6 +3318,71 @@ class PlayerViewModel(
     fun toggleShuffleMode() {
         val newMode = !_isShuffleModeEnabled.value
         setShuffleMode(newMode)
+    }
+
+    private val _isSmartShuffleOn = MutableStateFlow(false)
+    val isSmartShuffleOn: StateFlow<Boolean> = _isSmartShuffleOn.asStateFlow()
+
+    /** Off, then shuffle, then smart shuffle (fresh picks woven into the queue), then off again. */
+    fun cycleShuffleMode() {
+        when {
+            _isSmartShuffleOn.value -> {
+                turnOffSmartShuffle()
+                setShuffleMode(false)
+            }
+            !_isShuffleModeEnabled.value -> setShuffleMode(true)
+            else -> turnOnSmartShuffle()
+        }
+    }
+
+    private fun turnOnSmartShuffle() {
+        _isSmartShuffleOn.value = true
+        val smartIds = _smartShuffleTrackIds.value
+        val own = currentTracks.filterNot { it.id in smartIds }
+        val every = com.akshay.musicplayer.data.mixes.MixEngine.SMART_SHUFFLE_EVERY
+        val wanted = minOf(40, own.size / every)
+        if (wanted == 0) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val known = own.map(com.akshay.musicplayer.data.TrackVersionStore::keyOf).toSet()
+            val radio = own.shuffled().take(3).flatMap { seed ->
+                kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                    runCatching { onlineRepository.getRelatedRecommendations(seed) }.getOrDefault(emptyList())
+                }.orEmpty()
+            }
+            val picks = com.akshay.musicplayer.data.mixes.MixEngine
+                .freshOnly(radio.shuffled(), known)
+                .filterNot { blacklistManager.isBlocked(it) }
+                .take(wanted)
+            withContext(Dispatchers.Main) {
+                if (!_isSmartShuffleOn.value || picks.isEmpty()) return@withContext
+                val pending = ArrayDeque(picks)
+                var ownSeen = 0
+                var index = liveCurrentTrackIndex() + 1
+                while (index < currentTracks.size && pending.isNotEmpty()) {
+                    if (currentTracks[index].id !in _smartShuffleTrackIds.value) ownSeen++
+                    if (ownSeen > 0 && ownSeen % every == 0) {
+                        val pick = pending.removeFirst()
+                        val position = index + 1
+                        currentTracks = currentTracks.toMutableList().apply { add(position, pick) }
+                        _playlistTrackCount.value += 1
+                        mediaPlayerController.insertTracksToQueue(position, listOf(pick))
+                        _smartShuffleTrackIds.value = _smartShuffleTrackIds.value + pick.id
+                        ownSeen = 0
+                        index++
+                    }
+                    index++
+                }
+            }
+        }
+    }
+
+    private fun turnOffSmartShuffle() {
+        _isSmartShuffleOn.value = false
+        val currentId = _playbackState.value.currentTrackId
+        _smartShuffleTrackIds.value
+            .filter { it != currentId && currentTracks.any { track -> track.id == it } }
+            .forEach { removeFromQueue(it) }
+        _smartShuffleTrackIds.value = emptySet()
     }
 
     fun clearUpcomingQueue() {

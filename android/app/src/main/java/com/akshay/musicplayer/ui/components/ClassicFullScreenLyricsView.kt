@@ -81,7 +81,7 @@ fun ClassicFullScreenLyricsView(
 
     val bgColor = when {
         isPureBlack -> Color.Black
-        isDarkMode -> Color(0xFF0D0D12)
+        isDarkMode -> Color(0xFF212121)
         else -> Color(0xFFF7F7FA)
     }
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)

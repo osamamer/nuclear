@@ -97,7 +97,7 @@ fun PlaylistTrackSortChip(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val chipBg = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)
-    val textColor = if (isDarkMode) Color.White.copy(alpha = 0.8f) else Color(0xFF3A3A3C)
+    val textColor = if (isDarkMode) Color.White.copy(alpha = 0.8f) else Color(0xFF3A3A3A)
     val menuTextColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
 
     Box(modifier = modifier) {
@@ -117,7 +117,7 @@ fun PlaylistTrackSortChip(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(16.dp),
-            containerColor = if (isDarkMode) Color(0xFF1A1A2E) else Color.White,
+            containerColor = if (isDarkMode) Color(0xFF292929) else Color.White,
             shadowElevation = 16.dp
         ) {
             PlaylistTrackSort.entries.forEach { option ->

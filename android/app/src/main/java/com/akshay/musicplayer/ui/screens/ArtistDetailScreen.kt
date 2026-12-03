@@ -42,11 +42,11 @@ private val AccentOrange: Color
 
 private val DarkBg: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF0F0F13)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF212121)
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF0D0D0D) else Color(0xFF1E1E2E)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF2B2B2B)
 
 private val TextMuted = Color(0xFF8E8E93)
 
@@ -72,7 +72,7 @@ fun ArtistDetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDarkMode) DarkBg else Color(0xFFF6F6F9))
+            .background(if (isDarkMode) DarkBg else Color(0xFFF1F2F4))
     ) {
         if (artistPage == null && isLoading) {
             Box(
@@ -133,8 +133,8 @@ fun ArtistDetailScreen(
                                         colors = listOf(
                                             Color.Black.copy(alpha = 0.35f),
                                             Color.Transparent,
-                                            if (isDarkMode) DarkBg.copy(alpha = 0.85f) else Color(0xFFF6F6F9).copy(alpha = 0.85f),
-                                            if (isDarkMode) DarkBg else Color(0xFFF6F6F9)
+                                            if (isDarkMode) DarkBg.copy(alpha = 0.85f) else Color(0xFFF1F2F4).copy(alpha = 0.85f),
+                                            if (isDarkMode) DarkBg else Color(0xFFF1F2F4)
                                         ),
                                         startY = 0f,
                                         endY = Float.POSITIVE_INFINITY

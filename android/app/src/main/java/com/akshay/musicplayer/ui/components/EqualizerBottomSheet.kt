@@ -59,12 +59,12 @@ fun EqualizerBottomSheet(
     val isPureBlack = LocalIsPureBlack.current
     val sheetBg = when {
         isPureBlack -> Color(0xFF000000)
-        isDarkMode -> Color(0xFF14141E)
-        else -> Color(0xFFF9F9FB)
+        isDarkMode -> Color(0xFF292929)
+        else -> Color(0xFFFBFBFC)
     }
     val cardBg = when {
-        isPureBlack -> Color(0xFF0C0C0C)
-        isDarkMode -> Color(0xFF1F1F2E)
+        isPureBlack -> Color(0xFF212121)
+        isDarkMode -> Color(0xFF303030)
         else -> Color(0xFFEEEEF2)
     }
     val cardBorder = if (isPureBlack) BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)) else null
@@ -500,8 +500,8 @@ private fun EqualizerFaderBar(
                     .clip(RoundedCornerShape(14.dp))
                     .background(
                         when {
-                            isPureBlack -> Color(0xFF141414)
-                            isDarkMode -> Color(0xFF1B1B26)
+                            isPureBlack -> Color(0xFF212121)
+                            isDarkMode -> Color(0xFF292929)
                             else -> Color(0xFFE4E4EC)
                         }
                     )
@@ -553,14 +553,14 @@ private fun EqualizerFaderBar(
                     .background(
                         if (enabled) {
                             when {
-                                isPureBlack -> Color(0xFF222222)
-                                isDarkMode -> Color(0xFF28283C)
+                                isPureBlack -> Color(0xFF292929)
+                                isDarkMode -> Color(0xFF292929)
                                 else -> Color.White
                             }
                         } else {
                             when {
-                                isPureBlack -> Color(0xFF121212)
-                                isDarkMode -> Color(0xFF181822)
+                                isPureBlack -> Color(0xFF212121)
+                                isDarkMode -> Color(0xFF292929)
                                 else -> Color(0xFFE0E0E6)
                             }
                         }

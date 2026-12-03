@@ -51,7 +51,7 @@ fun ClassicBottomBar(
 ) {
     val accent = LocalAccentColor.current
     val isPureBlack = LocalIsPureBlack.current
-    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF101016) else Color(0xFFFFFFFF)
+    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF212121) else Color(0xFFFFFFFF)
     val inactiveColor = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF8E8E93)
 
     Column(modifier = modifier.fillMaxWidth()) {

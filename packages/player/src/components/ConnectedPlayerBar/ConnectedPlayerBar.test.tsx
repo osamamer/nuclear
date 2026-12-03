@@ -5,6 +5,7 @@ import { providersHost } from '../../services/providersHost';
 import { resetSkipGates } from '../../services/skipGate';
 import { useQueueStore } from '../../stores/queueStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useSmartShuffleStore } from '../../stores/smartShuffleStore';
 import { useSoundStore } from '../../stores/soundStore';
 import { DiscoveryProviderBuilder } from '../../test/builders/DiscoveryProviderBuilder';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
@@ -16,6 +17,7 @@ vi.mock('../../services/skipRefusalSound', () => ({
 
 beforeEach(() => {
   resetSkipGates();
+  useSmartShuffleStore.setState({ isActive: false });
   providersHost.clear();
   useQueueStore.setState({
     items: [],
@@ -253,7 +255,7 @@ describe('ConnectedControls', () => {
     expect(useQueueStore.getState().currentIndex).toBe(1);
   });
 
-  it('clicking shuffle toggles shuffleEnabled in the settings store', async () => {
+  it('clicking shuffle cycles through off, shuffle and smart shuffle', async () => {
     Wrapper.seedShuffle(false);
     await Wrapper.mount();
 
@@ -261,11 +263,19 @@ describe('ConnectedControls', () => {
     expect(useSettingsStore.getState().values['core.playback.shuffle']).toBe(
       true,
     );
+    expect(Wrapper.controls.shuffleButton.isSmart).toBe(false);
+
+    await Wrapper.controls.shuffleButton.click();
+    expect(useSettingsStore.getState().values['core.playback.shuffle']).toBe(
+      true,
+    );
+    expect(Wrapper.controls.shuffleButton.isSmart).toBe(true);
 
     await Wrapper.controls.shuffleButton.click();
     expect(useSettingsStore.getState().values['core.playback.shuffle']).toBe(
       false,
     );
+    expect(Wrapper.controls.shuffleButton.isSmart).toBe(false);
   });
 
   it('clicking repeat cycles through modes: off -> all -> one -> off', async () => {

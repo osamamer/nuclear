@@ -79,7 +79,7 @@ fun DockedMiniPlayer(
     val context = LocalContext.current
     val accent = LocalAccentColor.current
     val isPureBlack = LocalIsPureBlack.current
-    val bgColor = if (isPureBlack) Color(0xFF101012) else if (isDarkMode) Color(0xFF1E1E24) else Color(0xFFFFFFFF)
+    val bgColor = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF2B2B2B) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
     val borderColor = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
