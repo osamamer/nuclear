@@ -1,9 +1,27 @@
 import { useSortable } from '@dnd-kit/sortable';
-import { GripVertical } from 'lucide-react';
-import { FC, ReactNode } from 'react';
+import { FC, PointerEvent, ReactNode, useEffect } from 'react';
 
 import { cn } from '../../utils';
 import { useSidebarCompact } from './SidebarCompactContext';
+
+const CLICK_AFTER_DROP_MS = 50;
+
+const preventClick = (event: MouseEvent) => event.preventDefault();
+
+const usePreventClickAfterDrag = (isDragging: boolean) => {
+  useEffect(() => {
+    if (!isDragging) {
+      return;
+    }
+    window.addEventListener('click', preventClick, true);
+    return () => {
+      setTimeout(
+        () => window.removeEventListener('click', preventClick, true),
+        CLICK_AFTER_DROP_MS,
+      );
+    };
+  }, [isDragging]);
+};
 
 type SidebarNavigationSortableItemProps = {
   id: string;
@@ -25,6 +43,14 @@ export const SidebarNavigationSortableItem: FC<
     isDragging,
   } = useSortable({ id });
   const isDraggable = !attributes['aria-disabled'];
+  usePreventClickAfterDrag(isDragging);
+
+  const startPointerDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const row = event.currentTarget.firstElementChild;
+    if (row?.contains(event.target as Node)) {
+      listeners?.onPointerDown?.(event);
+    }
+  };
 
   return (
     <div
@@ -36,7 +62,9 @@ export const SidebarNavigationSortableItem: FC<
           : undefined,
         transition,
       }}
-      className={cn('group/sortable relative shrink-0', {
+      onPointerDown={isDraggable ? startPointerDrag : undefined}
+      onDragStart={(event) => event.preventDefault()}
+      className={cn('relative shrink-0', {
         'bg-background z-10 rounded-xl shadow-lg': isDragging,
       })}
     >
@@ -47,15 +75,13 @@ export const SidebarNavigationSortableItem: FC<
           ref={setActivatorNodeRef}
           data-testid="sidebar-drag-handle"
           className={cn(
-            'text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing',
+            'ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100',
             isCompact ? 'h-9' : 'h-10',
           )}
           {...attributes}
-          {...listeners}
+          onKeyDown={(event) => listeners?.onKeyDown?.(event)}
           aria-label={handleLabel}
-        >
-          <GripVertical size={12} absoluteStrokeWidth className="shrink-0" />
-        </button>
+        />
       )}
     </div>
   );

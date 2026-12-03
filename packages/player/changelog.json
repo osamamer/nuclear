@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Sidebar pages no longer show a drag icon when you hover over them. Drag the page itself to reorder it.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Artist and album pages have a new look, with artwork-tinted headers, big play and shuffle buttons, numbered tracks, an About card and more albums to jump to.",
     "type": "improvement",
     "contributors": ["osamamer"]
