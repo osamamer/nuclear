@@ -17,6 +17,7 @@ import type {
 } from '../../services/discover/discoverEngine';
 import { useDiscoverStore } from '../../stores/discoverStore';
 import { useSettingsModalStore } from '../../stores/settingsModalStore';
+import { AccountPicks } from './components/AccountPicks';
 import { AskBar } from './components/AskBar';
 import { DiscoverArtists } from './components/DiscoverArtists';
 import { RabbitHole } from './components/RabbitHole';
@@ -85,6 +86,8 @@ export const Discover: FC = () => {
       subtitle={t('page.subtitle')}
     >
       <AskBar profile={profile} />
+
+      <AccountPicks />
 
       {hasTaste && profile && <TasteDna artists={profile.artists} />}
 

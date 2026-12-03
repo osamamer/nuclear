@@ -9,6 +9,8 @@ export const commands = {
 	copyDirRecursive: (from: string, to: string) => typedError<null, string>(__TAURI_INVOKE("copy_dir_recursive", { from, to })),
 	extractZip: (zipPath: string, destPath: string) => typedError<null, string>(__TAURI_INVOKE("extract_zip", { zipPath, destPath })),
 	downloadFile: (url: string, destPath: string) => typedError<null, string>(__TAURI_INVOKE("download_file", { url, destPath })),
+	downloadTrack: (url: string, trackKey: string, container: string) => typedError<string, string>(__TAURI_INVOKE("download_track", { url, trackKey, container })),
+	trackFileExists: (fileName: string) => typedError<boolean, string>(__TAURI_INVOKE("track_file_exists", { fileName })),
 	sha256File: (path: string) => typedError<string, string>(__TAURI_INVOKE("sha256_file", { path })),
 	httpFetch: (request: HttpRequest) => typedError<HttpResponse, string>(__TAURI_INVOKE("http_fetch", { request })),
 	ytdlpSearch: (query: string, maxResults: number | null) => typedError<YtdlpSearchResult[], string>(__TAURI_INVOKE("ytdlp_search", { query, maxResults })),
@@ -42,7 +44,14 @@ export const commands = {
 	historyTopTracks: (range: TimeRange, limit: number) => typedError<TopTrack[], string>(__TAURI_INVOKE("history_top_tracks", { range, limit })),
 	historyListeningSummary: (range: TimeRange) => typedError<ListeningSummary, string>(__TAURI_INVOKE("history_listening_summary", { range })),
 	historyTrackStats: (artists: string[], title: string) => typedError<TrackListeningStats, string>(__TAURI_INVOKE("history_track_stats", { artists, title })),
-	lightProfileActive: () => typedError<ActiveLightProfile | null, string>(__TAURI_INVOKE("light_profile_active")),
+	historyPendingPlays: (limit: number) => typedError<PendingPlays, string>(__TAURI_INVOKE("history_pending_plays", { limit })),
+	historyMarkPlaysSynced: (plays: SyncedPlay[], deletedPlayIds: string[]) => typedError<null, string>(__TAURI_INVOKE("history_mark_plays_synced", { plays, deletedPlayIds })),
+	historyApplyRemotePlays: (plays: RemotePlay[], deletedPlayIds: string[]) => typedError<null, string>(__TAURI_INVOKE("history_apply_remote_plays", { plays, deletedPlayIds })),
+	historyResetSync: () => typedError<null, string>(__TAURI_INVOKE("history_reset_sync")),
+	lightProfileActive: () => typedError<{
+	name: string,
+	playlistsJson: string[],
+} | null, string>(__TAURI_INVOKE("light_profile_active")),
 	lightProfilesList: () => typedError<LightProfile[], string>(__TAURI_INVOKE("light_profiles_list")),
 	lightProfilesSave: (profiles: LightProfile[]) => typedError<null, string>(__TAURI_INVOKE("light_profiles_save", { profiles })),
 	aiComplete: (request: AiRequest) => typedError<string, string>(__TAURI_INVOKE("ai_complete", { request })),
@@ -158,6 +167,11 @@ export type PageRequest = {
 	offset: number,
 };
 
+export type PendingPlays = {
+	plays: HistoryEntry[],
+	deletedPlayIds: string[],
+};
+
 export type PlayEndReason = "finished" | "skipped" | "stopped";
 
 export type PlayEvent = {
@@ -171,10 +185,31 @@ export type PlayEvent = {
 
 export type PlayEventKind = "started" | "paused" | "resumed" | "seeked" | "finished" | "skipped" | "stopped";
 
+export type RemotePlay = {
+	id: string,
+	title: string,
+	artists: string[],
+	albumTitle: string | null,
+	durationMs: number | null,
+	artworkUrl: string | null,
+	provider: string | null,
+	providerId: string | null,
+	startedAt: number,
+	msPlayed: number,
+	endReason: PlayEndReason | null,
+	endPositionMs: number | null,
+};
+
 export type StartupLogEntry = {
 	timestamp: string,
 	level: string,
 	message: string,
+};
+
+export type SyncedPlay = {
+	playId: string,
+	msPlayed: number,
+	endReason: PlayEndReason | null,
 };
 
 export type TimeRange = {

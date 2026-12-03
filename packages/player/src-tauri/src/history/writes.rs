@@ -1,37 +1,48 @@
-use sqlx::Row;
+use sqlx::{Row, Sqlite, SqliteConnection, Transaction};
 
 use crate::history::fingerprint;
 use crate::history::types::{PlayEvent, PlayEventKind, TrackSnapshot};
 use crate::history::HistoryDb;
 
-impl HistoryDb {
-    async fn upsert_track(&self, snapshot: &TrackSnapshot, at: i64) -> Result<i64, String> {
-        let fp = fingerprint::fingerprint(&snapshot.artists, &snapshot.title);
-        let artists_json = serde_json::to_string(&snapshot.artists)
-            .map_err(|err| format!("Failed to serialize artists: {err}"))?;
+pub async fn upsert_track(
+    conn: &mut SqliteConnection,
+    snapshot: &TrackSnapshot,
+    at: i64,
+) -> Result<i64, String> {
+    let fp = fingerprint::fingerprint(&snapshot.artists, &snapshot.title);
+    let artists_json = serde_json::to_string(&snapshot.artists)
+        .map_err(|err| format!("Failed to serialize artists: {err}"))?;
 
-        sqlx::query(
-            "INSERT INTO tracks (fingerprint, title, artists, album_title, duration_ms, artwork_url, created_at, updated_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
-             ON CONFLICT(fingerprint) DO UPDATE SET \
-             album_title = COALESCE(tracks.album_title, excluded.album_title), \
-             duration_ms = COALESCE(tracks.duration_ms, excluded.duration_ms), \
-             artwork_url = COALESCE(tracks.artwork_url, excluded.artwork_url), \
-             updated_at = excluded.updated_at \
-             RETURNING id",
-        )
-        .bind(&fp)
-        .bind(&snapshot.title)
-        .bind(&artists_json)
-        .bind(&snapshot.album_title)
-        .bind(snapshot.duration_ms)
-        .bind(&snapshot.artwork_url)
-        .bind(at)
-        .bind(at)
-        .fetch_one(self.pool())
-        .await
-        .map(|row| row.get("id"))
-        .map_err(|err| format!("Failed to upsert track: {err}"))
+    sqlx::query(
+        "INSERT INTO tracks (fingerprint, title, artists, album_title, duration_ms, artwork_url, created_at, updated_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
+         ON CONFLICT(fingerprint) DO UPDATE SET \
+         album_title = COALESCE(tracks.album_title, excluded.album_title), \
+         duration_ms = COALESCE(tracks.duration_ms, excluded.duration_ms), \
+         artwork_url = COALESCE(tracks.artwork_url, excluded.artwork_url), \
+         updated_at = excluded.updated_at \
+         RETURNING id",
+    )
+    .bind(&fp)
+    .bind(&snapshot.title)
+    .bind(&artists_json)
+    .bind(&snapshot.album_title)
+    .bind(snapshot.duration_ms)
+    .bind(&snapshot.artwork_url)
+    .bind(at)
+    .bind(at)
+    .fetch_one(conn)
+    .await
+    .map(|row| row.get("id"))
+    .map_err(|err| format!("Failed to upsert track: {err}"))
+}
+
+impl HistoryDb {
+    pub(super) async fn begin(&self) -> Result<Transaction<'static, Sqlite>, String> {
+        self.pool()
+            .begin()
+            .await
+            .map_err(|err| format!("Failed to start history transaction: {err}"))
     }
 
     pub async fn record_event(&self, event: PlayEvent) -> Result<(), String> {
@@ -44,7 +55,14 @@ impl HistoryDb {
         }
 
         let track_id = match &event.snapshot {
-            Some(snapshot) => Some(self.upsert_track(snapshot, event.at).await?),
+            Some(snapshot) => {
+                let mut conn = self
+                    .pool()
+                    .acquire()
+                    .await
+                    .map_err(|err| format!("Failed to open history connection: {err}"))?;
+                Some(upsert_track(&mut conn, snapshot, event.at).await?)
+            }
             None => None,
         };
         let provider_ref = event
@@ -73,11 +91,19 @@ impl HistoryDb {
     }
 
     pub async fn delete_range(&self, from: i64, to: i64) -> Result<(), String> {
-        let mut tx = self
-            .pool()
-            .begin()
-            .await
-            .map_err(|err| format!("Failed to start delete transaction: {err}"))?;
+        let mut tx = self.begin().await?;
+
+        sqlx::query(
+            "INSERT OR IGNORE INTO sync_deleted_plays (play_id) \
+             SELECT s.play_id FROM sync_plays s \
+             JOIN play_events e ON e.play_id = s.play_id \
+             WHERE e.kind = 'started' AND e.at >= ? AND e.at < ?",
+        )
+        .bind(from)
+        .bind(to)
+        .execute(&mut *tx)
+        .await
+        .map_err(|err| format!("Failed to note deleted plays: {err}"))?;
 
         sqlx::query(
             "DELETE FROM play_events WHERE play_id IN ( \

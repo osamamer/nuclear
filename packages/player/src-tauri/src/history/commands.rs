@@ -3,7 +3,7 @@ use crate::pagination::{Page, PageRequest};
 use super::stats::listening_time::{DailyListeningTime, FirstPlay, HourlyListeningTime};
 use super::stats::summary::{ListeningSummary, TrackListeningStats};
 use super::stats::top_lists::{TopAlbum, TopArtist, TopTrack};
-use super::types::{HistoryEntry, PlayEvent, TimeRange};
+use super::types::{HistoryEntry, PendingPlays, PlayEvent, RemotePlay, SyncedPlay, TimeRange};
 use super::HistoryDb;
 
 #[tauri::command]
@@ -109,4 +109,39 @@ pub async fn history_delete_range(
     range: TimeRange,
 ) -> Result<(), String> {
     state.delete_range(range.from, range.to).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_pending_plays(
+    state: tauri::State<'_, HistoryDb>,
+    limit: u32,
+) -> Result<PendingPlays, String> {
+    state.pending_plays(limit.into()).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_mark_plays_synced(
+    state: tauri::State<'_, HistoryDb>,
+    plays: Vec<SyncedPlay>,
+    deleted_play_ids: Vec<String>,
+) -> Result<(), String> {
+    state.mark_plays_synced(plays, deleted_play_ids).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_apply_remote_plays(
+    state: tauri::State<'_, HistoryDb>,
+    plays: Vec<RemotePlay>,
+    deleted_play_ids: Vec<String>,
+) -> Result<(), String> {
+    state.apply_remote_plays(plays, deleted_play_ids).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn history_reset_sync(state: tauri::State<'_, HistoryDb>) -> Result<(), String> {
+    state.reset_sync().await
 }

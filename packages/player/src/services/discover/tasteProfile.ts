@@ -3,6 +3,8 @@ import { DateTime } from 'luxon';
 
 import type { Track } from '@nuclearplayer/model';
 
+import type { TasteChoice } from '../../apis/syncServerApi';
+import { useAccountStore } from '../../stores/accountStore';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
 import { usePlaylistStore } from '../../stores/playlistStore';
@@ -23,6 +25,7 @@ export type TasteArtist = {
 export type TasteProfile = {
   artists: TasteArtist[];
   knownArtistKeys: Set<string>;
+  rejectedArtistKeys: Set<string>;
   knownTrackKeys: Set<string>;
   libraryTracks: Track[];
   recentTracks: TopTrack[];
@@ -33,6 +36,9 @@ const RECENT_ARTIST_DAYS = 90;
 const RECENT_TRACK_DAYS = 60;
 const FORGOTTEN_MIN_PLAYS = 3;
 const FORGOTTEN_LIMIT = 12;
+const MORE_FACTOR = 1.6;
+const MORE_BONUS = 1;
+const LESS_FACTOR = 0.3;
 
 const safely = async <T>(load: () => Promise<T>, fallback: T): Promise<T> => {
   try {
@@ -86,6 +92,22 @@ class ArtistWeights {
       existing.imageUrl = imageUrl;
     }
     this.entries.set(key, existing);
+  }
+
+  applyPreference(name: string, preference: TasteChoice) {
+    this.add(name, 0, 'favorites');
+    const entry = this.entries.get(normalizeName(name));
+    if (!entry) {
+      return;
+    }
+    entry.weight =
+      preference === 'more'
+        ? entry.weight * MORE_FACTOR + MORE_BONUS
+        : entry.weight * LESS_FACTOR;
+  }
+
+  remove(name: string) {
+    this.entries.delete(normalizeName(name));
   }
 
   sorted(): TasteArtist[] {
@@ -208,8 +230,24 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
     weights.add(entry.name, Math.min(1.5, entry.count * 0.5), 'favorites'),
   );
 
+  const preferences = Object.values(useAccountStore.getState().preferences);
+  const artistPreferences = preferences.filter(({ kind }) => kind === 'artist');
+  const rejectedArtists = artistPreferences.filter(
+    ({ preference }) => preference === 'never',
+  );
+  artistPreferences
+    .filter(({ preference }) => preference !== 'never')
+    .forEach(({ artist, preference }) =>
+      weights.applyPreference(artist, preference),
+    );
+  rejectedArtists.forEach(({ artist }) => weights.remove(artist));
+  const rejectedTrackKeys = preferences
+    .filter(({ kind }) => kind === 'track')
+    .map(({ artist, title }) => trackKey(artist, title ?? ''));
+
   const artists = weights.sorted();
   const knownTrackKeys = new Set([
+    ...rejectedTrackKeys,
     ...allLibraryTracks.map(keyOfTrack),
     ...allTime.map((track) => trackKey(track.artists[0] ?? '', track.title)),
     ...recentTracks.map((track) =>
@@ -224,6 +262,9 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
     artists,
     knownArtistKeys: new Set(
       artists.map((artist) => normalizeName(artist.name)),
+    ),
+    rejectedArtistKeys: new Set(
+      rejectedArtists.map(({ artist }) => normalizeName(artist)),
     ),
     knownTrackKeys,
     libraryTracks: allLibraryTracks,

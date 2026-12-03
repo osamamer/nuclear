@@ -5,6 +5,7 @@ import {
   ListMusicIcon,
   ListStart,
   Play,
+  ThumbsDown,
   Trash2,
 } from 'lucide-react';
 import { FC, ReactNode } from 'react';
@@ -16,6 +17,7 @@ import { Input, TrackContextMenu } from '@nuclearplayer/ui';
 import { usePlaylistSubmenu } from '../hooks/usePlaylistSubmenu';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { playbackManager } from '../services/playback';
+import { trackPreferenceId, useAccountStore } from '../stores/accountStore';
 import { useVersionPickerStore } from '../stores/versionPickerStore';
 
 type ConnectedTrackContextMenuProps = {
@@ -42,6 +44,19 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
   const trackActions = useTrackActions();
   const playlistSubmenu = usePlaylistSubmenu();
   const openVersionPicker = useVersionPickerStore((state) => state.open);
+
+  const mainArtist = track.artists[0]?.name ?? '';
+  const preferenceId = trackPreferenceId(mainArtist, track.title);
+  const isSignedIn = useAccountStore((state) => state.session !== null);
+  const isRejected = useAccountStore(
+    (state) => preferenceId in state.preferences,
+  );
+  const toggleRejected = () => {
+    const { rejectTrack, removePreference } = useAccountStore.getState();
+    void (isRejected
+      ? removePreference(preferenceId)
+      : rejectTrack(mainArtist, track.title));
+  };
 
   const isFavorite = trackActions.isFavorite(track);
   const thumbnail = pickArtwork(track.artwork, 'thumbnail', 64)?.url;
@@ -95,6 +110,17 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
             ? t('actions.removeFromFavorites')
             : t('actions.addToFavorites')}
         </TrackContextMenu.Action>
+        {isSignedIn && (
+          <TrackContextMenu.Action
+            icon={<ThumbsDown size={16} />}
+            onClick={toggleRejected}
+            data-testid="not-interested-action"
+          >
+            {isRejected
+              ? t('actions.interestedAgain')
+              : t('actions.notInterested')}
+          </TrackContextMenu.Action>
+        )}
         {playlistSubmenu.hasPlaylists && (
           <TrackContextMenu.Submenu>
             <TrackContextMenu.Submenu.Trigger

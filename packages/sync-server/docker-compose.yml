@@ -1,0 +1,15 @@
+services:
+  nuclear-sync:
+    build: .
+    container_name: nuclear-sync
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      PORT: ${PORT:-4780}
+      HOST: ${HOST:-0.0.0.0}
+    volumes:
+      - nuclear-sync-data:/data
+
+volumes:
+  nuclear-sync-data:
+    name: nuclear-sync-data

@@ -47,7 +47,8 @@
     "sidebarItems": "Navigation",
     "pluginPages": "Plugin pages",
     "hideSidebarItem": "Hide",
-    "showSidebarItem": "Show"
+    "showSidebarItem": "Show",
+    "account": "Account"
   },
   "history": {
     "title": "History",
@@ -365,6 +366,17 @@
       "title": "New from artists you love",
       "subtitle": "Releases from the last {{days}} days.",
       "released": "Released {{when}}"
+    },
+    "account": {
+      "madeForYou": "Made for you",
+      "becauseYouListen": "More like {{artist}}",
+      "subtitle": "Picked from your listening on every device.",
+      "newArtists": "New artists for you",
+      "refresh": "New picks",
+      "loading": "Finding music for you…",
+      "unavailable": "Couldn't reach your sync server. Your picks will be back once it's reachable.",
+      "catalogUnavailable": "Couldn't reach the music catalog. Try again later.",
+      "empty": "No picks yet. Play a few songs, then ask for new picks."
     }
   },
   "favorites": {
@@ -970,7 +982,9 @@
       "addToFavorites": "Add to favorites",
       "removeFromFavorites": "Remove from favorites",
       "removeFromPlaylist": "Remove from playlist",
-      "chooseVersion": "Choose version…"
+      "chooseVersion": "Choose version…",
+      "notInterested": "Not interested",
+      "interestedAgain": "Allow suggestions"
     },
     "versions": {
       "title": "Choose a version",
@@ -1178,5 +1192,113 @@
     "firstPlayed": "First played",
     "lastPlayed": "Last played",
     "moreFrom": "More from {{artist}}"
+  },
+  "account": {
+    "title": "Account",
+    "signedOutSubtitle": "Keep your history, playlists, favorites and taste the same on every device.",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "serverUrl": "Sync server",
+    "serverUrlHint": "Use http://localhost:4780 if the server runs on this computer.",
+    "username": "Username",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "inviteCode": "Invite code",
+    "inviteCodeHint": "Ask whoever runs the sync server. The first code is in the server log.",
+    "working": "One moment…",
+    "tabs": {
+      "overview": "Overview",
+      "taste": "Taste"
+    },
+    "errors": {
+      "unreachable": "Can't reach the sync server. Check the address and that the server is running.",
+      "not_sync_server": "This address isn't a Nuclear sync server.",
+      "invalid_credentials": "Wrong username or password.",
+      "invalid_invite": "This invite code is not valid or has expired.",
+      "username_taken": "This username is taken.",
+      "too_many_attempts": "Too many attempts. Try again in 15 minutes.",
+      "wrong_password": "Wrong password.",
+      "signed_out": "This device was signed out.",
+      "invalid_request": "Check what you entered. Usernames can't contain spaces, and passwords need at least 8 characters.",
+      "other": "Something went wrong: {{message}}"
+    },
+    "sync": {
+      "title": "Sync",
+      "syncing": "Syncing…",
+      "never": "Not synced yet",
+      "last": "Last synced {{time}}",
+      "failed": "Last sync failed",
+      "now": "Sync now"
+    },
+    "massDelete": {
+      "title": "Sync is paused",
+      "description": "{{count}} {{items}} that are in your account are missing on this computer. Did you delete them?",
+      "confirm": "Yes, delete everywhere",
+      "restore": "No, bring them back",
+      "items": {
+        "playlist": "playlists",
+        "favoriteTrack": "favorite tracks",
+        "favoriteAlbum": "favorite albums",
+        "favoriteArtist": "favorite artists",
+        "block": "blacklist rules",
+        "version": "chosen versions",
+        "taste": "taste choices"
+      }
+    },
+    "counts": {
+      "play": "Plays",
+      "playlist": "Playlists",
+      "favorites": "Favorites",
+      "block": "Blacklist rules",
+      "version": "Chosen versions"
+    },
+    "phone": {
+      "title": "Connect your phone",
+      "description": "In Nuclear for Android, open Settings, then Nuclear account, and enter this address with the same username and password. Your phone has to be on the same network."
+    },
+    "devices": {
+      "title": "Devices",
+      "current": "This device",
+      "lastSeen": "Last seen {{time}}",
+      "remove": "Sign out",
+      "removeLabel": "Sign out {{name}}"
+    },
+    "invite": {
+      "title": "Invite someone",
+      "description": "They get their own separate account. Each code works once, for 7 days.",
+      "create": "Create invite code"
+    },
+    "security": {
+      "title": "Account and password",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "changed": "Password changed. Your other devices are signed out.",
+      "signOut": "Sign out",
+      "signOutHint": "Your music and history stay on this computer.",
+      "delete": "Delete account",
+      "deleteDescription": "This permanently deletes your account and its synced data from the server. What is on your devices stays there."
+    },
+    "taste": {
+      "title": "Your taste",
+      "description": "Learned from your plays, skips, playlists and favorites on every device. Adjust it to change your suggestions.",
+      "more": "More",
+      "less": "Less",
+      "never": "Never",
+      "plays_one": "{{count}} play",
+      "plays_other": "{{count}} plays",
+      "choiceLabel": "{{choice}}: {{artist}}",
+      "sources": {
+        "history": "History",
+        "playlists": "Playlists",
+        "favorites": "Favorites"
+      },
+      "empty": "Nothing here yet",
+      "emptyDescription": "Play a few songs and sync, and your taste shows up here.",
+      "rejectedTitle": "Not interested",
+      "undo": "Undo",
+      "undoLabel": "Undo: {{title}}",
+      "showAll": "Show all"
+    }
   }
 }

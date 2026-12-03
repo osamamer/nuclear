@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Sign in to an account to keep your listening history, playlists, favorites, blacklist and chosen versions the same on every device, including Nuclear for Android. Your data stays on a sync server you run yourself. Open Account at the bottom of the sidebar.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Account", "color": "blue" }]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Your taste now learns from every device. Tell Nuclear to suggest more, less or nothing by an artist, mark songs as not interested, and find picks made for you at the top of Discover.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Discover", "color": "green" }]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Wrapped is here. Open it from History to see your top artists, songs and albums, listening rhythm and discoveries for any period, from this week to custom dates, then play your top songs or save them as a playlist.",
     "type": "feature",
     "contributors": ["osamamer"],

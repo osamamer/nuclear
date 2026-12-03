@@ -64,7 +64,7 @@ pub struct TimeRange {
     pub to: i64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, sqlx::Type, specta::Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize, sqlx::Type, specta::Type)]
 #[serde(rename_all = "camelCase")]
 #[sqlx(rename_all = "lowercase")]
 pub enum PlayEndReason {
@@ -115,6 +115,43 @@ impl HistoryEntryRow {
 #[serde(rename_all = "camelCase")]
 pub struct HistoryEntry {
     pub play_id: String,
+    pub title: String,
+    pub artists: Vec<String>,
+    pub album_title: Option<String>,
+    #[specta(type = Option<Number<i64>>)]
+    pub duration_ms: Option<i64>,
+    pub artwork_url: Option<String>,
+    pub provider: Option<String>,
+    pub provider_id: Option<String>,
+    #[specta(type = Number<i64>)]
+    pub started_at: i64,
+    #[specta(type = Number<i64>)]
+    pub ms_played: i64,
+    pub end_reason: Option<PlayEndReason>,
+    #[specta(type = Option<Number<i64>>)]
+    pub end_position_ms: Option<i64>,
+}
+
+#[derive(Debug, Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingPlays {
+    pub plays: Vec<HistoryEntry>,
+    pub deleted_play_ids: Vec<String>,
+}
+
+#[derive(Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncedPlay {
+    pub play_id: String,
+    #[specta(type = Number<i64>)]
+    pub ms_played: i64,
+    pub end_reason: Option<PlayEndReason>,
+}
+
+#[derive(Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemotePlay {
+    pub id: String,
     pub title: String,
     pub artists: Vec<String>,
     pub album_title: Option<String>,

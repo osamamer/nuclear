@@ -15,6 +15,7 @@ type StreamVerificationState = {
   loadFromDisk: () => Promise<void>;
   saveVerification: (track: Track, streamId: string) => Promise<void>;
   removeVerification: (track: Track) => Promise<void>;
+  replaceAll: (verifications: Record<string, string>) => Promise<void>;
 };
 
 export const useStreamVerificationStore = create<StreamVerificationState>(
@@ -34,6 +35,8 @@ export const useStreamVerificationStore = create<StreamVerificationState>(
           (await store.get<Record<string, string>>('verifications')) ?? {};
         set({ verifications, loaded: true });
       },
+
+      replaceAll: write,
 
       saveVerification: (track, streamId) =>
         write({

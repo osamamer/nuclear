@@ -19,6 +19,9 @@ export type BlacklistRule = {
   id: string;
   target: BlacklistTarget;
   value: string;
+  artist?: string;
+  trackId?: string;
+  trackDurationMs?: number;
   schedule: BlacklistSchedule;
 };
 
@@ -29,6 +32,7 @@ type BlacklistState = {
   loadFromDisk: () => Promise<void>;
   addRule: (rule: NewBlacklistRule) => void;
   removeRule: (id: string) => void;
+  replaceRules: (rules: BlacklistRule[]) => Promise<void>;
 };
 
 let saveQueue = Promise.resolve();
@@ -62,6 +66,11 @@ export const useBlacklistStore = create<BlacklistState>((set, get) => ({
     const rules = get().rules.filter((rule) => rule.id !== id);
     set({ rules });
     saveRules(rules);
+  },
+  replaceRules: async (rules) => {
+    set({ rules });
+    saveRules(rules);
+    await saveQueue;
   },
 }));
 
@@ -119,14 +128,16 @@ export const matchesBlacklistRule = (
   const title = normalize(track.title);
   const album = normalize(track.album?.title ?? '');
   const artists = track.artists.map((artist) => normalize(artist.name));
+  const isByRuleArtist =
+    !rule.artist || artists.includes(normalize(rule.artist));
 
   switch (rule.target) {
     case 'track':
-      return title === value;
+      return title === value && isByRuleArtist;
     case 'artist':
       return artists.includes(value);
     case 'album':
-      return album === value;
+      return album === value && isByRuleArtist;
     case 'keyword':
       return [title, album, ...artists].some((field) => field.includes(value));
   }

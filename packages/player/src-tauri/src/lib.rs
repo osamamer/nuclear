@@ -104,6 +104,10 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_top_tracks,
         history::commands::history_listening_summary,
         history::commands::history_track_stats,
+        history::commands::history_pending_plays,
+        history::commands::history_mark_plays_synced,
+        history::commands::history_apply_remote_plays,
+        history::commands::history_reset_sync,
         light_profile::light_profile_active,
         light_profile::light_profiles_list,
         light_profile::light_profiles_save,
@@ -220,4 +224,21 @@ pub fn run() {
         })
         .run(context)
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[ignore = "writes bindings.ts"]
+    fn export_typescript_bindings() {
+        super::specta_builder()
+            .export(
+                super::typescript_export_config(),
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../src/services/tauri/bindings.ts"
+                ),
+            )
+            .unwrap();
+    }
 }

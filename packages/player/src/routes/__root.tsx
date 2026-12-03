@@ -7,6 +7,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import sortBy from 'lodash-es/sortBy';
 import {
   CableIcon,
+  CircleUserRoundIcon,
   CompassIcon,
   DiscIcon,
   GaugeIcon,
@@ -52,6 +53,7 @@ import { SoundProvider } from '../components/SoundProvider';
 import { StreamResolver } from '../components/StreamResolver';
 import { useSkipFeedback } from '../hooks/useSkipFeedback';
 import { GlobalShortcuts } from '../shortcuts';
+import { useAccountStore } from '../stores/accountStore';
 import { useLayoutStore } from '../stores/layoutStore';
 import { useIsLightProfile } from '../stores/lightProfileStore';
 import { useSettingsModalStore } from '../stores/settingsModalStore';
@@ -87,6 +89,7 @@ const RootComponent = () => {
     setLeftSidebarWidth,
     setRightSidebarWidth,
   } = useLayoutStore();
+  const accountName = useAccountStore((state) => state.session?.username);
   const openSettings = useSettingsModalStore((state) => state.open);
   const isStartingUp = useStartupStore((state) => state.isStartingUp);
   const isRefusalShaking = useSkipFeedback();
@@ -256,6 +259,11 @@ const RootComponent = () => {
                 </div>
                 {!isLight && (
                   <div className="border-foreground/10 mt-auto flex flex-col gap-1 border-t pt-2">
+                    <SidebarNavigationItem
+                      to="/account"
+                      icon={<CircleUserRoundIcon />}
+                      label={accountName ?? t('account')}
+                    />
                     <SidebarNavigationItem
                       icon={<SettingsIcon />}
                       label={tPrefs('title')}

@@ -199,7 +199,7 @@ const scoreCandidates = (
   relatedBySeed.forEach(({ seed, related }) => {
     related.forEach((artist, rank) => {
       const key = normalizeName(artist.name);
-      if (seedKeys.has(key)) {
+      if (seedKeys.has(key) || profile.rejectedArtistKeys.has(key)) {
         return;
       }
       const isKnown = profile.knownArtistKeys.has(key);

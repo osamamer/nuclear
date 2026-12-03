@@ -19,6 +19,7 @@ Nuclear is a free, open-source music player without ads or tracking. Search for 
 - `@nuclearplayer/i18n` - Internationalization
 - `@nuclearplayer/storybook` - Component demos
 - `@nuclearplayer/videos` - Remotion videos rendered from UI components
+- `@nuclearplayer/sync-server` - Self-hosted account and sync server (Node.js + SQLite, see its README)
 - `@nuclearplayer/tools` - Build and maintenance utilities
 - `@nuclearplayer/docs` - Documentation
 - `@nuclearplayer/website` - Project website (Astro)

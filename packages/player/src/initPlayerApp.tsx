@@ -28,6 +28,8 @@ import { initMcpHandler } from './services/mcp';
 import { initMpdHandler } from './services/mpd';
 import { initPlaybackEventBridge } from './services/playbackEventBridge';
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
+import { startAccountSync } from './services/sync/accountService';
+import { initializeAccountStore } from './stores/accountStore';
 import { initializeBlacklistStore } from './stores/blacklistStore';
 import { initializeFavoritesStore } from './stores/favoritesStore';
 import { initializePlaylistStore } from './stores/playlistStore';
@@ -96,6 +98,7 @@ const startBackgroundTasks = (isLight: boolean) => {
     startPlaylistDownloadService,
     startPlaylistDownloadService,
   );
+  void initializeAccountStore().then(startAccountSync);
   void useUpdaterStore.getState().checkForUpdate();
   useUpdaterStore.getState().startPeriodicChecks();
 };

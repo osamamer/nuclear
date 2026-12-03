@@ -37,6 +37,7 @@ type PlaylistStore = {
   addTracks: (playlistId: string, tracks: Track[]) => Promise<PlaylistItem[]>;
   removeTracks: (playlistId: string, itemIds: string[]) => Promise<void>;
   importPlaylist: (playlist: Playlist) => Promise<string>;
+  putPlaylist: (playlist: Playlist) => Promise<void>;
   saveQueueAsPlaylist: (name: string, folderId?: string) => Promise<string>;
   reorderTracks: (
     playlistId: string,
@@ -115,6 +116,14 @@ export const usePlaylistStore = create<PlaylistStore>((set, get) => ({
     }));
 
     return imported.id;
+  },
+
+  putPlaylist: async (playlist: Playlist) => {
+    const index = await playlistFileService.savePlaylist(playlist);
+    set((state) => ({
+      playlists: new Map(state.playlists).set(playlist.id, playlist),
+      index,
+    }));
   },
 
   addTracks: async (playlistId: string, tracks: Track[]) => {

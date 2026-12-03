@@ -20,6 +20,7 @@ type FavoritesState = FavoritesData & {
   loaded: boolean;
 
   loadFromDisk: () => Promise<void>;
+  replaceAll: (favorites: Partial<FavoritesData>) => Promise<void>;
 
   addTrack: (track: Track) => Promise<void>;
   removeTrack: (source: ProviderRef) => Promise<void>;
@@ -112,6 +113,11 @@ export const useFavoritesStore = create<FavoritesState>(() => ({
       (await store.get<FavoriteEntry<ArtistRef>[]>('favorites.artists')) ?? [];
 
     useFavoritesStore.setState({ tracks, albums, artists, loaded: true });
+  },
+
+  replaceAll: async (favorites) => {
+    useFavoritesStore.setState(favorites);
+    await saveToDisk();
   },
 
   addTrack: createAddFavorite<Track>('tracks'),
