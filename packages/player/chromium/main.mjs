@@ -3,6 +3,7 @@ import { mkdir, readFile, realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   app,
@@ -15,7 +16,6 @@ import {
   protocol,
   session,
 } from 'electron';
-import { DatabaseSync } from 'node:sqlite';
 
 const player = fileURLToPath(new URL('../', import.meta.url));
 const scheme = 'nuclear';

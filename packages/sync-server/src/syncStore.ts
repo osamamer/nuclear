@@ -1,6 +1,6 @@
+import type { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import type { DatabaseSync } from 'node:sqlite';
 
 import type { Session } from './accounts.ts';
 import { inTransaction } from './database.ts';

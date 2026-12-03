@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
-import { gzipSync } from 'node:zlib';
 import type { DatabaseSync } from 'node:sqlite';
+import { gzipSync } from 'node:zlib';
 import { z } from 'zod';
 
 import { Accounts } from './accounts.ts';

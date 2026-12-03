@@ -7,6 +7,7 @@ export default {
   singleQuote: true,
   tabWidth: 2,
   importOrder: [
+    '^node:',
     '<BUILTIN_MODULES>',
     '<THIRD_PARTY_MODULES>',
     ' ',
