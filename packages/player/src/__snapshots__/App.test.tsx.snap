@@ -164,64 +164,6 @@ exports[`App > should render snapshot 1`] = `
             </div>
           </div>
           <button
-            aria-checked="false"
-            aria-label="Toggle theme"
-            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none surface-input data-checked:border-primary/60 hover:border-primary/40 data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end"
-            data-headlessui-state=""
-            id="headlessui-switch-:r6:"
-            role="switch"
-            tabindex="0"
-            type="button"
-          >
-            <span
-              class="border-border bg-muted [&>svg]:fill-muted group-data-checked:border-primary/60 group-data-checked:bg-primary/15 pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-all translate-x-1 group-data-checked:translate-x-5"
-            >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-sun text-foreground"
-                fill="none"
-                height="12"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="12"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="4"
-                />
-                <path
-                  d="M12 2v2"
-                />
-                <path
-                  d="M12 20v2"
-                />
-                <path
-                  d="m4.93 4.93 1.41 1.41"
-                />
-                <path
-                  d="m17.66 17.66 1.41 1.41"
-                />
-                <path
-                  d="M2 12h2"
-                />
-                <path
-                  d="M20 12h2"
-                />
-                <path
-                  d="m6.34 17.66-1.41 1.41"
-                />
-                <path
-                  d="m19.07 4.93-1.41 1.41"
-                />
-              </svg>
-            </span>
-          </button>
-          <button
             aria-expanded="false"
             aria-haspopup="menu"
             aria-label="More options"
@@ -229,7 +171,7 @@ exports[`App > should render snapshot 1`] = `
             data-headlessui-state=""
             data-state="closed"
             data-testid="header-menu-button"
-            id="radix-:r7:"
+            id="radix-:r6:"
             title="More options"
             type="button"
           >
@@ -330,7 +272,7 @@ exports[`App > should render snapshot 1`] = `
                     class="flex shrink-0 flex-col gap-1 overflow-clip"
                   >
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -381,60 +323,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Dashboard"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -484,60 +381,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Discover"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <div>
@@ -618,60 +470,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Playlists"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -723,60 +530,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Favorite albums"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -831,60 +593,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Favorite tracks"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -934,60 +651,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Favorite artists"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -1038,60 +710,15 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder History"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                     <div
-                      class="group/sortable relative shrink-0"
+                      class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
                     >
                       <a
@@ -1154,57 +781,12 @@ exports[`App > should render snapshot 1`] = `
                         aria-disabled="false"
                         aria-label="Reorder Sources"
                         aria-roledescription="sortable"
-                        class="text-foreground/45 hover:text-foreground absolute top-0 left-0 flex w-3.5 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/sortable:opacity-100 focus-visible:opacity-100 active:cursor-grabbing h-10"
+                        class="ring-primary pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0 ring-2 outline-none ring-inset focus-visible:opacity-100 h-10"
                         data-testid="sidebar-drag-handle"
                         role="button"
                         tabindex="0"
                         type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="lucide lucide-grip-vertical shrink-0"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="4"
-                          viewBox="0 0 24 24"
-                          width="12"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle
-                            cx="9"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="9"
-                            cy="19"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="12"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="5"
-                            r="1"
-                          />
-                          <circle
-                            cx="15"
-                            cy="19"
-                            r="1"
-                          />
-                        </svg>
-                      </button>
+                      />
                     </div>
                   </div>
                   <div
@@ -1322,7 +904,7 @@ exports[`App > should render snapshot 1`] = `
                       aria-expanded="false"
                       class="cursor-pointer"
                       data-headlessui-state=""
-                      id="headlessui-popover-button-:rb:"
+                      id="headlessui-popover-button-:ra:"
                     >
                       <button
                         aria-label="Customize sidebar"
@@ -2072,13 +1654,13 @@ exports[`App > should render snapshot 1`] = `
                       </div>
                     </div>
                     <input
-                      aria-labelledby=":rd:-label"
+                      aria-labelledby=":rc:-label"
                       aria-valuemax="100"
                       aria-valuemin="0"
                       aria-valuenow="100"
                       aria-valuetext="100"
                       class="absolute inset-0 z-[1] w-full cursor-pointer appearance-none opacity-0 h-4"
-                      id=":rd:"
+                      id=":rc:"
                       max="100"
                       min="0"
                       step="1"

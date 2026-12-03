@@ -88,6 +88,7 @@ export const ReorderableQueueItem: FC<ReorderableQueueItemProps> = ({
             status={item.status}
             isCurrent={isCurrent}
             isPaused={isPaused}
+            isRecommendation={item.isRecommendation}
             isCollapsed={isCollapsed}
             errorMessage={item.error}
             onSelect={() => onSelect?.(item.id)}

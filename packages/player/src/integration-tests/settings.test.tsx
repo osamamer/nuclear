@@ -119,17 +119,24 @@ describe('Settings integration', () => {
     expect(persisted).toBe('fr');
   });
 
-  it('starts in dark mode and a switch to light mode persists across restarts', async () => {
+  it('starts in dark mode and a switch to light mode in Preferences persists across restarts', async () => {
     await initializeSettingsStore();
     registerBuiltInCoreSettings();
 
     render(<App />);
 
-    const toggle = await screen.findByRole('switch', { name: 'Toggle theme' });
     await waitFor(() => {
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     });
-    await userEvent.click(toggle);
+    expect(
+      screen.queryByRole('switch', { name: 'Toggle theme' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Preferences' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('switch', { name: 'Dark mode' }),
+    );
 
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
 
@@ -139,11 +146,15 @@ describe('Settings integration', () => {
     registerBuiltInCoreSettings();
 
     render(<App />);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Preferences' }),
+    );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('switch', { name: 'Toggle theme' }),
-      ).toHaveAttribute('aria-checked', 'false');
+      expect(screen.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      );
       expect(document.documentElement.getAttribute('data-theme')).toBeNull();
     });
   });

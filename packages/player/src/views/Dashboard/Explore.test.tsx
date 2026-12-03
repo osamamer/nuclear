@@ -1,3 +1,5 @@
+import { act, waitFor } from '@testing-library/react';
+
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
 import { createMockTrack } from '../../test/utils/mockTrack';
@@ -118,5 +120,47 @@ describe('Dashboard explore section', () => {
     expect(await DashboardWrapper.explore.find()).toHaveTextContent(
       'Enable a metadata plugin with related artists',
     );
+  });
+
+  it('shows the last picks right away, even while starting up, then refreshes them', async () => {
+    Discover.seedRelatedMetadataProvider(GRAPH);
+    Discover.mockHistory({
+      recentArtists: [
+        topArtist('Radiohead', 4_000_000),
+        topArtist('Björk', 3_000_000),
+      ],
+      allTimeTracks: [topTrack('Portishead', 'Roads', 1)],
+    });
+    DashboardWrapper.explore.seedLastPicks(['Teardrop'], { hoursAgo: 12 });
+    useStartupStore.setState({ isStartingUp: true });
+
+    await DashboardWrapper.mount();
+
+    expect(await DashboardWrapper.explore.findTitles()).toEqual(['Teardrop']);
+    expect(DashboardWrapper.explore.skeleton).not.toBeInTheDocument();
+
+    act(() => useStartupStore.setState({ isStartingUp: false }));
+
+    await waitFor(async () =>
+      expect((await DashboardWrapper.explore.findTitles()).sort()).toEqual([
+        'Glory Box',
+        'Starlight',
+      ]),
+    );
+  });
+
+  it('keeps recent picks instead of searching again', async () => {
+    Discover.seedRelatedMetadataProvider(GRAPH);
+    Discover.mockHistory({
+      recentArtists: [topArtist('Radiohead', 4_000_000)],
+      allTimeTracks: [],
+    });
+    DashboardWrapper.explore.seedLastPicks(['Teardrop'], { hoursAgo: 0.1 });
+
+    await DashboardWrapper.mount();
+
+    expect(await DashboardWrapper.explore.findTitles()).toEqual(['Teardrop']);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await DashboardWrapper.explore.findTitles()).toEqual(['Teardrop']);
   });
 });

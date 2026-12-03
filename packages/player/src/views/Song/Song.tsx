@@ -6,6 +6,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { EmptyState, ScrollableArea } from '@nuclearplayer/ui';
 
 import { MoreFromArtist } from './components/MoreFromArtist';
+import { SongArtistAlbums } from './components/SongArtistAlbums';
 import { SongHeader } from './components/SongHeader';
 import { SongListeningStats } from './components/SongListeningStats';
 
@@ -25,11 +26,20 @@ export const Song: FC = () => {
   }
 
   return (
-    <ScrollableArea className="surface-background" data-testid="song-view">
-      <div className="flex flex-col gap-6 p-6">
-        <SongHeader track={track} />
-        <SongListeningStats track={track} />
-        {track.artists.length > 0 && <MoreFromArtist track={track} />}
+    <ScrollableArea
+      key={`${track.source.provider}/${track.source.id}`}
+      className="surface-background"
+      data-testid="song-view"
+    >
+      <SongHeader track={track} />
+      <div className="flex flex-col gap-10 px-6 pt-2 pb-10">
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <div className="min-w-0 flex-1">
+            <MoreFromArtist track={track} />
+          </div>
+          <SongListeningStats track={track} />
+        </div>
+        <SongArtistAlbums track={track} />
       </div>
     </ScrollableArea>
   );

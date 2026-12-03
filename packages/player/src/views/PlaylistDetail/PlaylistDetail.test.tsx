@@ -11,6 +11,7 @@ import { QueueWrapper } from '../../integration-tests/Queue.test-wrapper';
 import { providersHost } from '../../services/providersHost';
 import { useLayoutStore } from '../../stores/layoutStore';
 import { usePlaylistPreferencesStore } from '../../stores/playlistPreferencesStore';
+import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
 import { useStartupStore } from '../../stores/startupStore';
@@ -135,6 +136,23 @@ describe('PlaylistDetail view', () => {
     expect(queue.getCurrentItem()?.track.title).toBe('Playing');
     act(queue.goToPrevious);
     expect(queue.getCurrentItem()?.track.title).toBe('Earlier');
+  });
+
+  it('marks the playing song with an indicator after its title', async () => {
+    const playlist = usePlaylistStore
+      .getState()
+      .playlists.get('test-playlist')!;
+    useQueueStore.getState().playPlaylist(
+      playlist.items.map((item) => item.track),
+      playlist.id,
+      1,
+    );
+
+    await PlaylistDetailWrapper.mount('test-playlist');
+    act(() => useSoundStore.getState().play());
+
+    expect(PlaylistDetailWrapper.nowPlaying.title).toBe('So What');
+    expect(PlaylistDetailWrapper.nowPlaying.indicatorFollowsTitle).toBe(true);
   });
 
   it('opens the song page from a title without playing the song', async () => {

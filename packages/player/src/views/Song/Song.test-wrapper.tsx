@@ -28,7 +28,20 @@ export const SongWrapper = {
     return router;
   },
   async findTitle() {
-    return (await screen.findByTestId('song-title')).textContent;
+    const header = await screen.findByTestId('song-header');
+    return within(header).getByRole('heading', { level: 1 }).textContent;
+  },
+  get eyebrow() {
+    return within(screen.getByTestId('song-header')).getByText('Song');
+  },
+  async findAlbum() {
+    return screen.findByTestId('song-album');
+  },
+  async findMoreAlbums() {
+    const section = await screen.findByTestId('song-artist-albums');
+    return within(section)
+      .getAllByTestId('card')
+      .map((card) => card.textContent);
   },
   async findStats() {
     return screen.findByTestId('song-listening-stats');

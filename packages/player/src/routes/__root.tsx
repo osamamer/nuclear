@@ -52,6 +52,7 @@ import { SIDEBAR_ITEM_IDS } from '../components/sidebarItemIds';
 import { SidebarNavigationVisibilityMenu } from '../components/SidebarNavigationVisibilityMenu';
 import { SoundProvider } from '../components/SoundProvider';
 import { StreamResolver } from '../components/StreamResolver';
+import { ThemeSync } from '../components/ThemeSync';
 import { useSkipFeedback } from '../hooks/useSkipFeedback';
 import { GlobalShortcuts } from '../shortcuts';
 import { useAccountStore } from '../stores/accountStore';
@@ -307,6 +308,7 @@ const RootComponent = () => {
       <ConnectedSkipCountdownBubbles />
       <ConnectedVersionPicker />
       <ConnectedPlaylistPicker />
+      <ThemeSync />
       <Toaster />
       {!isLight && <ConnectedSettingsModal />}
       <DevTools />

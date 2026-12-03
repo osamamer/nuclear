@@ -12,6 +12,8 @@ import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { routeTree } from '../../routeTree.gen';
 import { providersHost } from '../../services/providersHost';
+import { useDailyMixesStore } from '../../stores/dailyMixesStore';
+import { useExploreCacheStore } from '../../stores/exploreCacheStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { DashboardProviderBuilder } from '../../test/builders/DashboardProviderBuilder';
@@ -26,6 +28,7 @@ import {
   TOP_TRACKS_RADIOHEAD,
 } from '../../test/fixtures/dashboard';
 import { resetInMemoryTauriStore } from '../../test/utils/inMemoryTauriStore';
+import { createMockTrack } from '../../test/utils/mockTrack';
 
 type MountResult = RenderResult & {
   router: ReturnType<typeof createRouter<typeof routeTree>>;
@@ -44,6 +47,8 @@ export const DashboardWrapper = {
   reset() {
     providersHost.clear();
     resetInMemoryTauriStore();
+    useExploreCacheStore.setState({ cached: null });
+    useDailyMixesStore.setState({ cached: null });
     usePlaylistStore.setState({
       index: [],
       playlists: new Map(),
@@ -159,7 +164,68 @@ export const DashboardWrapper = {
     },
   },
 
+  dailyMixes: {
+    seedToday(day: string, titles: string[]) {
+      useDailyMixesStore.setState({
+        cached: {
+          day,
+          mixes: [
+            {
+              id: 'mix-1',
+              artists: ['Portishead'],
+              tracks: titles.map(createMockTrack),
+              newCount: 0,
+            },
+          ],
+        },
+      });
+    },
+    async findNames() {
+      const names = await screen.findAllByTestId('daily-mix-name');
+      return names.map((name) => name.textContent);
+    },
+    get subtitles() {
+      return screen
+        .getAllByTestId('daily-mix-subtitle')
+        .map((subtitle) => subtitle.textContent);
+    },
+    async open(name: string) {
+      await userEvent.click(
+        screen.getByRole('button', { name: new RegExp(`^${name}`) }),
+      );
+    },
+    async play(name: string) {
+      await userEvent.click(
+        screen.getByRole('button', { name: `Play ${name}` }),
+      );
+    },
+    async findOpenTitles() {
+      const section = await screen.findByTestId('daily-mix-tracks');
+      return within(section)
+        .getAllByTestId('track-title')
+        .map((title) => title.textContent);
+    },
+  },
+
   explore: {
+    seedLastPicks(titles: string[], { hoursAgo }: { hoursAgo: number }) {
+      useExploreCacheStore.setState({
+        cached: {
+          result: {
+            status: 'ready',
+            picks: titles.map((title) => ({
+              track: createMockTrack(title),
+              because: [],
+            })),
+            shownSongKeys: [],
+          },
+          savedAt: Date.now() - hoursAgo * 60 * 60 * 1000,
+        },
+      });
+    },
+    get skeleton() {
+      return screen.queryByTestId('explore-skeleton');
+    },
     async find() {
       return screen.findByTestId('dashboard-explore');
     },

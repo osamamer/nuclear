@@ -5,6 +5,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { EmptyState, ViewShell } from '@nuclearplayer/ui';
 
 import { ConnectedTrackTable } from '../../components/ConnectedTrackTable';
+import { SmartShuffleButton } from '../../components/SmartShuffleButton';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { sortByAddedAtDesc } from '../../utils/sort';
 
@@ -29,23 +30,28 @@ export const FavoriteTracks: FC = () => {
           className="flex-1"
         />
       ) : (
-        <ConnectedTrackTable
-          showSpotifyStreams
-          tracks={sortedTracks}
-          features={{
-            header: true,
-            filterable: true,
-            sortable: true,
-            playAll: true,
-            addAllToQueue: true,
-          }}
-          display={{
-            displayThumbnail: true,
-            displayArtist: true,
-            displayDuration: hasDuration,
-            displayQueueControls: true,
-          }}
-        />
+        <>
+          <div className="-mt-3 mb-3">
+            <SmartShuffleButton tracks={sortedTracks} />
+          </div>
+          <ConnectedTrackTable
+            showSpotifyStreams
+            tracks={sortedTracks}
+            features={{
+              header: true,
+              filterable: true,
+              sortable: true,
+              playAll: true,
+              addAllToQueue: true,
+            }}
+            display={{
+              displayThumbnail: true,
+              displayArtist: true,
+              displayDuration: hasDuration,
+              displayQueueControls: true,
+            }}
+          />
+        </>
       )}
     </ViewShell>
   );

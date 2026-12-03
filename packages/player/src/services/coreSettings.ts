@@ -17,6 +17,15 @@ const LANGUAGE_OPTIONS = [
 
 export const CORE_SETTINGS: SettingDefinition[] = [
   {
+    id: 'theme.dark',
+    title: 'preferences.appearance.darkMode.title',
+    description: 'preferences.appearance.darkMode.description',
+    category: 'appearance',
+    kind: 'boolean',
+    default: true,
+    widget: { type: 'toggle' },
+  },
+  {
     id: 'appearance.framelessWindow',
     title: 'preferences.appearance.framelessWindow.title',
     description: 'preferences.appearance.framelessWindow.description',
@@ -97,16 +106,6 @@ export const CORE_SETTINGS: SettingDefinition[] = [
     default: '',
     hidden: true,
     widget: { type: 'text' },
-  },
-  {
-    id: 'theme.dark',
-    title: 'preferences.theme.dark.title',
-    description: 'preferences.theme.dark.description',
-    category: 'appearance',
-    kind: 'boolean',
-    default: true,
-    hidden: true,
-    widget: { type: 'toggle' },
   },
   {
     id: 'playback.volume',

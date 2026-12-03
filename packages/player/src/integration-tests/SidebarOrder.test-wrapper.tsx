@@ -54,8 +54,11 @@ export const SidebarOrderWrapper = {
     );
   },
 
-  handle(label: string) {
-    return screen.getByRole('button', { name: `Reorder ${label}` });
+  row(label: string) {
+    const index = SidebarOrderWrapper.labels.indexOf(label);
+    return within(SidebarOrderWrapper.rows[index]).getAllByTestId(
+      'sidebar-navigation-item',
+    )[0];
   },
 
   async drag(label: string, targetLabel: string) {
@@ -68,7 +71,7 @@ export const SidebarOrderWrapper = {
     await user.pointer([
       {
         keys: '[MouseLeft>]',
-        target: SidebarOrderWrapper.handle(label),
+        target: SidebarOrderWrapper.row(label),
         coords: { clientX: 5, clientY: startY },
       },
       { coords: { clientX: 5, clientY: startY + 10 } },

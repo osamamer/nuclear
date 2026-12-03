@@ -5,6 +5,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork } from '@nuclearplayer/model';
 import { Button, FavoriteButton, PlayerBar, Tooltip } from '@nuclearplayer/ui';
 
+import { useHeartTrack } from '../../hooks/useHeartTrack';
 import { useSongNavigation } from '../../hooks/useSongNavigation';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queueStore';
@@ -16,7 +17,9 @@ export const ConnectedNowPlaying: FC = () => {
   const { t: tTrack } = useTranslation('track');
   const { openSong, openArtist } = useSongNavigation();
   const currentItem = useQueueStore((s) => s.getCurrentItem());
-  const { isTrackFavorite, addTrack, removeTrack } = useFavoritesStore();
+  const isTrackFavorite = useFavoritesStore((state) => state.isTrackFavorite);
+  useFavoritesStore((state) => state.tracks);
+  const heartTrack = useHeartTrack();
   const openVersionPicker = useVersionPickerStore((state) => state.open);
 
   const track = currentItem?.track;
@@ -28,13 +31,8 @@ export const ConnectedNowPlaying: FC = () => {
   const chooseVersionLabel = tTrack('actions.chooseVersion');
 
   const handleToggleFavorite = () => {
-    if (!track) {
-      return;
-    }
-    if (isFavorite) {
-      removeTrack(track.source);
-    } else {
-      addTrack(track);
+    if (track) {
+      heartTrack(track);
     }
   };
 
@@ -54,8 +52,8 @@ export const ConnectedNowPlaying: FC = () => {
               size="sm"
               isFavorite={isFavorite}
               onToggle={handleToggleFavorite}
-              ariaLabelAdd={tTrack('actions.addToFavorites')}
-              ariaLabelRemove={tTrack('actions.removeFromFavorites')}
+              ariaLabelAdd={tTrack('actions.like')}
+              ariaLabelRemove={tTrack('actions.liked')}
             />
             <Tooltip content={chooseVersionLabel} side="top">
               <Button

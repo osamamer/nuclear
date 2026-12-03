@@ -5,6 +5,7 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import type { Track } from '@nuclearplayer/model';
 import { Button, cn, Popover } from '@nuclearplayer/ui';
 
+import { SmartShuffleButton } from '../../../components/SmartShuffleButton';
 import { useQueueActions } from '../../../hooks/useQueueActions';
 import { playbackManager } from '../../../services/playback';
 
@@ -38,6 +39,7 @@ export const PlaylistActions: FC<PlaylistActionsProps> = ({
       >
         <PlayIcon size={22} fill="currentColor" />
       </Button>
+      <SmartShuffleButton tracks={tracks} playlistId={playlistId} />
       <Popover
         className="relative"
         panelClassName="surface-background px-0 py-0"

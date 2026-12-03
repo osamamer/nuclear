@@ -1,17 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC } from 'react';
+import { FC, useMemo, useState } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import type { Track } from '@nuclearplayer/model';
-import type { MetadataProvider } from '@nuclearplayer/plugin-sdk';
 
 import { ConnectedTrackTable } from '../../../components/ConnectedTrackTable';
-import { useProviders } from '../../../hooks/useProviders';
 import { artistTopTracksQuery } from '../../../queries/artistTopTracks';
-import { findArtistSource } from '../../../services/artistSource';
 import { keyOfTrack } from '../../../services/discover/trackKeys';
-import { providersHost } from '../../../services/providersHost';
-import { useProvidersStore } from '../../../stores/providersStore';
+import { useSongArtistSource } from '../hooks/useSongArtistSource';
+
+const COLLAPSED_COUNT = 5;
 
 type MoreFromArtistProps = {
   track: Track;
@@ -19,50 +17,53 @@ type MoreFromArtistProps = {
 
 export const MoreFromArtist: FC<MoreFromArtistProps> = ({ track }) => {
   const { t } = useTranslation('song');
-  const artist = track.artists[0];
-  const activeMetadata = useProvidersStore((state) => state.active.metadata);
-  const providers = useProviders('metadata');
-  const { data: source } = useQuery({
-    queryKey: [
-      'song',
-      'artistSource',
-      artist.name,
-      artist.source?.provider,
-      artist.source?.id,
-      activeMetadata,
-      providers.length,
-    ],
-    queryFn: async () => (await findArtistSource(artist)) ?? null,
-  });
-  const hasTopTracks = Boolean(
-    source &&
-    providersHost
-      .get<MetadataProvider>(source.provider, 'metadata')
-      ?.artistMetadataCapabilities?.includes('artistTopTracks'),
-  );
+  const { t: tArtist } = useTranslation('artist');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { artist, source, supports } = useSongArtistSource(track);
   const { data: topTracks } = useQuery({
     ...artistTopTracksQuery(source?.provider ?? '', source?.id ?? ''),
-    enabled: hasTopTracks,
+    enabled: supports('artistTopTracks'),
   });
-  const others = (topTracks ?? []).filter(
-    (candidate) => keyOfTrack(candidate) !== keyOfTrack(track),
+  const others = useMemo(
+    () =>
+      (topTracks ?? []).filter(
+        (candidate) => keyOfTrack(candidate) !== keyOfTrack(track),
+      ),
+    [topTracks, track],
+  );
+  const visibleTracks = useMemo(
+    () =>
+      others
+        .slice(0, isExpanded ? undefined : COLLAPSED_COUNT)
+        .map((other, index) => ({ ...other, trackNumber: index + 1 })),
+    [others, isExpanded],
   );
 
-  if (others.length === 0) {
+  if (!artist || others.length === 0) {
     return null;
   }
 
   return (
     <section data-testid="song-more-from-artist" className="flex flex-col">
-      <h2 className="mb-2 text-lg font-semibold">
-        {t('moreFrom', { artist: artist.name })}
+      <h2 className="mb-3 text-2xl font-bold tracking-tight">
+        {t('popularBy', { artist: artist.name })}
       </h2>
       <ConnectedTrackTable
         showSpotifyStreams
-        tracks={others}
-        features={{ filterable: false, playAll: true, addAllToQueue: true }}
-        display={{ displayDuration: false }}
+        tracks={visibleTracks}
+        features={{ header: false, filterable: false }}
+        display={{ displayDuration: false, displayPosition: true }}
       />
+      {others.length > COLLAPSED_COUNT && (
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          className="text-foreground/70 hover:text-foreground mt-3 cursor-pointer self-start px-2 text-sm font-semibold transition-colors"
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+        >
+          {tArtist(isExpanded ? 'fewerTracks' : 'moreTracks')}
+        </button>
+      )}
     </section>
   );
 };

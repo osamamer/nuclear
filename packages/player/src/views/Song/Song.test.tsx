@@ -69,4 +69,28 @@ describe('Song view', () => {
       ),
     );
   });
+
+  it('shows the song as a hero with its album', async () => {
+    await SongWrapper.mount({
+      ...song,
+      album: {
+        title: 'Past Masters',
+        source: { provider: 'imported', id: 'past-masters' },
+      },
+    });
+
+    expect(await SongWrapper.findTitle()).toBe('Rain');
+    expect(SongWrapper.eyebrow).toBeInTheDocument();
+    expect(await SongWrapper.findAlbum()).toHaveTextContent('Past Masters');
+  });
+
+  it('shows albums by the artist under the song', async () => {
+    providersHost.register(MetadataProviderBuilder.bioStyleProvider().build());
+
+    await SongWrapper.mount(song);
+
+    expect((await SongWrapper.findMoreAlbums()).join()).toContain(
+      'Hello World LP',
+    );
+  });
 });

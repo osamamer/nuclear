@@ -4,6 +4,7 @@ import { FC, forwardRef } from 'react';
 
 import { pickArtwork, Track } from '@nuclearplayer/model';
 
+import { cn } from '../../../utils';
 import { Button } from '../../Button';
 import { ArtistLinks, InlineLink } from '../../InlineLink';
 import { MovingEqualizer } from '../../MovingEqualizer';
@@ -86,7 +87,15 @@ export const TitleCell = <T extends Track>({
     <td className="min-w-0 px-2">
       <div className="flex min-w-0 items-center gap-3">
         {meta?.displayThumbnail && (
-          <div className="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
+          <div
+            className={cn(
+              'bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow',
+              {
+                'ring-primary ring-offset-background ring-2 ring-offset-2':
+                  isActiveTrack,
+              },
+            )}
+          >
             {artwork?.url ? (
               <img
                 src={artwork.url}
@@ -101,18 +110,14 @@ export const TitleCell = <T extends Track>({
         )}
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            {isActiveTrack && (
-              <span
-                className="bg-accent-green/15 text-accent-green inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase"
-                data-testid="now-playing-indicator"
-              >
-                <MovingEqualizer isPaused={meta?.isActiveTrackPaused} />
-                {labels.nowPlaying}
-              </span>
-            )}
             <InlineLink
               data-testid="track-title"
-              className="min-w-0 truncate text-sm leading-5 font-semibold"
+              className={cn(
+                'min-w-0 truncate text-sm leading-5 font-semibold',
+                {
+                  'text-primary': isActiveTrack,
+                },
+              )}
               aria-current={isActiveTrack ? 'true' : undefined}
               aria-label={
                 isActiveTrack && labels.nowPlaying
@@ -127,6 +132,14 @@ export const TitleCell = <T extends Track>({
             >
               {getValue()}
             </InlineLink>
+            {isActiveTrack && (
+              <span
+                className="text-primary inline-flex shrink-0 items-center"
+                data-testid="now-playing-indicator"
+              >
+                <MovingEqualizer isPaused={meta?.isActiveTrackPaused} />
+              </span>
+            )}
           </div>
           {meta?.displayArtist && track.artists.length > 0 && (
             <ArtistLinks

@@ -4,10 +4,12 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Track } from '@nuclearplayer/model';
 
 import { useFavoritesStore } from '../stores/favoritesStore';
+import { useHeartTrack } from './useHeartTrack';
 import { useQueueActions } from './useQueueActions';
 
 export const useTrackActions = () => {
   const queueActions = useQueueActions();
+  const heart = useHeartTrack();
   const { favoriteTracks, isTrackFavorite, addTrack, removeTrack } =
     useFavoritesStore(
       useShallow((state) => ({
@@ -63,8 +65,9 @@ export const useTrackActions = () => {
       addNext,
       addToQueue,
       toggleFavorite,
+      heart,
       isFavorite,
     }),
-    [playNow, addNext, addToQueue, toggleFavorite, isFavorite],
+    [playNow, addNext, addToQueue, toggleFavorite, heart, isFavorite],
   );
 };

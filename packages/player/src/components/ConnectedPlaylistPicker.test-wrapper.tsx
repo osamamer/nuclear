@@ -2,13 +2,31 @@ import { render, RenderResult, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { Track } from '@nuclearplayer/model';
+import { FavoriteButton } from '@nuclearplayer/ui';
 
+import { useHeartTrack } from '../hooks/useHeartTrack';
+import { useFavoritesStore } from '../stores/favoritesStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { PlaylistBuilder } from '../test/builders/PlaylistBuilder';
 import { ConnectedPlaylistPicker } from './ConnectedPlaylistPicker';
 import { ConnectedTrackContextMenu } from './ConnectedTrackContextMenu';
 
 const user = userEvent.setup();
+
+const HeartButton = ({ track }: { track: Track }) => {
+  const heartTrack = useHeartTrack();
+  const isFavorite = useFavoritesStore((state) =>
+    state.tracks.some((entry) => entry.ref.source.id === track.source.id),
+  );
+  return (
+    <FavoriteButton
+      isFavorite={isFavorite}
+      onToggle={() => heartTrack(track)}
+      ariaLabelAdd="Heart"
+      ariaLabelRemove="Heart"
+    />
+  );
+};
 
 const roads: Track = {
   title: 'Roads',
@@ -38,9 +56,38 @@ export const ConnectedPlaylistPickerWrapper = {
     return result;
   },
 
+  async mountWithHeart(): Promise<RenderResult> {
+    const result = render(
+      <>
+        <HeartButton track={roads} />
+        <ConnectedPlaylistPicker />
+      </>,
+    );
+    return result;
+  },
+  async clickHeart() {
+    await user.click(screen.getByRole('button', { name: 'Heart' }));
+    await waitFor(() => expect(this.doneButton.element).toBeEnabled());
+  },
+  get isLiked() {
+    return useFavoritesStore.getState().isTrackFavorite(roads.source);
+  },
+  likedSongs: {
+    get element() {
+      return screen.getByTestId('playlist-picker-liked');
+    },
+    async toggle() {
+      await user.click(this.element);
+    },
+  },
+
   get names() {
     return screen
       .getAllByRole('checkbox')
+      .filter(
+        (checkbox) =>
+          checkbox.getAttribute('data-testid') !== 'playlist-picker-liked',
+      )
       .map((checkbox) => checkbox.getAttribute('aria-label'));
   },
   get emptyState() {

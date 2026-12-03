@@ -7,9 +7,10 @@ import { pickArtwork, type Track } from '@nuclearplayer/model';
 import {
   ArtistLinks,
   Button,
+  DetailHero,
   FavoriteButton,
   formatTimeMillis,
-  StatChip,
+  Tooltip,
 } from '@nuclearplayer/ui';
 
 import { ConnectedTrackContextMenu } from '../../../components/ConnectedTrackContextMenu';
@@ -23,103 +24,116 @@ type SongHeaderProps = {
   track: Track;
 };
 
+const SongAlbum: FC<{ album: NonNullable<Track['album']> }> = ({ album }) => {
+  const canOpen =
+    providersHost.get(album.source.provider, 'metadata') !== undefined;
+
+  return (
+    <span data-testid="song-album" className="font-semibold">
+      {canOpen ? (
+        <Link
+          to="/album/$providerId/$albumId"
+          params={{
+            providerId: album.source.provider,
+            albumId: album.source.id,
+          }}
+          className="hover:underline"
+        >
+          {album.title}
+        </Link>
+      ) : (
+        album.title
+      )}
+    </span>
+  );
+};
+
 export const SongHeader: FC<SongHeaderProps> = ({ track }) => {
   const { t } = useTranslation('song');
   const { t: tTrack } = useTranslation('track');
   const trackActions = useTrackActions();
   const { openArtist } = useSongNavigation();
-  const cover = pickArtwork(track.artwork, 'cover', 600);
-  const album = track.album;
-  const canOpenAlbum =
-    album !== undefined &&
-    providersHost.get(album.source.provider, 'metadata') !== undefined;
+  const facts = [
+    track.durationMs !== undefined && formatTimeMillis(track.durationMs),
+    track.spotifyStreamCount !== undefined &&
+      t('streams', {
+        count: track.spotifyStreamCount,
+        formatted: streamCountFormat.format(track.spotifyStreamCount),
+      }),
+  ].filter((fact): fact is string => Boolean(fact));
 
   return (
-    <div className="border-border surface-card shadow-shadow flex flex-col gap-6 rounded-md border-(length:--border-width) p-6 md:flex-row">
-      <div className="border-border bg-muted flex size-60 shrink-0 items-center justify-center overflow-hidden rounded-md border-(length:--border-width)">
-        {cover ? (
-          <img
-            src={cover.url}
-            alt={track.title}
-            className="size-full object-cover select-none"
-          />
-        ) : (
-          <Music size={64} className="text-foreground/30" />
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1
-            data-testid="song-title"
-            dir="auto"
-            className="font-heading text-4xl font-extrabold tracking-tight break-words"
-          >
-            {track.title}
-          </h1>
+    <DetailHero
+      data-testid="song-header"
+      eyebrow={t('title')}
+      title={track.title}
+      artworkUrl={pickArtwork(track.artwork, 'cover', 600)?.url}
+      backdropUrl={pickArtwork(track.artwork, 'cover', 300)?.url}
+      placeholder={<Music size={72} className="text-foreground/30" />}
+      meta={
+        <div className="flex flex-wrap items-center gap-x-2 text-sm">
           <ArtistLinks
             data-testid="song-artists"
-            className="text-lg"
+            className="font-bold"
             artists={track.artists}
             onArtistClick={openArtist}
           />
-          {album && (
-            <div data-testid="song-album" className="text-foreground/60">
-              {canOpenAlbum ? (
-                <Link
-                  to="/album/$providerId/$albumId"
-                  params={{
-                    providerId: album.source.provider,
-                    albumId: album.source.id,
-                  }}
-                  className="hover:underline"
-                >
-                  {album.title}
-                </Link>
-              ) : (
-                album.title
-              )}
-            </div>
+          {track.album && (
+            <>
+              <span className="text-foreground/70">·</span>
+              <SongAlbum album={track.album} />
+            </>
           )}
+          {facts.map((fact) => (
+            <span key={fact} className="text-foreground/70">
+              · {fact}
+            </span>
+          ))}
         </div>
-        <div className="flex flex-wrap gap-3">
-          {track.durationMs !== undefined && (
-            <StatChip
-              value={formatTimeMillis(track.durationMs)}
-              label={t('duration')}
-            />
-          )}
-          {track.spotifyStreamCount !== undefined && (
-            <StatChip
-              value={streamCountFormat.format(track.spotifyStreamCount)}
-              label={t('spotifyStreams')}
-            />
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            data-testid="song-play"
-            onClick={() => trackActions.playNow(track)}
-          >
-            <Play size={16} className="mr-2" />
-            {tTrack('actions.playNow')}
-          </Button>
-          <Button variant="text" onClick={() => trackActions.addToQueue(track)}>
-            <Plus size={16} className="mr-2" />
-            {tTrack('actions.addToQueue')}
-          </Button>
+      }
+      actions={
+        <>
+          <Tooltip content={tTrack('actions.playNow')} side="bottom">
+            <Button
+              size="flexible"
+              className="surface-primary hover:bg-primary size-14 justify-center rounded-full transition-transform hover:scale-105"
+              data-testid="song-play"
+              aria-label={tTrack('actions.playNow')}
+              onClick={() => trackActions.playNow(track)}
+            >
+              <Play size={22} fill="currentColor" />
+            </Button>
+          </Tooltip>
+          <Tooltip content={tTrack('actions.addToQueue')} side="bottom">
+            <Button
+              size="icon"
+              variant="text"
+              className="rounded-full"
+              aria-label={tTrack('actions.addToQueue')}
+              onClick={() => trackActions.addToQueue(track)}
+            >
+              <Plus size={22} />
+            </Button>
+          </Tooltip>
           <FavoriteButton
             isFavorite={trackActions.isFavorite(track)}
-            onToggle={() => trackActions.toggleFavorite(track)}
-            ariaLabelAdd={tTrack('actions.addToFavorites')}
-            ariaLabelRemove={tTrack('actions.removeFromFavorites')}
+            onToggle={() => trackActions.heart(track)}
+            className="rounded-full"
+            ariaLabelAdd={tTrack('actions.like')}
+            ariaLabelRemove={tTrack('actions.liked')}
           />
           <ConnectedTrackContextMenu track={track}>
-            <Button size="icon" variant="text" aria-label={t('options')}>
-              <EllipsisVertical size={18} />
+            <Button
+              size="icon"
+              variant="text"
+              className="rounded-full"
+              aria-label={t('options')}
+            >
+              <EllipsisVertical size={20} />
             </Button>
           </ConnectedTrackContextMenu>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 };

@@ -80,6 +80,19 @@ const RELATED_PER_SEED = 12;
 const CANDIDATE_ARTISTS = 14;
 const MAX_PICKS = 24;
 const CONCURRENCY = 4;
+const LOOKUP_TIMEOUT_MS = 8000;
+
+export const withTimeout = <T>(
+  work: Promise<T>,
+  fallback: T,
+  timeoutMs = LOOKUP_TIMEOUT_MS,
+): Promise<T> =>
+  new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), timeoutMs);
+    work
+      .then(resolve, () => resolve(fallback))
+      .finally(() => clearTimeout(timer));
+  });
 
 export const mapWithConcurrency = async <TInput, TOutput>(
   inputs: TInput[],
@@ -141,9 +154,12 @@ export const resolveArtist = async (
   providerId: string,
 ): Promise<ArtistRef | undefined> => {
   try {
-    const results = await metadataHost.search(
-      { query: name, types: ['artists'], limit: 5 },
-      providerId,
+    const results = await withTimeout(
+      metadataHost.search(
+        { query: name, types: ['artists'], limit: 5 },
+        providerId,
+      ),
+      {},
     );
     const artists = results.artists ?? [];
     return (
@@ -165,9 +181,9 @@ export const fetchRelated = async (
     return { seed, related: [] };
   }
   try {
-    const related = await metadataHost.fetchArtistRelatedArtists(
-      artist.source.id,
-      providerId,
+    const related = await withTimeout(
+      metadataHost.fetchArtistRelatedArtists(artist.source.id, providerId),
+      [],
     );
     return { seed, related: related.slice(0, RELATED_PER_SEED) };
   } catch {
@@ -239,9 +255,10 @@ const pickTracksFor = async (
   tuning: ModeTuning,
   random: () => number,
 ): Promise<DiscoverPick[]> => {
-  const topTracks = await metadataHost
-    .fetchArtistTopTracks(candidate.artist.source.id, providerId)
-    .catch((): TrackRef[] => []);
+  const topTracks = await withTimeout<TrackRef[]>(
+    metadataHost.fetchArtistTopTracks(candidate.artist.source.id, providerId),
+    [],
+  );
   const fresh = topTracks
     .slice(0, tuning.topTrackDepth)
     .map(trackRefToTrack)

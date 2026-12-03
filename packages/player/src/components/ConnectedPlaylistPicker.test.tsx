@@ -1,3 +1,4 @@
+import { useFavoritesStore } from '../stores/favoritesStore';
 import { usePlaylistPickerStore } from '../stores/playlistPickerStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { PlaylistBuilder } from '../test/builders/PlaylistBuilder';
@@ -10,11 +11,51 @@ describe('ConnectedPlaylistPicker', () => {
   beforeEach(() => {
     resetInMemoryTauriStore();
     usePlaylistPickerStore.setState({ track: null });
+    useFavoritesStore.setState({
+      tracks: [],
+      albums: [],
+      artists: [],
+      loaded: true,
+    });
     usePlaylistStore.setState({
       index: [],
       playlists: new Map(),
       loaded: true,
     });
+  });
+
+  it('likes a song from its heart and opens the playlist picker', async () => {
+    await Wrapper.seedPlaylists(playlist('Rock'));
+    await Wrapper.mountWithHeart();
+
+    await Wrapper.clickHeart();
+
+    expect(Wrapper.isLiked).toBe(true);
+    expect(Wrapper.likedSongs.element).toHaveAttribute('aria-checked', 'true');
+    expect(Wrapper.names).toEqual(['Rock']);
+  });
+
+  it('only opens the playlist picker for a song that is already liked', async () => {
+    await useFavoritesStore.getState().addTrack(roads);
+    await Wrapper.mountWithHeart();
+
+    await Wrapper.clickHeart();
+    await Wrapper.doneButton.click();
+    await Wrapper.waitUntilClosed();
+
+    expect(Wrapper.isLiked).toBe(true);
+  });
+
+  it('unlikes the song when Liked Songs is unticked in the picker', async () => {
+    await useFavoritesStore.getState().addTrack(roads);
+    await Wrapper.mountWithHeart();
+
+    await Wrapper.clickHeart();
+    await Wrapper.likedSongs.toggle();
+    await Wrapper.doneButton.click();
+    await Wrapper.waitUntilClosed();
+
+    expect(Wrapper.isLiked).toBe(false);
   });
 
   it('adds the song to every ticked playlist', async () => {

@@ -6,7 +6,6 @@ import { TopBar, TopBarNavigation } from '@nuclearplayer/ui';
 import { useCanGoForward } from '../hooks/useCanGoForward';
 import { useFramelessWindow } from '../hooks/useFramelessWindow';
 import { useIsLightProfile } from '../stores/lightProfileStore';
-import { ConnectedThemeController } from './ConnectedThemeController';
 import { HeaderMenu } from './HeaderMenu';
 import { JamQrCodeButton } from './JamQrCodeButton';
 import { PlaylistDownloadStatus } from './PlaylistDownloadStatus';
@@ -35,7 +34,6 @@ export const ConnectedTopBar: FC = () => {
       <div className="flex flex-row items-center justify-end gap-2">
         {!isLight && <PlaylistDownloadStatus />}
         {!isLight && <JamQrCodeButton />}
-        <ConnectedThemeController />
         <HeaderMenu />
       </div>
     </TopBar>

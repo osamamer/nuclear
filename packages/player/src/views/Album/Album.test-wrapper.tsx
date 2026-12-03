@@ -135,7 +135,7 @@ export const AlbumWrapper = {
       row.textContent?.includes(trackTitle),
     );
     return within(trackRow!).getByRole('button', {
-      name: /favorites/i,
+      name: /like/i,
     });
   },
 

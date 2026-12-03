@@ -96,7 +96,7 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
       onArtistClick: openArtist,
       onPlayNext: (track: Track) =>
         queueActions.addNext([track], sourcePlaylistId),
-      onToggleFavorite: trackActions.toggleFavorite,
+      onToggleFavorite: trackActions.heart,
       onReorder,
       onPlayAll: () => playbackManager.playTracks(tracks, sourcePlaylistId),
       onAddAllToQueue: () => {
@@ -109,7 +109,7 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
       playNow,
       openSong,
       openArtist,
-      trackActions.toggleFavorite,
+      trackActions.heart,
       onReorder,
       tracks,
     ],

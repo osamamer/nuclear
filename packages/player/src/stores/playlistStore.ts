@@ -9,6 +9,7 @@ import type {
 } from '@nuclearplayer/model';
 import { stripResolutionState } from '@nuclearplayer/model';
 
+import { likeSongsOf } from '../services/likedSongsPlaylist';
 import { playlistFileService } from '../services/playlistFileService';
 import { PlaylistIndexTree } from './PlaylistIndexTree';
 import { useQueueStore } from './queueStore';
@@ -114,6 +115,7 @@ export const usePlaylistStore = create<PlaylistStore>((set, get) => ({
       playlists: new Map(state.playlists).set(imported.id, imported),
       index,
     }));
+    await likeSongsOf(imported);
 
     return imported.id;
   },

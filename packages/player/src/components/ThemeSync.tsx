@@ -1,27 +1,29 @@
 import { FC, useEffect } from 'react';
 
-import { ThemeController } from '@nuclearplayer/ui';
-
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { applyAccentColor } from '../services/accentColor';
 
-export const ConnectedThemeController: FC = () => {
-  const [isDark, setIsDark] = useCoreSetting<boolean>('theme.dark');
+export const ThemeSync: FC = () => {
+  const [isDark] = useCoreSetting<boolean>('theme.dark');
   const [accentColor] = useCoreSetting<string>('appearance.accentColor');
   const [customAccentColor] = useCoreSetting<string>(
     'appearance.customAccentColor',
   );
 
   useEffect(() => {
+    if (isDark === undefined) {
+      return;
+    }
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }, [isDark]);
+
+  useEffect(() => {
     applyAccentColor(accentColor, customAccentColor);
   }, [accentColor, customAccentColor]);
 
-  return (
-    <ThemeController
-      isDark={isDark}
-      defaultIsDark={document.documentElement.dataset.theme === 'dark'}
-      onThemeChange={setIsDark}
-      className="justify-self-end"
-    />
-  );
+  return null;
 };

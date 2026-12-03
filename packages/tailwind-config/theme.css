@@ -71,8 +71,8 @@
   --font-lyrics-arabic: 'IBM Plex Sans Arabic', var(--font-lyrics);
   --font-mono: var(--font-family-mono);
 
-  --shadow:
-    var(--shadow-x) var(--shadow-y) var(--shadow-blur) 0px var(--shadow-color);
+  --shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) 0px
+    var(--shadow-color);
   --shadow-shadow: var(--shadow);
   --shadow-nav: var(--shadow);
   --spacing-shadow-x: var(--shadow-x);

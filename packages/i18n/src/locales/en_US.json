@@ -397,6 +397,7 @@
     }
   },
   "playlists": {
+    "smartShuffle": "Smart shuffle: mix in songs that fit",
     "title": "Playlists",
     "allPlaylists": "All playlists",
     "empty": "No playlists yet",
@@ -448,6 +449,7 @@
     },
     "addToPlaylist": "Add to playlist",
     "picker": {
+      "likedSongs": "Liked Songs",
       "search": "Find a playlist",
       "newPlaylist": "New playlist",
       "create": "Create",
@@ -611,6 +613,16 @@
     }
   },
   "dashboard": {
+    "dailyMixes": {
+      "label": "Made for you",
+      "title": "Daily mixes",
+      "subtitle": "Your songs, grouped by sound, with similar songs you don't have yet. New every day.",
+      "refresh": "Remix",
+      "name": "Daily Mix {{number}}",
+      "artists": "{{artists}} and more",
+      "play": "Play {{name}}",
+      "makeup": "{{own}} of yours · {{fresh}} new for you"
+    },
     "title": "Dashboard",
     "home-title": "Your music",
     "library-label": "Your library",
@@ -794,6 +806,10 @@
     },
     "appearance": {
       "title": "Appearance",
+      "darkMode": {
+        "title": "Dark mode",
+        "description": "Use the dark color scheme. Turn it off for the light one."
+      },
       "accentColor": {
         "title": "Accent color",
         "description": "Use one accent color across the player and plugins.",
@@ -979,6 +995,7 @@
     }
   },
   "queue": {
+    "recommendation": "Added by smart shuffle",
     "title": "Queue",
     "empty": {
       "title": "Queue is empty",
@@ -1019,6 +1036,8 @@
       "addToQueue": "Add to queue",
       "addToFavorites": "Add to favorites",
       "removeFromFavorites": "Remove from favorites",
+      "like": "Like and add to playlists",
+      "liked": "Liked, add to playlists",
       "removeFromPlaylist": "Remove from playlist",
       "chooseVersion": "Choose version…",
       "notInterested": "Not interested",
@@ -1054,8 +1073,8 @@
       "duration": "Duration",
       "spotifyStreams": "Spotify streams"
     },
-    "favorite": "Add to favorites",
-    "unfavorite": "Remove from favorites",
+    "favorite": "Like and add to playlists",
+    "unfavorite": "Liked, add to playlists",
     "playAll": "Play all",
     "shuffleAll": "Shuffle",
     "addAllToQueue": "Add all to queue",
@@ -1230,7 +1249,11 @@
     "timeListened": "Listened",
     "firstPlayed": "First played",
     "lastPlayed": "Last played",
-    "moreFrom": "More from {{artist}}"
+    "moreFrom": "More from {{artist}}",
+    "title": "Song",
+    "popularBy": "Popular by {{artist}}",
+    "streams_one": "{{formatted}} stream",
+    "streams_other": "{{formatted}} streams"
   },
   "account": {
     "title": "Account",

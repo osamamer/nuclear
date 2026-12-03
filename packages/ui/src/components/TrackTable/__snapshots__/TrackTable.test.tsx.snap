@@ -183,7 +183,7 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 1"
@@ -257,7 +257,7 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 2"
@@ -331,7 +331,7 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 3"
@@ -574,7 +574,7 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 1"
@@ -648,7 +648,7 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 2"
@@ -722,7 +722,7 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 3"
@@ -796,7 +796,7 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 4"
@@ -870,7 +870,7 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 5"
@@ -1130,7 +1130,7 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 1"
@@ -1204,7 +1204,7 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 2"
@@ -1278,7 +1278,7 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 3"
@@ -1352,7 +1352,7 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 4"
@@ -1426,7 +1426,7 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 5"
@@ -1672,7 +1672,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 1"
@@ -1746,7 +1746,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 2"
@@ -1820,7 +1820,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 3"
@@ -1894,7 +1894,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 4"
@@ -1968,7 +1968,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 5"
@@ -2042,7 +2042,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 6"
@@ -2116,7 +2116,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 7"
@@ -2190,7 +2190,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 8"
@@ -2264,7 +2264,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 9"
@@ -2338,7 +2338,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 10"
@@ -2412,7 +2412,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 11"
@@ -2486,7 +2486,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 12"
@@ -2560,7 +2560,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 13"
@@ -2634,7 +2634,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 14"
@@ -2708,7 +2708,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 15"
@@ -2782,7 +2782,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 16"
@@ -2856,7 +2856,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 17"
@@ -2930,7 +2930,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 18"
@@ -3004,7 +3004,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 19"
@@ -3078,7 +3078,7 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex min-w-0 items-center gap-3"
                   >
                     <div
-                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                      class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                     >
                       <img
                         alt="Track 20"
@@ -3385,7 +3385,7 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 1"
@@ -3459,7 +3459,7 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 2"
@@ -3533,7 +3533,7 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex min-w-0 items-center gap-3"
                 >
                   <div
-                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                   >
                     <img
                       alt="Track 3"

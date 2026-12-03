@@ -5,13 +5,15 @@ import {
   explore,
   type ExploreResult,
 } from '../../../services/discover/explore';
+import { useExploreCacheStore } from '../../../stores/exploreCacheStore';
 import { useFavoritesStore } from '../../../stores/favoritesStore';
 import { usePlaylistStore } from '../../../stores/playlistStore';
 import { useProvidersStore } from '../../../stores/providersStore';
 import { useStartupStore } from '../../../stores/startupStore';
 import { tasteProfileQuery } from '../../Discover/hooks/useDiscover';
 
-const EXPLORE_STALE_MS = 6 * 60 * 60 * 1000;
+const EXPLORE_STALE_MS = 30 * 60 * 1000;
+const EXPLORE_GC_MS = 6 * 60 * 60 * 1000;
 
 export const useExplore = () => {
   const isStartingUp = useStartupStore((state) => state.isStartingUp);
@@ -31,17 +33,22 @@ export const useExplore = () => {
 
   return useQuery({
     queryKey,
-    queryFn: async ({ client }) =>
-      explore({
+    queryFn: async ({ client }) => {
+      const result = await explore({
         profile: await client.fetchQuery(
           tasteProfileQuery(playlistsLoaded, favoritesLoaded),
         ),
         shownSongKeys:
           client.getQueryData<ExploreResult>(queryKey)?.shownSongKeys,
-      }),
+      });
+      useExploreCacheStore.getState().save(result);
+      return result;
+    },
+    initialData: () => useExploreCacheStore.getState().cached?.result,
+    initialDataUpdatedAt: () => useExploreCacheStore.getState().cached?.savedAt,
     enabled: !isStartingUp && playlistsLoaded,
     staleTime: EXPLORE_STALE_MS,
-    gcTime: EXPLORE_STALE_MS,
+    gcTime: EXPLORE_GC_MS,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: false,

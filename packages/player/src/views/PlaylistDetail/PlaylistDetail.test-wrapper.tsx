@@ -91,6 +91,25 @@ export const PlaylistDetailWrapper = {
       )!;
   },
 
+  nowPlaying: {
+    get row() {
+      return screen
+        .getAllByTestId('track-row')
+        .find((row) => row.getAttribute('aria-current') === 'true')!;
+    },
+    get title() {
+      return within(this.row).getByTestId('track-title').textContent;
+    },
+    get indicatorFollowsTitle() {
+      const title = within(this.row).getByTestId('track-title');
+      const indicator = within(this.row).getByTestId('now-playing-indicator');
+      return Boolean(
+        title.compareDocumentPosition(indicator) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    },
+  },
+
   async openSong(name: string) {
     await user.click(screen.getByRole('link', { name, exact: true }));
   },
@@ -144,6 +163,10 @@ export const PlaylistDetailWrapper = {
         await user.click(this.element);
       },
     },
+  },
+
+  async smartShuffle() {
+    await user.click(screen.getByTestId('smart-shuffle-button'));
   },
 
   playButton: {

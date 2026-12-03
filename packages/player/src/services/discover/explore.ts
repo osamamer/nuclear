@@ -14,6 +14,7 @@ import {
   mapWithConcurrency,
   supportsRelatedDiscovery,
   weightedSample,
+  withTimeout,
   type DiscoverPick,
 } from './discoverEngine';
 import type { TasteArtist, TasteProfile } from './tasteProfile';
@@ -53,7 +54,10 @@ export const songKeysOfTrack = (track: Track): string[] =>
     track.title,
   );
 
-const createFreshnessCheck = (profile: TasteProfile, shown: Set<string>) => {
+export const createFreshnessCheck = (
+  profile: TasteProfile,
+  shown: Set<string>,
+) => {
   const { rules } = useBlacklistStore.getState();
   return (track: Track): boolean =>
     songKeysOfTrack(track).every(
@@ -119,9 +123,10 @@ const pickTrack = async (
   isFresh: (track: Track) => boolean,
   random: () => number,
 ): Promise<DiscoverPick[]> => {
-  const topTracks = await metadataHost
-    .fetchArtistTopTracks(candidate.artist.source.id, providerId)
-    .catch((): TrackRef[] => []);
+  const topTracks = await withTimeout<TrackRef[]>(
+    metadataHost.fetchArtistTopTracks(candidate.artist.source.id, providerId),
+    [],
+  );
   const fresh = topTracks
     .slice(0, TOP_TRACK_DEPTH)
     .map(trackRefToTrack)
@@ -180,10 +185,14 @@ const exploreWithDiscoveryProvider = async (
     CONTEXT_TRACKS,
     random,
   );
-  const tracks = await discoveryHost.getRecommendations(context, {
-    variety: 0.7,
-    limit: PROVIDER_LIMIT,
-  });
+  const tracks = await withTimeout(
+    discoveryHost.getRecommendations(context, {
+      variety: 0.7,
+      limit: PROVIDER_LIMIT,
+    }),
+    [],
+    20_000,
+  );
   return tracks.filter(isFresh).map((track) => ({ track, because: [] }));
 };
 

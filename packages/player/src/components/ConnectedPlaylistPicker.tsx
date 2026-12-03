@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Heart, Plus } from 'lucide-react';
 import { FC, FormEvent, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -17,6 +17,7 @@ import {
   findPlaylistsWithTrack,
   setTrackInPlaylist,
 } from '../services/playlistMembership';
+import { useFavoritesStore } from '../stores/favoritesStore';
 import { PlaylistIndexTree } from '../stores/PlaylistIndexTree';
 import { usePlaylistPickerStore } from '../stores/playlistPickerStore';
 import { usePlaylistPreferencesStore } from '../stores/playlistPreferencesStore';
@@ -104,6 +105,9 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
   const [searchText, setSearchText] = useState('');
   const [isNaming, setIsNaming] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLiked, setIsLiked] = useState(() =>
+    useFavoritesStore.getState().isTrackFavorite(track.source),
+  );
 
   useEffect(() => {
     let isCurrent = true;
@@ -159,12 +163,24 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
     }
   };
 
+  const saveLiked = async () => {
+    const favorites = useFavoritesStore.getState();
+    const wasLiked = favorites.isTrackFavorite(track.source);
+    if (isLiked && !wasLiked) {
+      await favorites.addTrack(track);
+    }
+    if (!isLiked && wasLiked) {
+      await favorites.removeTrack(track.source);
+    }
+  };
+
   const save = async () => {
     const before = savedIn ?? [];
     const added = selected.filter((id) => !before.includes(id));
     const removed = before.filter((id) => !selected.includes(id));
     setIsSaving(true);
     try {
+      await saveLiked();
       for (const playlistId of added) {
         await setTrackInPlaylist(playlistId, track, true);
       }
@@ -220,6 +236,21 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
           {t('picker.newPlaylist')}
         </Button>
       )}
+      <Checkbox
+        checked={isLiked}
+        onChange={setIsLiked}
+        disabled={isSaving}
+        aria-label={t('picker.likedSongs')}
+        data-testid="playlist-picker-liked"
+        className="hover:bg-foreground/10 border-border w-full shrink-0 rounded-md border-(length:--border-width) px-3 py-2"
+      >
+        <span className="surface-primary flex size-8 shrink-0 items-center justify-center rounded-md">
+          <Heart size={16} fill="currentColor" />
+        </span>
+        <span className="min-w-0 flex-1 text-sm font-semibold">
+          {t('picker.likedSongs')}
+        </span>
+      </Checkbox>
       <ScrollableArea className="h-72">
         {savedIn === null && (
           <div className="m-auto">

@@ -15,10 +15,12 @@ import { usePlaylistPreferencesStore } from '../../stores/playlistPreferencesSto
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistArtwork } from '../Playlists/components/PlaylistArtwork';
+import { DailyMixesSection } from './components/DailyMixesSection';
 import { DashboardEmptyState } from './components/DashboardEmptyState';
 import { DashboardStartupSkeleton } from './components/DashboardStartupSkeleton';
 import { ExploreSection } from './components/ExploreSection';
 import { DASHBOARD_WIDGETS, DashboardWidgetEntry } from './dashboardWidgets';
+import { useDailyMixes } from './hooks/useDailyMixes';
 import { useExplore } from './hooks/useExplore';
 
 const DashboardContent: FC<{
@@ -152,14 +154,19 @@ export const Dashboard: FC = () => {
   }, [providers]);
 
   const { data: explored } = useExplore();
+  const { data: mixes } = useDailyMixes();
+  const hasMixes = (mixes?.length ?? 0) > 0;
   const hasTaste = explored !== undefined && explored.status !== 'noTaste';
+  const hasPicks = (explored?.picks.length ?? 0) > 0;
   const showExplore =
-    !isStartingUp &&
-    (playlists.length > 0 || activeWidgets.length > 0 || hasTaste);
+    hasPicks ||
+    (!isStartingUp &&
+      (playlists.length > 0 || activeWidgets.length > 0 || hasTaste));
 
   return (
     <ViewShell data-testid="dashboard-view" title={t('home-title')}>
       <YourPlaylists playlists={playlists} />
+      {(showExplore || hasMixes) && <DailyMixesSection />}
       {showExplore && <ExploreSection />}
       {(isStartingUp || activeWidgets.length > 0 || !showExplore) && (
         <DashboardContent

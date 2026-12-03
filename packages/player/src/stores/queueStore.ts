@@ -57,6 +57,11 @@ type QueueStore = Queue & {
   ) => void;
   addNext: (tracks: Track[], playlistId?: string) => void;
   addAt: (tracks: Track[], index: number, playlistId?: string) => void;
+  weaveInRecommendations: (
+    tracks: Track[],
+    ownItemIds: string[],
+    every: number,
+  ) => void;
   removeByIds: (ids: string[]) => void;
   removeBlacklistedItems: () => void;
   removeByIndices: (indices: number[]) => void;
@@ -503,6 +508,38 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
           state.items.splice(index, 0, ...newItems);
           if (index <= state.currentIndex) {
             state.currentIndex += newItems.length;
+          }
+        }),
+      );
+    },
+  ),
+
+  weaveInRecommendations: withPersistence(
+    (tracks: Track[], ownItemIds: string[], every: number) => {
+      const ownIds = new Set(ownItemIds);
+      const playable = getPlayableTrackEntries(tracks).map(
+        ({ track }) => track,
+      );
+      set(
+        produce((state: QueueStore) => {
+          let ownSeen = 0;
+          for (
+            let index = state.currentIndex;
+            index < state.items.length && playable.length > 0;
+            index++
+          ) {
+            if (!ownIds.has(state.items[index].id)) {
+              continue;
+            }
+            ownSeen++;
+            if (ownSeen % every === 0) {
+              const track = playable.shift()!;
+              state.items.splice(index + 1, 0, {
+                ...createQueueItem(track, state.items[index].playlistId),
+                isRecommendation: true,
+              });
+              index++;
+            }
           }
         }),
       );

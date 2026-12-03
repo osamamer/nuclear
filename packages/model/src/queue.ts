@@ -6,6 +6,7 @@ export type QueueItem = {
   playlistId?: string;
   queuedByUser?: boolean;
   isPlaylistHistory?: boolean;
+  isRecommendation?: boolean;
   status: 'idle' | 'loading' | 'success' | 'error';
   error?: string;
   addedAtIso: string;

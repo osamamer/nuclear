@@ -23,6 +23,7 @@ import {
   initializeLightProfile,
   showOnlyPlaylists,
 } from './services/lightProfile';
+import { likeSongsFromLikedPlaylists } from './services/likedSongsPlaylist';
 import { loadMarketplaceThemes } from './services/marketplaceThemeDirService';
 import { initMcpHandler } from './services/mcp';
 import { initMpdHandler } from './services/mpd';
@@ -32,7 +33,10 @@ import { startAccountSync } from './services/sync/accountService';
 import { initializeAccountStore } from './stores/accountStore';
 import { initializeBlacklistStore } from './stores/blacklistStore';
 import { initializeFavoritesStore } from './stores/favoritesStore';
-import { initializePlaylistStore } from './stores/playlistStore';
+import {
+  initializePlaylistStore,
+  usePlaylistStore,
+} from './stores/playlistStore';
 import {
   initializeQueueStore,
   startBlacklistScheduleEnforcement,
@@ -99,6 +103,7 @@ const startBackgroundTasks = (isLight: boolean) => {
     startPlaylistDownloadService,
   );
   void initializeAccountStore().then(startAccountSync);
+  void likeSongsFromLikedPlaylists(usePlaylistStore.getState());
   void useUpdaterStore.getState().checkForUpdate();
   useUpdaterStore.getState().startPeriodicChecks();
 };

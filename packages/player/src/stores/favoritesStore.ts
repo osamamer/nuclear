@@ -23,6 +23,7 @@ type FavoritesState = FavoritesData & {
   replaceAll: (favorites: Partial<FavoritesData>) => Promise<void>;
 
   addTrack: (track: Track) => Promise<void>;
+  addTracks: (tracks: Track[]) => Promise<void>;
   removeTrack: (source: ProviderRef) => Promise<void>;
   isTrackFavorite: (source: ProviderRef) => boolean;
 
@@ -121,6 +122,24 @@ export const useFavoritesStore = create<FavoritesState>(() => ({
   },
 
   addTrack: createAddFavorite<Track>('tracks'),
+  addTracks: async (tracks) => {
+    const list = getList<Track>('tracks');
+    const known = new Set(getSourceKeys(list));
+    const addedAtIso = new Date().toISOString();
+    const added = tracks.flatMap((track) => {
+      const key = sourceKey(track.source);
+      if (known.has(key)) {
+        return [];
+      }
+      known.add(key);
+      return [{ ref: track, addedAtIso }];
+    });
+    if (added.length === 0) {
+      return;
+    }
+    useFavoritesStore.setState({ tracks: [...list, ...added] });
+    await saveToDisk();
+  },
   removeTrack: createRemoveFavorite<Track>('tracks'),
   isTrackFavorite: createIsFavorite<Track>('tracks'),
 

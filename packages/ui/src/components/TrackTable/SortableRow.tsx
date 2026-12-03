@@ -56,12 +56,8 @@ function SortableRowImpl<T extends Track = Track>({
       ref={setNodeRef}
       style={style}
       className={cn('group transition-colors select-none', {
-        'hover:bg-muted/65': !isDragging && !isActive,
-        'bg-accent-green/10 ring-accent-green/35 hover:bg-accent-green/15 ring-1 ring-inset':
-          isActive && !isDragging,
-        'bg-muted shadow-shadow z-50': isDragging && !isActive,
-        'bg-accent-green/15 ring-accent-green/40 shadow-shadow z-50 ring-1 ring-inset':
-          isDragging && isActive,
+        'hover:bg-muted/65': !isDragging,
+        'bg-muted shadow-shadow z-50': isDragging,
         'cursor-grab': isReorderable,
         'cursor-pointer': Boolean(onClick),
       })}

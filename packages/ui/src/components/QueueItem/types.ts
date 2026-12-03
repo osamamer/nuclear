@@ -7,6 +7,7 @@ import { queueItemVariants } from './variants';
 export type QueueItemLabels = {
   removeButton?: string;
   playbackError?: string;
+  recommendation?: string;
 };
 
 export type QueueItemProps = VariantProps<typeof queueItemVariants> & {
@@ -17,6 +18,7 @@ export type QueueItemProps = VariantProps<typeof queueItemVariants> & {
   onArtistClick?: (artist: ArtistCredit) => void;
   errorMessage?: string;
   isPaused?: boolean;
+  isRecommendation?: boolean;
   labels: QueueItemLabels;
   classes?: {
     root?: string;

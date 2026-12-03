@@ -1,6 +1,54 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Daily mixes on the dashboard: up to four mixes a day, each grouping your own songs by sound and mixing in similar songs you don't have yet. Open a mix to see its songs, or play it straight from its cover.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Smart shuffle on playlists and liked tracks shuffles your songs and adds a fitting new song after every three. Added songs get a small sparkle in the queue.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Hearts work like a save button: clicking one likes the song and opens the playlist picker, and on a liked song it just opens the picker. The picker has a Liked Songs box, so you can also unlike from there.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Songs from a Liked Songs playlist imported from Spotify are now liked in Nuclear, including playlists you imported before.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The song page has the same look as the artist and album pages, with a large header, popular songs by the artist, your listening stats and more albums by the artist.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The playing song in a track list is shown with its title in your accent color, an equalizer after the title and a ring around its cover, instead of a highlighted box.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Explore on the dashboard shows your last suggestions right away, even while Nuclear starts, and refreshes them in the background. Slow plugins can no longer keep it loading forever.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "The dark mode switch moved from the top bar to Preferences, under Appearance.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Sidebar pages no longer show a drag icon when you hover over them. Drag the page itself to reorder it.",
     "type": "improvement",
     "contributors": ["osamamer"]

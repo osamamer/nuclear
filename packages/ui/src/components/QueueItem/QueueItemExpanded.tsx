@@ -1,4 +1,4 @@
-import { AlertCircle, CassetteTape, X } from 'lucide-react';
+import { AlertCircle, CassetteTape, Sparkles, X } from 'lucide-react';
 import { FC } from 'react';
 
 import { pickArtwork } from '@nuclearplayer/model';
@@ -16,6 +16,7 @@ export const QueueItemExpanded: FC<QueueItemProps> = ({
   status = 'idle',
   isCurrent = false,
   isPaused = false,
+  isRecommendation = false,
   onSelect,
   onRemove,
   onTitleClick,
@@ -76,6 +77,16 @@ export const QueueItemExpanded: FC<QueueItemProps> = ({
             classes?.title,
           )}
         >
+          {isRecommendation && (
+            <Sparkles
+              size={12}
+              role="img"
+              aria-label={labels.recommendation}
+              data-testid="queue-item-recommendation"
+              className="text-primary mr-1 inline align-[-1px]"
+              fill="currentColor"
+            />
+          )}
           <InlineLink
             onClick={onTitleClick ? () => onTitleClick(track) : undefined}
           >

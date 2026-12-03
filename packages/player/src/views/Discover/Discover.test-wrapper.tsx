@@ -22,7 +22,9 @@ import App from '../../App';
 import { routeTree } from '../../routeTree.gen';
 import { providersHost } from '../../services/providersHost';
 import type { TopArtist, TopTrack } from '../../services/tauri/bindings';
+import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { useDiscoverStore } from '../../stores/discoverStore';
+import { useExploreCacheStore } from '../../stores/exploreCacheStore';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
 import { usePlaylistStore } from '../../stores/playlistStore';
@@ -131,6 +133,8 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
     useSoundStore.getState().stop();
     useSoundStore.getState().setSrc(null);
     useStreamVerificationStore.setState({ verifications: {} });
+    useExploreCacheStore.setState({ cached: null });
+    useDailyMixesStore.setState({ cached: null });
     useDiscoverStore.setState({
       mode: 'balanced',
       seeds: [],

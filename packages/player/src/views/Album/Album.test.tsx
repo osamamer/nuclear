@@ -218,7 +218,7 @@ describe('Album view', () => {
 
       expect(AlbumWrapper.trackFavoriteButton('Going Solo')).toHaveAttribute(
         'aria-label',
-        'Remove from favorites',
+        'Liked, add to playlists',
       );
     });
 
@@ -229,7 +229,7 @@ describe('Album view', () => {
 
       expect(AlbumWrapper.trackFavoriteButton('Going Solo')).toHaveAttribute(
         'aria-label',
-        'Add to favorites',
+        'Like and add to playlists',
       );
     });
 

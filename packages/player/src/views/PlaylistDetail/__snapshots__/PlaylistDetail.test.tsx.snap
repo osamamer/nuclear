@@ -200,6 +200,73 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                               />
                             </svg>
                           </button>
+                          <div>
+                            <button
+                              aria-label="Smart shuffle: mix in songs that fit"
+                              class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-10 justify-center relative rounded-full"
+                              data-headlessui-state=""
+                              data-testid="smart-shuffle-button"
+                              type="button"
+                            >
+                              <svg
+                                aria-hidden="true"
+                                class="lucide lucide-shuffle"
+                                fill="none"
+                                height="18"
+                                stroke="currentColor"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                                width="18"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="m18 14 4 4-4 4"
+                                />
+                                <path
+                                  d="m18 2 4 4-4 4"
+                                />
+                                <path
+                                  d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"
+                                />
+                                <path
+                                  d="M2 6h1.972a4 4 0 0 1 3.6 2.2"
+                                />
+                                <path
+                                  d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"
+                                />
+                              </svg>
+                              <svg
+                                aria-hidden="true"
+                                class="lucide lucide-sparkles text-primary absolute top-1.5 right-1.5"
+                                fill="currentColor"
+                                height="10"
+                                stroke="currentColor"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                                width="10"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                                />
+                                <path
+                                  d="M20 2v4"
+                                />
+                                <path
+                                  d="M22 4h-4"
+                                />
+                                <circle
+                                  cx="4"
+                                  cy="20"
+                                  r="2"
+                                />
+                              </svg>
+                            </button>
+                          </div>
                           <div
                             class="relative"
                             data-headlessui-state=""
@@ -208,7 +275,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                               aria-expanded="false"
                               class="cursor-pointer"
                               data-headlessui-state=""
-                              id="headlessui-popover-button-:rf:"
+                              id="headlessui-popover-button-:re:"
                             >
                               <button
                                 aria-label="More actions"
@@ -262,8 +329,8 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                             >
                               <label
                                 class="text-foreground text-sm font-semibold"
-                                for="select-:rh:"
-                                id="select-:rh:-label"
+                                for="select-:rg:"
+                                id="select-:rg:-label"
                               >
                                 Sort tracks
                               </label>
@@ -272,7 +339,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 aria-haspopup="listbox"
                                 class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background hover:bg-primary/10 h-9 px-3 pr-2 text-sm font-semibold"
                                 data-headlessui-state=""
-                                id="select-:rh:"
+                                id="select-:rg:"
                                 type="button"
                               >
                                 <span
@@ -318,7 +385,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 aria-label="Filter tracks"
                                 class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:outline-none surface-background text-foreground placeholder:text-foreground/60 h-9 text-sm rounded-l border-0 focus-visible:ring-0 focus-visible:ring-offset-0 font-semibold"
                                 data-headlessui-state=""
-                                id="input-:ro:"
+                                id="input-:rn:"
                                 placeholder="Filter tracks"
                                 type="text"
                                 value=""
@@ -436,7 +503,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                             class="flex min-w-0 items-center gap-3"
                           >
                             <div
-                              class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                              class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                             >
                               <svg
                                 aria-hidden="true"
@@ -531,7 +598,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rr:"
+                                id=":rq:"
                                 type="button"
                               >
                                 <svg
@@ -571,7 +638,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                           class="w-10 text-center"
                         >
                           <button
-                            aria-label="Add to favorites"
+                            aria-label="Like and add to playlists"
                             class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-8 justify-center"
                             data-headlessui-state=""
                             type="button"
@@ -622,7 +689,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                             class="flex min-w-0 items-center gap-3"
                           >
                             <div
-                              class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                              class="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md transition-shadow"
                             >
                               <svg
                                 aria-hidden="true"
@@ -717,7 +784,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
                                 data-track-context-trigger=""
-                                id=":rt:"
+                                id=":rs:"
                                 type="button"
                               >
                                 <svg
@@ -757,7 +824,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                           class="w-10 text-center"
                         >
                           <button
-                            aria-label="Add to favorites"
+                            aria-label="Like and add to playlists"
                             class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 text-foreground hover:bg-primary/10 size-8 justify-center"
                             data-headlessui-state=""
                             type="button"

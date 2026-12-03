@@ -23,7 +23,7 @@ export const useHistoryRowActions = () => {
 
     return {
       isFavorite: trackActions.isFavorite(track),
-      onToggleFavorite: () => trackActions.toggleFavorite(track),
+      onToggleFavorite: () => trackActions.heart(track),
       onAddToQueue: () => trackActions.addToQueue(track),
       onPlayNow: () => trackActions.playNow(track),
       onTitleClick: () => openSong(track),
