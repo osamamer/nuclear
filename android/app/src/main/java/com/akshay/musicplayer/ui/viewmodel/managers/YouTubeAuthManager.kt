@@ -75,21 +75,21 @@ class YouTubeAuthManager(
         loadSavedSession()
     }
 
-    private object KeystoreCrypto {
+    internal object KeystoreCrypto {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val KEY_ALIAS = "nuclear_ytm_auth_key"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_TAG_LENGTH = 128
 
-        private fun getOrCreateKey(): javax.crypto.SecretKey {
+        private fun getOrCreateKey(alias: String = KEY_ALIAS): javax.crypto.SecretKey {
             val keyStore = java.security.KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-            if (!keyStore.containsAlias(KEY_ALIAS)) {
+            if (!keyStore.containsAlias(alias)) {
                 val keyGenerator = javax.crypto.KeyGenerator.getInstance(
                     android.security.keystore.KeyProperties.KEY_ALGORITHM_AES,
                     ANDROID_KEYSTORE
                 )
                 val spec = android.security.keystore.KeyGenParameterSpec.Builder(
-                    KEY_ALIAS,
+                    alias,
                     android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT
                 )
                     .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
@@ -99,15 +99,15 @@ class YouTubeAuthManager(
                 keyGenerator.init(spec)
                 return keyGenerator.generateKey()
             }
-            val entry = keyStore.getEntry(KEY_ALIAS, null) as java.security.KeyStore.SecretKeyEntry
+            val entry = keyStore.getEntry(alias, null) as java.security.KeyStore.SecretKeyEntry
             return entry.secretKey
         }
 
-        fun encrypt(plaintext: String): String {
+        fun encrypt(plaintext: String, alias: String = KEY_ALIAS): String {
             if (plaintext.isBlank()) return ""
             return try {
                 val cipher = javax.crypto.Cipher.getInstance(TRANSFORMATION)
-                cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, getOrCreateKey())
+                cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, getOrCreateKey(alias))
                 val iv = cipher.iv
                 val encrypted = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
                 val combined = java.nio.ByteBuffer.allocate(1 + iv.size + encrypted.size)
@@ -122,7 +122,7 @@ class YouTubeAuthManager(
             }
         }
 
-        fun decrypt(ciphertext: String): String {
+        fun decrypt(ciphertext: String, alias: String = KEY_ALIAS): String {
             if (ciphertext.isBlank()) return ""
             if (!ciphertext.startsWith("enc:")) return ciphertext
             return try {
@@ -136,7 +136,7 @@ class YouTubeAuthManager(
                 buffer.get(encrypted)
                 val cipher = javax.crypto.Cipher.getInstance(TRANSFORMATION)
                 val spec = javax.crypto.spec.GCMParameterSpec(GCM_TAG_LENGTH, iv)
-                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, getOrCreateKey(), spec)
+                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, getOrCreateKey(alias), spec)
                 val decrypted = cipher.doFinal(encrypted)
                 String(decrypted, Charsets.UTF_8)
             } catch (e: Exception) {

@@ -15,6 +15,11 @@ object AppContainer {
 }
 
 class MusicPlayerApplication : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        com.akshay.musicplayer.data.LegacyDataMigration.run(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()

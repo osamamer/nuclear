@@ -3,6 +3,9 @@ name: Release Fork
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - "android/**"
+      - ".github/workflows/release-android.yml"
   workflow_dispatch:
 
 concurrency:
@@ -105,6 +108,6 @@ jobs:
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release upload "v$VERSION" release-assets/* --clobber
           else
-            gh release create "v$VERSION" release-assets/* --target "$GITHUB_SHA" \
+            gh release create "v$VERSION" release-assets/* --target "$GITHUB_SHA" --latest \
               --title "Nuclear v$VERSION" --notes "Debian build with sandboxed Chromium from $GITHUB_SHA."
           fi

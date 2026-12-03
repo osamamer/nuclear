@@ -28,6 +28,9 @@ data class DriveBackupInfo(
 )
 
 class GoogleDriveBackupRepository(private val context: Context) {
+    private companion object {
+        const val BACKUP_FILE = "nuclear_backup.json"
+    }
 
     private val driveScope = Scope("https://www.googleapis.com/auth/drive.appdata")
 
@@ -95,9 +98,12 @@ class GoogleDriveBackupRepository(private val context: Context) {
         return getAccessToken(account.email ?: "")
     }
 
-    suspend fun findBackupFile(accessToken: String): DriveBackupInfo? = withContext(Dispatchers.IO) {
+    suspend fun findBackupFile(accessToken: String): DriveBackupInfo? =
+        findBackupFile(accessToken, BACKUP_FILE) ?: findBackupFile(accessToken, com.akshay.musicplayer.data.LegacyDataMigration.BACKUP_FILE)
+
+    private suspend fun findBackupFile(accessToken: String, name: String): DriveBackupInfo? = withContext(Dispatchers.IO) {
         try {
-            val url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='nuclear_backup.json'&fields=files(id,name,modifiedTime,size)"
+            val url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='$name'&fields=files(id,name,modifiedTime,size)"
             val request = Request.Builder()
                 .url(url)
                 .addHeader("Authorization", "Bearer $accessToken")
@@ -127,7 +133,7 @@ class GoogleDriveBackupRepository(private val context: Context) {
     suspend fun uploadBackup(email: String, data: NuclearBackupData): Result<Boolean> = withContext(Dispatchers.IO) {
         try {
             val token = getAccessToken(email) ?: return@withContext Result.failure(Exception("Failed to get Google OAuth Access Token"))
-            val existingFile = findBackupFile(token)
+            val existingFile = findBackupFile(token, BACKUP_FILE)
 
             val jsonContent = backupAdapter.toJson(data)
             val jsonRequestBody = jsonContent.toRequestBody("application/json; charset=utf-8".toMediaType())
@@ -153,7 +159,7 @@ class GoogleDriveBackupRepository(private val context: Context) {
             } else {
                 // Create new file metadata in appDataFolder
                 val metadataJson = JSONObject().apply {
-                    put("name", "nuclear_backup.json")
+                    put("name", BACKUP_FILE)
                     put("parents", org.json.JSONArray().put("appDataFolder"))
                 }.toString()
 

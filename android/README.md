@@ -18,7 +18,7 @@
 
 <br />
 
-**Nuclear for Android** is a fork of Nuclear. It is a next-generation, high-performance, 100% native Android music player built with **Kotlin**, **Jetpack Compose**, **Material 3**, and **AndroidX Media3 ExoPlayer**. It requires **zero external backend servers or Python microservices**—running entirely client-side on-device. It seamlessly bridges local offline audio libraries with online streaming, native YouTube Music personalization, rich artist pages, mood & genre exploration, real-time LRCLIB synced lyrics, smart SponsorBlock segment filtering, native ID3/MP4 metadata tagging, offline downloads, and network-loss auto-resumption.
+**Nuclear for Android** is the Android companion to the Nuclear desktop player, based on work by [Akshay Kumar](https://github.com/Akshay-86). It is a next-generation, high-performance, 100% native Android music player built with **Kotlin**, **Jetpack Compose**, **Material 3**, and **AndroidX Media3 ExoPlayer**. It requires **zero external backend servers or Python microservices**—running entirely client-side on-device. It seamlessly bridges local offline audio libraries with online streaming, native YouTube Music personalization, rich artist pages, mood & genre exploration, real-time LRCLIB synced lyrics, smart SponsorBlock segment filtering, native ID3/MP4 metadata tagging, offline downloads, and network-loss auto-resumption.
 
 > [!WARNING]
 > **DO NOT USE THIS PLAYER AS YOUR DAILY DRIVER!**
@@ -38,47 +38,6 @@
 For a head unit that installs Android apps directly, use the full universal Nuclear APK. Open Nuclear on the head unit and tap a track or the mini player to open Now Playing. The wide layout activates automatically. The Offline shortcut opens saved playlists and audio in the configured download folder (by default, Music/Nuclear).
 
 Phone projection through Android Auto uses a separate host interface. This APK provides Nuclear for Android's interface for direct installation.
-
----
-
-## 📱 Screenshots & Previews
-
-<div align="center">
-  <table>
-    <tr valign="top">
-      <td align="center" valign="top" width="25%">
-        <img src="previews/searchLyricsScreen.jpg" alt="Manual Lyrics Search" width="100%" /><br />
-        <sub><b>Search & Pick Lyrics</b></sub>
-      </td>
-      <td align="center" valign="top" width="25%">
-        <img src="previews/searchScreen.jpg" alt="Online Search" width="100%" /><br />
-        <sub><b>Online Multi-Category Search</b></sub>
-      </td>
-      <td align="center" valign="top" width="25%">
-        <img src="previews/onlinePlaylistsScreen.jpg" alt="Online Playlists" width="100%" /><br />
-        <sub><b>Curated Playlists & Moods</b></sub>
-      </td>
-    </tr>
-    <tr valign="top">
-      <td align="center" valign="top" width="25%">
-        <img src="previews/importPlaylistScreen.jpg" alt="Spotify Import" width="100%" /><br />
-        <sub><b>Spotify Playlist Import</b></sub>
-      </td>
-      <td align="center" valign="top" width="25%">
-        <img src="previews/importPlaylistScreen1.jpg" alt="Stream Matching" width="100%" /><br />
-        <sub><b>Stream Matching Review</b></sub>
-      </td>
-      <td align="center" valign="top" width="25%">
-        <img src="previews/sponsorsBlockSettings.jpg" alt="SponsorBlock" width="100%" /><br />
-        <sub><b>SponsorBlock Settings</b></sub>
-      </td>
-      <td align="center" valign="top" width="25%">
-        <img src="previews/settingsScreen.jpg" alt="App Settings" width="100%" /><br />
-        <sub><b>App Settings & Account Sync</b></sub>
-      </td>
-    </tr>
-  </table>
-</div>
 
 ---
 
@@ -158,7 +117,7 @@ Nuclear for Android is built as a **100% Native Kotlin** Android application adh
 ```bash
 # Clone the repository
 git clone https://github.com/osamamer/nuclear.git
-cd Nuclear
+cd nuclear/android
 
 # Build Debug APK
 ./gradlew assembleDebug

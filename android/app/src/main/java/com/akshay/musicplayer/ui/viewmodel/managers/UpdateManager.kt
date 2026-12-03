@@ -46,7 +46,7 @@ class UpdateManager(private val coroutineScope: CoroutineScope) {
 
     companion object {
         private const val TAG = "NUCLEAR_UPDATE"
-        private const val GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/osamamer/nuclear/releases/latest"
+        private const val GITHUB_RELEASES_URL = "https://api.github.com/repos/osamamer/nuclear/releases?per_page=30"
         const val CURRENT_VERSION = "v1.0.0"
     }
 
@@ -129,7 +129,7 @@ class UpdateManager(private val coroutineScope: CoroutineScope) {
 
                 Log.d(TAG, "Fetching latest release info from GitHub API... Current: $currentVersionName (code: $currentVersionCode)")
                 val request = Request.Builder()
-                    .url(GITHUB_LATEST_RELEASE_URL)
+                    .url(GITHUB_RELEASES_URL)
                     .header("User-Agent", "NuclearMusicPlayerApp")
                     .header("Accept", "application/vnd.github.v3+json")
                     .get()
@@ -150,7 +150,13 @@ class UpdateManager(private val coroutineScope: CoroutineScope) {
                     return@launch
                 }
 
-                val json = JSONObject(body)
+                val releases = org.json.JSONArray(body)
+                val json = (0 until releases.length()).map { releases.getJSONObject(it) }
+                    .firstOrNull { findBestMatchingApk(it.optJSONArray("assets")) != null }
+                if (json == null) {
+                    _statusMessage.value = "No Android release found"
+                    return@launch
+                }
                 val tagName = json.optString("tag_name", "").trim()
                 val releaseName = json.optString("name", tagName)
                 val releaseNotes = json.optString("body", "").takeIf { it.isNotBlank() }
@@ -701,6 +707,9 @@ class UpdateManager(private val coroutineScope: CoroutineScope) {
             val url = obj.optString("browser_download_url", "")
             val name = obj.optString("name", "").ifBlank { url.substringAfterLast('/') }
             val size = obj.optLong("size", 0L)
+            val isOtherProfile = com.akshay.musicplayer.BuildConfig.LIGHT_PROFILES.split(",")
+                .any { it.isNotBlank() && it != com.akshay.musicplayer.BuildConfig.LIGHT_PROFILE && name.contains("-$it-") }
+            if (isOtherProfile) continue
             if (name.endsWith(".apk", ignoreCase = true) || url.endsWith(".apk", ignoreCase = true)) {
                 apkList.add(ApkCandidate(name, url, size))
             }

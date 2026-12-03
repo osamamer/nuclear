@@ -43,7 +43,7 @@ android {
         minSdk = 24
         targetSdk = 36
         // CI release builds pass VERSION_CODE/VERSION_NAME so every push installs as an update.
-        // Local builds use the same formula as .github/workflows/release.yml (100 + commit count,
+        // Local builds use the same formula as .github/workflows/release-android.yml (100 + commit count,
         // "<base>-osama.<count>") so they never show up as an old v1.5.4 / versionCode 11 build.
         val commitCount = getGitCommitCount()
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: commitCount?.let { 100 + it } ?: 11

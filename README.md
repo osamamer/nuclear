@@ -20,6 +20,11 @@
   
 </div>
 
+## Repository layout
+
+- The repository root is the Nuclear desktop player, based on [nukeop/nuclear](https://github.com/nukeop/nuclear) and licensed under [AGPL-3.0](LICENSE).
+- [`android/`](android) is Nuclear for Android, based on work by [Akshay Kumar](https://github.com/Akshay-86) and licensed under [MIT](android/LICENSE).
+
 ## Screenshots
 
 <p align="center">
