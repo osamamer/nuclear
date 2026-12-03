@@ -1,0 +1,76 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Checkbox > (Snapshot) renders unchecked, checked and disabled 1`] = `
+<DocumentFragment>
+  <button
+    aria-checked="false"
+    class="group focus-visible:ring-ring inline-flex cursor-pointer items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
+    role="checkbox"
+    type="button"
+  >
+    Unchecked
+    <span
+      class="border-border flex size-5 shrink-0 items-center justify-center rounded-sm border-(length:--border-width) transition-colors surface-input group-hover:border-primary/40"
+    />
+  </button>
+  <button
+    aria-checked="true"
+    class="group focus-visible:ring-ring inline-flex cursor-pointer items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
+    role="checkbox"
+    type="button"
+  >
+    Checked
+    <span
+      class="border-border flex size-5 shrink-0 items-center justify-center rounded-sm border-(length:--border-width) transition-colors bg-primary text-primary-foreground"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-check"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="3"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M20 6 9 17l-5-5"
+        />
+      </svg>
+    </span>
+  </button>
+  <button
+    aria-checked="true"
+    class="group focus-visible:ring-ring inline-flex cursor-pointer items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
+    disabled=""
+    role="checkbox"
+    type="button"
+  >
+    Disabled
+    <span
+      class="border-border flex size-5 shrink-0 items-center justify-center rounded-sm border-(length:--border-width) transition-colors bg-primary text-primary-foreground"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-check"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="3"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M20 6 9 17l-5-5"
+        />
+      </svg>
+    </span>
+  </button>
+</DocumentFragment>
+`;

@@ -406,6 +406,28 @@ describe('useQueueStore', () => {
       expect(useQueueStore.getState().currentIndex).toBe(1);
     });
 
+    it('goToPrevious restarts the song first, then goes back', () => {
+      useQueueStore.setState({ currentIndex: 2 });
+      useSoundStore.setState({ seek: 60 });
+
+      useQueueStore.getState().goToPrevious();
+      expect(useQueueStore.getState().currentIndex).toBe(2);
+      expect(useSoundStore.getState().seek).toBe(0);
+
+      useQueueStore.getState().goToPrevious();
+      expect(useQueueStore.getState().currentIndex).toBe(1);
+    });
+
+    it('goToPrevious goes back later in a song that was already restarted', () => {
+      useQueueStore.setState({ currentIndex: 2 });
+      useSoundStore.setState({ seek: 60 });
+      useQueueStore.getState().goToPrevious();
+      useSoundStore.setState({ seek: 45 });
+
+      useQueueStore.getState().goToPrevious();
+      expect(useQueueStore.getState().currentIndex).toBe(1);
+    });
+
     it('goToPrevious stops at start of queue', () => {
       useQueueStore.getState().goToPrevious('automatic');
       expect(useQueueStore.getState().currentIndex).toBe(0);
@@ -654,6 +676,10 @@ describe('useQueueStore', () => {
     it('applies the same countdown to previous, direct selection, and Play now', () => {
       useQueueStore.setState({ currentIndex: 1 });
       useSoundStore.getState().play();
+      advanceSeconds(20);
+
+      useQueueStore.getState().goToPrevious();
+      expect(useSoundStore.getState().seek).toBe(0);
 
       useQueueStore.getState().goToPrevious();
       useQueueStore.getState().goToIndex(2);

@@ -33,6 +33,7 @@ import {
 } from '@nuclearplayer/ui';
 
 import { ConnectedPlayerBar } from '../components/ConnectedPlayerBar';
+import { ConnectedPlaylistPicker } from '../components/ConnectedPlaylistPicker';
 import {
   ConnectedQueuePanel,
   QueueHeaderActions,
@@ -305,6 +306,7 @@ const RootComponent = () => {
       <ConnectedPlayerBar />
       <ConnectedSkipCountdownBubbles />
       <ConnectedVersionPicker />
+      <ConnectedPlaylistPicker />
       <Toaster />
       {!isLight && <ConnectedSettingsModal />}
       <DevTools />

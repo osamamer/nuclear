@@ -12,12 +12,12 @@ import { FC, ReactNode } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork, Track } from '@nuclearplayer/model';
-import { Input, TrackContextMenu } from '@nuclearplayer/ui';
+import { TrackContextMenu } from '@nuclearplayer/ui';
 
-import { usePlaylistSubmenu } from '../hooks/usePlaylistSubmenu';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { playbackManager } from '../services/playback';
 import { trackPreferenceId, useAccountStore } from '../stores/accountStore';
+import { usePlaylistPickerStore } from '../stores/playlistPickerStore';
 import { useVersionPickerStore } from '../stores/versionPickerStore';
 
 type ConnectedTrackContextMenuProps = {
@@ -42,7 +42,7 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
   const { t } = useTranslation('track');
   const { t: tPlaylists } = useTranslation('playlists');
   const trackActions = useTrackActions();
-  const playlistSubmenu = usePlaylistSubmenu();
+  const openPlaylistPicker = usePlaylistPickerStore((state) => state.open);
   const openVersionPicker = useVersionPickerStore((state) => state.open);
 
   const mainArtist = track.artists[0]?.name ?? '';
@@ -121,40 +121,13 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
               : t('actions.notInterested')}
           </TrackContextMenu.Action>
         )}
-        {playlistSubmenu.hasPlaylists && (
-          <TrackContextMenu.Submenu>
-            <TrackContextMenu.Submenu.Trigger
-              icon={<ListMusicIcon size={16} />}
-            >
-              {tPlaylists('addToPlaylist')}
-            </TrackContextMenu.Submenu.Trigger>
-            <TrackContextMenu.Submenu.Content>
-              {playlistSubmenu.showFilter && (
-                <div onKeyDown={(event) => event.stopPropagation()}>
-                  <Input
-                    size="sm"
-                    variant="borderless"
-                    placeholder={tPlaylists('filterPlaylists')}
-                    value={playlistSubmenu.filterText}
-                    onChange={(event) =>
-                      playlistSubmenu.setFilterText(event.target.value)
-                    }
-                    data-testid="playlist-filter-input"
-                  />
-                </div>
-              )}
-              {playlistSubmenu.playlists.map((entry) => (
-                <TrackContextMenu.Action
-                  key={entry.id}
-                  onClick={() => playlistSubmenu.addTracks(entry.id, [track])}
-                  data-testid="playlist-submenu-item"
-                >
-                  {entry.name}
-                </TrackContextMenu.Action>
-              ))}
-            </TrackContextMenu.Submenu.Content>
-          </TrackContextMenu.Submenu>
-        )}
+        <TrackContextMenu.Action
+          icon={<ListMusicIcon size={16} />}
+          onClick={() => openPlaylistPicker(track)}
+          data-testid="add-to-playlist-action"
+        >
+          {tPlaylists('addToPlaylist')}
+        </TrackContextMenu.Action>
         {onRemoveFromPlaylist && (
           <TrackContextMenu.Action
             icon={<Trash2 size={16} />}

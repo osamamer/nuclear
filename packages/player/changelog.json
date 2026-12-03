@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "The previous button restarts the song on the first press, then goes back in the queue.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Add a song to several playlists at once. Choose \"Add to playlist\" from a song's menu, search your playlists, tick the ones you want and press Done. Untick a playlist to remove the song from it.",
+    "type": "feature",
+    "contributors": ["osamamer"],
+    "tags": [{ "label": "Playlists", "color": "green" }]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Search shows tracks, artists, albums and playlists together, with filters to focus on one category.",
     "type": "improvement",
     "contributors": ["osamamer"]

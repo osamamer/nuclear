@@ -78,6 +78,10 @@ export const rewindGate = {
     resetBudgets();
   },
 
+  hasRewindLeft(): boolean {
+    return rewindsUsed < REWINDS_PER_TRACK;
+  },
+
   check(currentPositionMs: number, targetPositionMs: number): RewindDecision {
     const deltaMs = targetPositionMs - currentPositionMs;
     if (!Number.isFinite(deltaMs)) {

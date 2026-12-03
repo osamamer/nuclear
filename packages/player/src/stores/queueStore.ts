@@ -29,6 +29,7 @@ import { useSkipFeedbackStore } from './skipFeedbackStore';
 import { useSoundStore } from './soundStore';
 
 const QUEUE_FILE = 'queue.json';
+const RESTART_THRESHOLD_SECONDS = 3;
 const store = new LazyStore(QUEUE_FILE);
 const visitedItemIds: string[] = [];
 let visitedIndex = -1;
@@ -239,6 +240,10 @@ const isLeavingCurrentTrackRefused = (
     secondsToMs(duration),
   );
 };
+
+const shouldRestartBeforeGoingBack = (): boolean =>
+  useSoundStore.getState().seek > RESTART_THRESHOLD_SECONDS &&
+  rewindGate.hasRewindLeft();
 
 const saveToDisk = async (): Promise<void> => {
   try {
@@ -683,6 +688,10 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   goToPrevious: withPersistence((reason: 'manual' | 'automatic' = 'manual') => {
     const state = get();
+    if (reason === 'manual' && shouldRestartBeforeGoingBack()) {
+      useSoundStore.getState().seekTo(0);
+      return;
+    }
     const shuffled = getSetting('core.playback.shuffle') === true;
     const visited = shuffled ? findVisitedTrack(state, -1) : undefined;
     const previousIndex =

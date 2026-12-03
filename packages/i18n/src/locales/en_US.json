@@ -447,6 +447,20 @@
       "reverse": "Reverse playlist order"
     },
     "addToPlaylist": "Add to playlist",
+    "picker": {
+      "search": "Find a playlist",
+      "newPlaylist": "New playlist",
+      "create": "Create",
+      "done": "Done",
+      "songCount_one": "{{count}} song",
+      "songCount_other": "{{count}} songs",
+      "empty": "No playlists yet. Create one to save this song.",
+      "added_one": "Added to {{count}} playlist",
+      "added_other": "Added to {{count}} playlists",
+      "removed_one": "Removed from {{count}} playlist",
+      "removed_other": "Removed from {{count}} playlists",
+      "error": "Couldn't update your playlists"
+    },
     "filterPlaylists": "Filter playlists...",
     "sortBy": {
       "recentlyPlayed": "Recently played",
