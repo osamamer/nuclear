@@ -8,6 +8,11 @@ import { providersHost } from '../../services/providersHost';
 import { useStartupStore } from '../../stores/startupStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { GIANT_STEPS, GIANT_STEPS_REF } from '../../test/fixtures/albums';
+import {
+  PROLIFIC_ALBUMS,
+  PROLIFIC_TOP_TRACKS,
+  prolificAlbum,
+} from '../../test/fixtures/discography';
 import { SearchWrapper } from '../Search/Search.test-wrapper';
 
 const user = userEvent.setup();
@@ -61,6 +66,12 @@ export const ArtistWrapper = {
     get heading() {
       return screen.getByRole('heading', { name: /popular tracks/i });
     },
+    get rows() {
+      return screen.getAllByTestId('track-row');
+    },
+    async toggle() {
+      await user.click(screen.getByTestId('toggle-popular-tracks'));
+    },
     get table() {
       return screen.queryByRole('table');
     },
@@ -94,7 +105,33 @@ export const ArtistWrapper = {
     },
   },
 
+  discography: {
+    async open() {
+      await user.click(await screen.findByTestId('show-discography'));
+      await screen.findByTestId('discography-view');
+    },
+    async findYears() {
+      const sections = await screen.findAllByTestId('discography-year');
+      return sections.map((section) => ({
+        year: within(section).getByRole('heading').textContent,
+        albums: within(section)
+          .getAllByTestId('card-title')
+          .map((title) => title.textContent),
+      }));
+    },
+    async showNewestFirst() {
+      await user.click(screen.getByText('Newest first'));
+    },
+  },
+
   fixtures: {
+    prolificProvider() {
+      return MetadataProviderBuilder.bioStyleProvider()
+        .withFetchArtistAlbums(async () => PROLIFIC_ALBUMS)
+        .withFetchArtistTopTracks(async () => PROLIFIC_TOP_TRACKS)
+        .withAlbumMetadataCapabilities(['albumDetails'])
+        .withFetchAlbumDetails(async (albumId) => prolificAlbum(albumId));
+    },
     albumsProvider() {
       return MetadataProviderBuilder.bioStyleProvider()
         .withFetchArtistAlbums(async () => [GIANT_STEPS_REF])
@@ -113,6 +150,15 @@ export const ArtistWrapper = {
     return {
       respond: () => response.resolve(GIANT_STEPS),
     };
+  },
+
+  essentials: {
+    async findTitles() {
+      const section = await screen.findByTestId('artist-essential-albums');
+      return within(section)
+        .getAllByTestId('card-title')
+        .map((title) => title.textContent);
+    },
   },
 
   albums: {

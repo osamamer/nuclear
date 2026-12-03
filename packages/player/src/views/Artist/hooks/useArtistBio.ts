@@ -1,13 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { ArtistBio } from '@nuclearplayer/model';
+import { artistBioQuery } from '../../../queries/artistBio';
 
-import { metadataHost } from '../../../services/metadataHost';
-
-export const useArtistBio = (providerId: string, artistId: string) => {
-  return useQuery<ArtistBio>({
-    queryKey: ['artist-bio', providerId, artistId],
-    queryFn: () => metadataHost.fetchArtistBio(artistId, providerId),
-    enabled: Boolean(providerId && artistId),
-  });
-};
+export const useArtistBio = (providerId: string, artistId: string) =>
+  useQuery(artistBioQuery(providerId, artistId));

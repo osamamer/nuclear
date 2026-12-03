@@ -18,6 +18,7 @@ type CardActionsProps = {
   labels?: CardLabels;
   isLoading?: boolean;
   menuButtonRef?: Ref<HTMLButtonElement>;
+  revealOnHover?: boolean;
 };
 
 export const CardActions: FC<CardActionsProps> = ({
@@ -26,8 +27,17 @@ export const CardActions: FC<CardActionsProps> = ({
   labels,
   isLoading = false,
   menuButtonRef,
+  revealOnHover = false,
 }) => (
-  <div className="group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y pointer-events-none absolute inset-0 border-(length:--border-width) border-transparent p-2 transition-all">
+  <div
+    className={cn(
+      'group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y pointer-events-none absolute inset-0 border-(length:--border-width) border-transparent p-2 transition-all',
+      {
+        'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100':
+          revealOnHover && !isLoading,
+      },
+    )}
+  >
     <div className="relative aspect-square">
       <div className="absolute inset-(--border-width) overflow-hidden rounded-[calc(var(--radius-md)-var(--border-width))]">
         <motion.div

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import type { ArtistRef, Track } from '@nuclearplayer/model';
 
@@ -24,15 +29,21 @@ const RABBIT_HOLE_STALE_MS = 30 * 60 * 1000;
 const RADAR_STALE_MS = 6 * 60 * 60 * 1000;
 const EMPTY_ARTIST: ArtistRef = { name: '', source: { provider: '', id: '' } };
 
-export const useTasteProfile = () => {
-  const playlistsLoaded = usePlaylistStore((state) => state.loaded);
-  const favoritesLoaded = useFavoritesStore((state) => state.loaded);
-
-  return useQuery({
+export const tasteProfileQuery = (
+  playlistsLoaded: boolean,
+  favoritesLoaded: boolean,
+) =>
+  queryOptions({
     queryKey: ['discover', 'taste', playlistsLoaded, favoritesLoaded],
     queryFn: buildTasteProfile,
     staleTime: TASTE_STALE_MS,
   });
+
+export const useTasteProfile = () => {
+  const playlistsLoaded = usePlaylistStore((state) => state.loaded);
+  const favoritesLoaded = useFavoritesStore((state) => state.loaded);
+
+  return useQuery(tasteProfileQuery(playlistsLoaded, favoritesLoaded));
 };
 
 export const useDiscoverPicks = (profile: TasteProfile | undefined) => {

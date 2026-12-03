@@ -159,6 +159,24 @@ export const DashboardWrapper = {
     },
   },
 
+  explore: {
+    async find() {
+      return screen.findByTestId('dashboard-explore');
+    },
+    async findTitles() {
+      const titles = await screen.findAllByTestId('explore-card-title');
+      return titles.map((title) => title.textContent);
+    },
+    get reasons() {
+      return screen
+        .getAllByTestId('explore-card-reason')
+        .map((reason) => reason.textContent);
+    },
+    async refresh() {
+      await userEvent.click(screen.getByTestId('explore-refresh'));
+    },
+  },
+
   emptyStateAction: {
     get element() {
       return screen.queryByTestId('dashboard-empty-state-action');

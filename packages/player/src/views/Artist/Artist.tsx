@@ -1,11 +1,16 @@
 import { useParams } from '@tanstack/react-router';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 
-import type { MetadataProvider } from '@nuclearplayer/plugin-sdk';
 import { ScrollableArea } from '@nuclearplayer/ui';
 
-import { providersHost } from '../../services/providersHost';
-import { ARTIST_WIDGETS, groupWidgets } from './artistWidgets';
+import { ArtistAbout } from './components/ArtistAbout';
+import { ArtistBioHeader } from './components/ArtistBioHeader';
+import { ArtistEssentialAlbums } from './components/ArtistEssentialAlbums';
+import { ArtistPlaylistsGrid } from './components/ArtistPlaylistsGrid';
+import { ArtistPopularTracks } from './components/ArtistPopularTracks';
+import { ArtistSimilarArtists } from './components/ArtistSimilarArtists';
+import { ArtistSocialHeader } from './components/ArtistSocialHeader';
+import { useArtistCapabilities } from './hooks/useArtistCapabilities';
 
 type ArtistProps = Record<string, never>;
 
@@ -13,46 +18,41 @@ export const Artist: FC<ArtistProps> = () => {
   const { providerId, artistId } = useParams({
     from: '/artist/$providerId/$artistId',
   });
-
-  const provider = useMemo(() => {
-    return providersHost.get<MetadataProvider>(providerId, 'metadata');
-  }, [providerId]);
-
-  const capabilities = new Set(provider?.artistMetadataCapabilities ?? []);
-
-  const activeWidgets = ARTIST_WIDGETS.filter((widget) =>
-    capabilities.has(widget.capability),
-  );
-
-  const widgetGroups = groupWidgets(activeWidgets);
+  const capabilities = useArtistCapabilities(providerId);
+  const hasBio = capabilities.has('artistBio');
+  const widgetProps = { providerId, artistId };
 
   return (
-    <ScrollableArea className="surface-background">
-      {widgetGroups.map((group) => {
-        if (group.entries.length === 1) {
-          const SingleWidget = group.entries[0].component;
-          return (
-            <SingleWidget
-              key={group.key}
-              providerId={providerId}
-              artistId={artistId}
-            />
-          );
-        }
-
-        return (
-          <div
-            key={group.key}
-            className="mx-4 mb-4 flex flex-col gap-4 md:flex-row"
-          >
-            {group.entries.map(({ capability, component: Widget, width }) => (
-              <div key={capability} className={width}>
-                <Widget providerId={providerId} artistId={artistId} />
+    <ScrollableArea
+      key={`${providerId}/${artistId}`}
+      className="surface-background"
+      data-testid="artist-view"
+    >
+      {hasBio && <ArtistBioHeader {...widgetProps} />}
+      {!hasBio && capabilities.has('artistSocialStats') && (
+        <ArtistSocialHeader {...widgetProps} />
+      )}
+      <div className="flex flex-col gap-10 px-6 pt-2 pb-10">
+        {(hasBio || capabilities.has('artistTopTracks')) && (
+          <div className="flex flex-col gap-8 lg:flex-row">
+            {capabilities.has('artistTopTracks') && (
+              <div className="min-w-0 flex-1">
+                <ArtistPopularTracks {...widgetProps} />
               </div>
-            ))}
+            )}
+            {hasBio && <ArtistAbout {...widgetProps} />}
           </div>
-        );
-      })}
+        )}
+        {capabilities.has('artistAlbums') && (
+          <ArtistEssentialAlbums {...widgetProps} />
+        )}
+        {capabilities.has('artistRelatedArtists') && (
+          <ArtistSimilarArtists {...widgetProps} />
+        )}
+        {capabilities.has('artistPlaylists') && (
+          <ArtistPlaylistsGrid {...widgetProps} />
+        )}
+      </div>
     </ScrollableArea>
   );
 };

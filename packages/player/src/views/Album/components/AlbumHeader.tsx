@@ -1,13 +1,14 @@
-import { Link } from '@tanstack/react-router';
-import { FC } from 'react';
+import { Disc3 } from 'lucide-react';
+import { FC, useMemo } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import { pickArtwork } from '@nuclearplayer/model';
-import { StatChip } from '@nuclearplayer/ui';
+import { ArtistLinks, DetailHero, formatTimeMillis } from '@nuclearplayer/ui';
 
 import { ConnectedFavoriteButton } from '../../../components/ConnectedFavoriteButton';
-import { useAlbumDetails } from '../../../queries/albumDetails';
-import { AlbumHeaderSkeleton } from './AlbumHeaderSkeleton';
+import { DetailActions } from '../../../components/DetailActions';
+import { useSongNavigation } from '../../../hooks/useSongNavigation';
+import { albumToTracks, useAlbumDetails } from '../../../queries/albumDetails';
 
 type AlbumHeaderProps = {
   providerId: string;
@@ -16,14 +17,16 @@ type AlbumHeaderProps = {
 
 export const AlbumHeader: FC<AlbumHeaderProps> = ({ providerId, albumId }) => {
   const { t } = useTranslation('album');
+  const { openArtist } = useSongNavigation();
   const {
     data: album,
     isLoading,
     isError,
   } = useAlbumDetails(providerId, albumId);
+  const tracks = useMemo(() => (album ? albumToTracks(album) : []), [album]);
 
   if (isLoading) {
-    return <AlbumHeaderSkeleton />;
+    return <DetailHero.Skeleton data-testid="album-header-skeleton" />;
   }
 
   if (isError) {
@@ -38,61 +41,67 @@ export const AlbumHeader: FC<AlbumHeaderProps> = ({ providerId, albumId }) => {
     return null;
   }
 
-  const cover = pickArtwork(album.artwork, 'cover', 600);
   const releaseYear = album.releaseDate
-    ? new Date(album.releaseDate.dateIso).getFullYear()
+    ? new Date(album.releaseDate.dateIso).getUTCFullYear()
     : undefined;
-  const trackCount = album.tracks?.length ?? 0;
+  const totalDurationMs = tracks.reduce(
+    (total, track) => total + (track.durationMs ?? 0),
+    0,
+  );
+  const facts = [
+    releaseYear,
+    t('songs', { count: tracks.length }),
+    totalDurationMs > 0 && formatTimeMillis(totalDurationMs),
+  ].filter(Boolean);
 
   return (
-    <div className="border-border surface-card shadow-shadow relative mx-6 mt-6 flex flex-col gap-6 rounded-md border-(length:--border-width) p-6 md:flex-row">
-      <ConnectedFavoriteButton
-        type="album"
-        source={{ provider: providerId, id: albumId }}
-        data={{ title: album.title, artwork: album.artwork }}
-        className="bg-background border-border absolute top-4 right-4 z-10 rounded-md border-(length:--border-width)"
-        data-testid="album-favorite-button"
-      />
-      {cover && (
-        <img
-          src={cover.url}
-          alt={album.title}
-          className="border-border shadow-shadow h-60 w-60 rounded-md border-(length:--border-width) object-cover select-none"
-        />
-      )}
-
-      <div className="flex flex-1 flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-heading text-5xl font-extrabold tracking-tight">
-            {album.title}
-          </h1>
-          <div className="text-card-foreground/60 block text-lg">
-            by{' '}
-            {album.artists.map((artist, index) => (
-              <span key={artist.name}>
-                {index > 0 && ', '}
-                {artist.source && (
-                  <Link
-                    to="/artist/$providerId/$artistId"
-                    params={{ providerId, artistId: artist.source.id }}
-                    className="text-card-foreground hover:underline"
-                  >
-                    {artist.name}
-                  </Link>
-                )}
+    <DetailHero
+      data-testid="album-header"
+      eyebrow={t('title')}
+      title={album.title}
+      artworkUrl={pickArtwork(album.artwork, 'cover', 600)?.url}
+      backdropUrl={pickArtwork(album.artwork, 'cover', 300)?.url}
+      placeholder={<Disc3 size={72} className="text-foreground/30" />}
+      meta={
+        <>
+          <div className="flex flex-wrap items-center gap-x-2 text-sm">
+            <ArtistLinks
+              className="font-bold"
+              artists={album.artists}
+              onArtistClick={openArtist}
+            />
+            {facts.map((fact) => (
+              <span key={String(fact)} className="text-foreground/70">
+                · {fact}
               </span>
             ))}
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
           {album.genres && album.genres.length > 0 && (
-            <StatChip value={album.genres.join(', ')} label={t('genre')} />
+            <div className="flex flex-wrap gap-2">
+              {album.genres.map((genre) => (
+                <span
+                  key={genre}
+                  className="bg-foreground/10 rounded-full px-3 py-1 text-xs font-semibold"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
           )}
-          {releaseYear && <StatChip value={releaseYear} label={t('year')} />}
-          <StatChip value={trackCount} label={t('tracks')} />
-        </div>
-      </div>
-    </div>
+        </>
+      }
+      actions={
+        <>
+          <DetailActions tracks={tracks} />
+          <ConnectedFavoriteButton
+            type="album"
+            source={{ provider: providerId, id: albumId }}
+            data={{ title: album.title, artwork: album.artwork }}
+            className="rounded-full"
+            data-testid="album-favorite-button"
+          />
+        </>
+      }
+    />
   );
 };

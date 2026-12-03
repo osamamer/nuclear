@@ -1,6 +1,24 @@
 [
   {
     "date": "2026-12-03T00:00",
+    "description": "Artist and album pages have a new look, with artwork-tinted headers, big play and shuffle buttons, numbered tracks, an About card and more albums to jump to.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Artist pages lead with a few essential albums. Select Show everything to browse the rest by year, oldest or newest first.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
+    "description": "Explore is back on the dashboard, with no dashboard plugin needed. It suggests songs you haven't played, based on your listening history, and skips the artists you already have on repeat.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-03T00:00",
     "description": "Search shows tracks, artists, albums and playlists together, with filters to focus on one category.",
     "type": "improvement",
     "contributors": ["osamamer"]

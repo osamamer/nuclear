@@ -125,6 +125,65 @@ describe('Artist view', () => {
       expect(ArtistWrapper.albums.cards).toHaveLength(0);
     });
 
+    describe('with a long discography', () => {
+      beforeEach(() => {
+        providersHost.clear();
+        providersHost.register(
+          ArtistWrapper.fixtures.prolificProvider().build(),
+        );
+      });
+
+      it('shows only the essentials, leading with albums that hold popular tracks', async () => {
+        await ArtistWrapper.mount('The Beatles');
+
+        expect(await ArtistWrapper.essentials.findTitles()).toEqual([
+          'Rubber Soul',
+          'Album 1999',
+          'Album 1998',
+          'Album 1997',
+          'Album 1996',
+          'Album 1995',
+        ]);
+      });
+
+      it('shows everything in chronological order on request', async () => {
+        await ArtistWrapper.mount('The Beatles');
+        await ArtistWrapper.discography.open();
+
+        const years = await ArtistWrapper.discography.findYears();
+        expect(years.map(({ year }) => year)).toEqual([
+          '1965',
+          '1992',
+          '1993',
+          '1994',
+          '1995',
+          '1996',
+          '1997',
+          '1998',
+          '1999',
+          '2000',
+        ]);
+        expect(years[0].albums).toEqual(['Rubber Soul']);
+
+        await ArtistWrapper.discography.showNewestFirst();
+        expect((await ArtistWrapper.discography.findYears())[0]).toEqual({
+          year: '2000',
+          albums: ['Greatest Hits'],
+        });
+      });
+
+      it('expands and collapses popular tracks', async () => {
+        await ArtistWrapper.mount('The Beatles');
+        await ArtistWrapper.essentials.findTitles();
+
+        expect(ArtistWrapper.popularTracks.rows).toHaveLength(5);
+        await ArtistWrapper.popularTracks.toggle();
+        expect(ArtistWrapper.popularTracks.rows).toHaveLength(7);
+        await ArtistWrapper.popularTracks.toggle();
+        expect(ArtistWrapper.popularTracks.rows).toHaveLength(5);
+      });
+    });
+
     describe('without opening an album', () => {
       const existingTrack = createTrack('Existing Track');
 

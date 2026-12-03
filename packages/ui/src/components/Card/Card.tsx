@@ -21,6 +21,7 @@ type CardProps = {
   isLoading?: boolean;
   imageReveal?: boolean;
   menuOnContextClick?: boolean;
+  actionsOnHover?: boolean;
 };
 
 const CardBase: FC<CardProps> = ({
@@ -36,6 +37,7 @@ const CardBase: FC<CardProps> = ({
   isLoading,
   imageReveal = true,
   menuOnContextClick = false,
+  actionsOnHover = false,
 }) => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -115,6 +117,7 @@ const CardBase: FC<CardProps> = ({
           menuItems={menuItems}
           labels={labels}
           isLoading={isLoading}
+          revealOnHover={actionsOnHover}
           menuButtonRef={menuOnContextClick ? menuButtonRef : undefined}
         />
       )}

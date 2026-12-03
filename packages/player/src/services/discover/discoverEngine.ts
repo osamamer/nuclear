@@ -100,7 +100,7 @@ export const mapWithConcurrency = async <TInput, TOutput>(
   return results;
 };
 
-const weightedSample = <T>(
+export const weightedSample = <T>(
   items: T[],
   weightOf: (item: T) => number,
   count: number,
@@ -156,7 +156,7 @@ export const resolveArtist = async (
   }
 };
 
-const fetchRelated = async (
+export const fetchRelated = async (
   seed: TasteArtist,
   providerId: string,
 ): Promise<{ seed: TasteArtist; related: ArtistRef[] }> => {

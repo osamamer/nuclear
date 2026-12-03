@@ -26,6 +26,7 @@ import { Route as AlbumProviderIdAlbumIdRouteImport } from './routes/album/$prov
 import { Route as ArtistProviderIdArtistIdRouteImport } from './routes/artist/$providerId/$artistId'
 import { Route as PlaylistsImportProviderIdRouteImport } from './routes/playlists/import.$providerId'
 import { Route as SongProviderIdTrackIdRouteImport } from './routes/song/$providerId/$trackId'
+import { Route as ArtistProviderIdArtistIdDiscographyRouteImport } from './routes/artist/$providerId/$artistId_.discography'
 import { Route as PluginPluginIdViewIdSplatRouteImport } from './routes/plugin/$pluginId/$viewId/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -115,6 +116,12 @@ const SongProviderIdTrackIdRoute = SongProviderIdTrackIdRouteImport.update({
   path: '/song/$providerId/$trackId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtistProviderIdArtistIdDiscographyRoute =
+  ArtistProviderIdArtistIdDiscographyRouteImport.update({
+    id: '/artist/$providerId/$artistId_/discography',
+    path: '/artist/$providerId/$artistId/discography',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PluginPluginIdViewIdSplatRoute =
   PluginPluginIdViewIdSplatRouteImport.update({
     id: '/plugin/$pluginId/$viewId/$',
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/artist/$providerId/$artistId': typeof ArtistProviderIdArtistIdRoute
   '/playlists/import/$providerId': typeof PlaylistsImportProviderIdRoute
   '/song/$providerId/$trackId': typeof SongProviderIdTrackIdRoute
+  '/artist/$providerId/$artistId/discography': typeof ArtistProviderIdArtistIdDiscographyRoute
   '/plugin/$pluginId/$viewId/$': typeof PluginPluginIdViewIdSplatRoute
 }
 export interface FileRoutesByTo {
@@ -160,6 +168,7 @@ export interface FileRoutesByTo {
   '/artist/$providerId/$artistId': typeof ArtistProviderIdArtistIdRoute
   '/playlists/import/$providerId': typeof PlaylistsImportProviderIdRoute
   '/song/$providerId/$trackId': typeof SongProviderIdTrackIdRoute
+  '/artist/$providerId/$artistId/discography': typeof ArtistProviderIdArtistIdDiscographyRoute
   '/plugin/$pluginId/$viewId/$': typeof PluginPluginIdViewIdSplatRoute
 }
 export interface FileRoutesById {
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/artist/$providerId/$artistId': typeof ArtistProviderIdArtistIdRoute
   '/playlists/import/$providerId': typeof PlaylistsImportProviderIdRoute
   '/song/$providerId/$trackId': typeof SongProviderIdTrackIdRoute
+  '/artist/$providerId/$artistId_/discography': typeof ArtistProviderIdArtistIdDiscographyRoute
   '/plugin/$pluginId/$viewId/$': typeof PluginPluginIdViewIdSplatRoute
 }
 export interface FileRouteTypes {
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/artist/$providerId/$artistId'
     | '/playlists/import/$providerId'
     | '/song/$providerId/$trackId'
+    | '/artist/$providerId/$artistId/discography'
     | '/plugin/$pluginId/$viewId/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/artist/$providerId/$artistId'
     | '/playlists/import/$providerId'
     | '/song/$providerId/$trackId'
+    | '/artist/$providerId/$artistId/discography'
     | '/plugin/$pluginId/$viewId/$'
   id:
     | '__root__'
@@ -243,6 +255,7 @@ export interface FileRouteTypes {
     | '/artist/$providerId/$artistId'
     | '/playlists/import/$providerId'
     | '/song/$providerId/$trackId'
+    | '/artist/$providerId/$artistId_/discography'
     | '/plugin/$pluginId/$viewId/$'
   fileRoutesById: FileRoutesById
 }
@@ -264,6 +277,7 @@ export interface RootRouteChildren {
   ArtistProviderIdArtistIdRoute: typeof ArtistProviderIdArtistIdRoute
   PlaylistsImportProviderIdRoute: typeof PlaylistsImportProviderIdRoute
   SongProviderIdTrackIdRoute: typeof SongProviderIdTrackIdRoute
+  ArtistProviderIdArtistIdDiscographyRoute: typeof ArtistProviderIdArtistIdDiscographyRoute
   PluginPluginIdViewIdSplatRoute: typeof PluginPluginIdViewIdSplatRoute
 }
 
@@ -388,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SongProviderIdTrackIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artist/$providerId/$artistId_/discography': {
+      id: '/artist/$providerId/$artistId_/discography'
+      path: '/artist/$providerId/$artistId/discography'
+      fullPath: '/artist/$providerId/$artistId/discography'
+      preLoaderRoute: typeof ArtistProviderIdArtistIdDiscographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plugin/$pluginId/$viewId/$': {
       id: '/plugin/$pluginId/$viewId/$'
       path: '/plugin/$pluginId/$viewId/$'
@@ -416,6 +437,8 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistProviderIdArtistIdRoute: ArtistProviderIdArtistIdRoute,
   PlaylistsImportProviderIdRoute: PlaylistsImportProviderIdRoute,
   SongProviderIdTrackIdRoute: SongProviderIdTrackIdRoute,
+  ArtistProviderIdArtistIdDiscographyRoute:
+    ArtistProviderIdArtistIdDiscographyRoute,
   PluginPluginIdViewIdSplatRoute: PluginPluginIdViewIdSplatRoute,
 }
 export const routeTree = rootRouteImport
