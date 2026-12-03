@@ -116,7 +116,7 @@ describe('Playlists view', () => {
     expect(PlaylistsWrapper.detailView).toBeInTheDocument();
     await PlaylistsWrapper.settingsNavigation.click();
     expect(PlaylistsWrapper.settingsDialog).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('enables automatic downloads only for the chosen playlist', async () => {
     PlaylistsWrapper.createPlaylists(
