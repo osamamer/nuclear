@@ -27,3 +27,11 @@ export const bareTrack = (
     : undefined,
   source: { provider: 'discover', id: trackKey(artist, title) },
 });
+
+const VERSION_SUFFIX =
+  /\s+[-–—]\s+.*\b(remaster(ed)?|version|mix|remix|live|edit|mono|stereo|single|acoustic|demo)\b.*$/i;
+
+export const songKeysOf = (artists: string[], title: string): string[] => {
+  const baseTitle = title.replace(VERSION_SUFFIX, '');
+  return artists.map((artist) => trackKey(artist, baseTitle));
+};

@@ -22,7 +22,14 @@ export const AlbumTrackList: FC<AlbumTrackListProps> = ({
     isError,
   } = useAlbumDetails(providerId, albumId);
 
-  const tracks = useMemo(() => (album ? albumToTracks(album) : []), [album]);
+  const tracks = useMemo(
+    () =>
+      (album ? albumToTracks(album) : []).map((track, index) => ({
+        ...track,
+        trackNumber: track.trackNumber ?? index + 1,
+      })),
+    [album],
+  );
 
   if (isLoading) {
     return <TrackTable.Skeleton data-testid="album-tracks-skeleton" />;
@@ -48,8 +55,12 @@ export const AlbumTrackList: FC<AlbumTrackListProps> = ({
     <ConnectedTrackTable
       showSpotifyStreams
       tracks={tracks}
-      features={{ filterable: false, playAll: true, addAllToQueue: true }}
-      display={{ displayDuration: albumHasDuration }}
+      features={{ filterable: false }}
+      display={{
+        displayDuration: albumHasDuration,
+        displayPosition: true,
+        displayThumbnail: false,
+      }}
     />
   );
 };

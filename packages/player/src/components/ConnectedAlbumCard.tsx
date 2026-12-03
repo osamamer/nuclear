@@ -13,9 +13,17 @@ import { CardMenuItems } from './CardMenuItems';
 
 type ConnectedAlbumCardProps = {
   album: AlbumRef;
+  className?: string;
+  subtitle?: string;
+  actionsOnHover?: boolean;
 };
 
-export const ConnectedAlbumCard: FC<ConnectedAlbumCardProps> = ({ album }) => {
+export const ConnectedAlbumCard: FC<ConnectedAlbumCardProps> = ({
+  album,
+  className,
+  subtitle = album.artists?.map((artist) => artist.name).join(', '),
+  actionsOnHover,
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { provider, id } = album.source;
@@ -49,7 +57,9 @@ export const ConnectedAlbumCard: FC<ConnectedAlbumCardProps> = ({ album }) => {
   return (
     <Card
       title={album.title}
-      subtitle={album.artists?.map((artist) => artist.name).join(', ')}
+      subtitle={subtitle}
+      className={className}
+      actionsOnHover={actionsOnHover}
       src={pickArtwork(album.artwork, 'cover', 300)?.url}
       onClick={() => navigate({ to: `/album/${provider}/${id}` })}
       onPlay={play}

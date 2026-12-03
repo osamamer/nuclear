@@ -1,0 +1,193 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DetailHero > (Snapshot) renders a round hero 1`] = `
+<div>
+  <header
+    class="relative isolate w-full shrink-0"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-b-from-30% mask-b-to-100%"
+    >
+      <img
+        alt=""
+        class="size-full scale-125 object-cover opacity-45 blur-3xl saturate-150"
+        src="https://img/backdrop.jpg"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-6 px-6 pt-10 pb-6 md:flex-row md:items-end"
+    >
+      <div
+        class="border-border bg-muted flex size-48 shrink-0 items-center justify-center overflow-hidden border-(length:--border-width) shadow-2xl lg:size-60 rounded-full"
+      >
+        <img
+          alt="Doris Day"
+          class="size-full object-cover select-none"
+          src="https://img/avatar.jpg"
+        />
+      </div>
+      <div
+        class="flex min-w-0 flex-1 flex-col gap-3"
+      >
+        <h1
+          class="font-heading line-clamp-3 pb-1 text-5xl leading-none font-extrabold tracking-tight text-balance break-words lg:text-7xl"
+          dir="auto"
+        >
+          Doris Day
+        </h1>
+      </div>
+    </div>
+  </header>
+</div>
+`;
+
+exports[`DetailHero > (Snapshot) renders a square hero with every slot 1`] = `
+<div>
+  <header
+    class="relative isolate w-full shrink-0"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-b-from-30% mask-b-to-100%"
+    >
+      <img
+        alt=""
+        class="size-full scale-125 object-cover opacity-45 blur-3xl saturate-150"
+        src="https://img/cover.jpg"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-6 px-6 pt-10 pb-6 md:flex-row md:items-end"
+    >
+      <div
+        class="border-border bg-muted flex size-48 shrink-0 items-center justify-center overflow-hidden border-(length:--border-width) shadow-2xl lg:size-60 rounded-md"
+      >
+        <img
+          alt="Giant Steps"
+          class="size-full object-cover select-none"
+          src="https://img/cover.jpg"
+        />
+      </div>
+      <div
+        class="flex min-w-0 flex-1 flex-col gap-3"
+      >
+        <div
+          class="text-foreground/80 text-sm font-semibold"
+        >
+          Album
+        </div>
+        <h1
+          class="font-heading line-clamp-3 pb-1 text-5xl leading-none font-extrabold tracking-tight text-balance break-words lg:text-7xl"
+          dir="auto"
+        >
+          Giant Steps
+        </h1>
+        <span>
+          1960
+        </span>
+      </div>
+    </div>
+    <div
+      class="flex flex-wrap items-center gap-3 px-6 pb-6"
+    >
+      <button>
+        Play
+      </button>
+    </div>
+  </header>
+</div>
+`;
+
+exports[`DetailHero > (Snapshot) renders skeletons 1`] = `
+<div>
+  <div
+    class="w-full shrink-0"
+  >
+    <div
+      class="flex flex-col gap-6 px-6 pt-10 pb-6 md:flex-row md:items-end"
+    >
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-48 shrink-0 lg:size-60 rounded-md"
+        data-testid="skeleton"
+      />
+      <div
+        class="flex flex-1 flex-col gap-3"
+      >
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-4 w-20"
+          data-testid="skeleton"
+        />
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-16 w-2/3"
+          data-testid="skeleton"
+        />
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-4 w-1/3"
+          data-testid="skeleton"
+        />
+      </div>
+    </div>
+    <div
+      class="flex items-center gap-3 px-6 pb-6"
+    >
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-14 rounded-full"
+        data-testid="skeleton"
+      />
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-10 rounded-full"
+        data-testid="skeleton"
+      />
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-10 rounded-full"
+        data-testid="skeleton"
+      />
+    </div>
+  </div>
+  <div
+    class="w-full shrink-0"
+  >
+    <div
+      class="flex flex-col gap-6 px-6 pt-10 pb-6 md:flex-row md:items-end"
+    >
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-48 shrink-0 lg:size-60 rounded-full"
+        data-testid="skeleton"
+      />
+      <div
+        class="flex flex-1 flex-col gap-3"
+      >
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-4 w-20"
+          data-testid="skeleton"
+        />
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-16 w-2/3"
+          data-testid="skeleton"
+        />
+        <div
+          class="bg-muted border-border animate-pulse rounded-md border-(length:--border-width) h-4 w-1/3"
+          data-testid="skeleton"
+        />
+      </div>
+    </div>
+    <div
+      class="flex items-center gap-3 px-6 pb-6"
+    >
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-14 rounded-full"
+        data-testid="skeleton"
+      />
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-10 rounded-full"
+        data-testid="skeleton"
+      />
+      <div
+        class="bg-muted border-border animate-pulse border-(length:--border-width) size-10 rounded-full"
+        data-testid="skeleton"
+      />
+    </div>
+  </div>
+</div>
+`;

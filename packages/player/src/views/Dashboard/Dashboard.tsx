@@ -17,7 +17,9 @@ import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistArtwork } from '../Playlists/components/PlaylistArtwork';
 import { DashboardEmptyState } from './components/DashboardEmptyState';
 import { DashboardStartupSkeleton } from './components/DashboardStartupSkeleton';
+import { ExploreSection } from './components/ExploreSection';
 import { DASHBOARD_WIDGETS, DashboardWidgetEntry } from './dashboardWidgets';
+import { useExplore } from './hooks/useExplore';
 
 const DashboardContent: FC<{
   isStartingUp: boolean;
@@ -149,20 +151,17 @@ export const Dashboard: FC = () => {
     );
   }, [providers]);
 
+  const { data: explored } = useExplore();
+  const hasTaste = explored !== undefined && explored.status !== 'noTaste';
+  const showExplore =
+    !isStartingUp &&
+    (playlists.length > 0 || activeWidgets.length > 0 || hasTaste);
+
   return (
     <ViewShell data-testid="dashboard-view" title={t('home-title')}>
       <YourPlaylists playlists={playlists} />
-      {!isStartingUp && activeWidgets.length > 0 && (
-        <div className="mb-5 w-full">
-          <p className="text-foreground/45 mb-1 text-xs font-bold tracking-[0.2em] uppercase">
-            {t('discover-label')}
-          </p>
-          <h2 className="text-foreground text-2xl font-bold">
-            {t('discover-title')}
-          </h2>
-        </div>
-      )}
-      {(isStartingUp || activeWidgets.length > 0 || playlists.length === 0) && (
+      {showExplore && <ExploreSection />}
+      {(isStartingUp || activeWidgets.length > 0 || !showExplore) && (
         <DashboardContent
           isStartingUp={isStartingUp}
           activeWidgets={activeWidgets}
