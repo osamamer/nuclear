@@ -305,44 +305,10 @@ fun SettingsScreen(
                             onModeSelect = { viewModel.setThemeMode(it) }
                         )
                         HorizontalDivider(color = dividerColor)
-                        SettingsToggleItem(
-                            title = "Pure Black (AMOLED)",
-                            subtitle = "Pitch black background for battery saving on OLED screens",
-                            icon = Icons.Default.Contrast,
-                            checked = usePureBlack,
-                            isDarkMode = isDarkMode,
-                            accentColor = accentColor,
-                            onCheckedChange = { viewModel.setUsePureBlack(it) }
-                        )
-                        HorizontalDivider(color = dividerColor)
                         AccentColorPickerItem(
                             currentAccentId = accentColorId,
                             isDarkMode = isDarkMode,
                             onAccentSelect = { viewModel.setAccentColorId(it) }
-                        )
-                        HorizontalDivider(color = dividerColor)
-                        SettingsSelectorItem(
-                            title = "Interface Text Scaling",
-                            subtitle = "Adjust application text size",
-                            icon = Icons.Default.FormatSize,
-                            currentValue = when (fontScaleOption) {
-                                "small" -> "Small (0.9x)"
-                                "large" -> "Large (1.1x)"
-                                "extra_large" -> "Extra Large (1.2x)"
-                                else -> "Normal (1.0x)"
-                            },
-                            options = listOf("Small (0.9x)", "Normal (1.0x)", "Large (1.1x)", "Extra Large (1.2x)"),
-                            isDarkMode = isDarkMode,
-                            accentColor = accentColor,
-                            onSelect = {
-                                val key = when {
-                                    it.startsWith("Small") -> "small"
-                                    it.startsWith("Large") -> "large"
-                                    it.startsWith("Extra") -> "extra_large"
-                                    else -> "normal"
-                                }
-                                viewModel.setFontScaleOption(key)
-                            }
                         )
                         HorizontalDivider(color = dividerColor)
                         SettingsSelectorItem(
@@ -402,16 +368,6 @@ fun SettingsScreen(
                             isDarkMode = isDarkMode,
                             accentColor = accentColor,
                             onCheckedChange = { viewModel.setEnableLyrics(it) }
-                        )
-                        HorizontalDivider(color = dividerColor)
-                        SettingsToggleItem(
-                            title = "High Refresh Rate (120Hz)",
-                            subtitle = "Peak display refresh rate for ultra-smooth UI animations",
-                            icon = Icons.Default.Bolt,
-                            checked = highRefreshRate,
-                            isDarkMode = isDarkMode,
-                            accentColor = accentColor,
-                            onCheckedChange = { viewModel.setHighRefreshRate(it) }
                         )
                         HorizontalDivider(color = dividerColor)
                         SkipFrictionSlider(
@@ -545,45 +501,6 @@ fun SettingsScreen(
                 }
 
                 // ═══════════════════════════════════════════════════════════
-                // 4. SMART SKIP (SPONSORBLOCK)
-                // ═══════════════════════════════════════════════════════════
-                item {
-                    SettingsSectionHeader("Smart Skip (SponsorBlock)", accentColor)
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(cardCorner))
-                            .background(cardBg)
-                            .padding(vertical = 4.dp)
-                    ) {
-                        SettingsToggleItem(
-                            title = "Enable SponsorBlock",
-                            subtitle = "Skip sponsored segments, self-promos, and non-music filler",
-                            icon = Icons.Default.Shield,
-                            checked = enableSponsorBlock,
-                            isDarkMode = isDarkMode,
-                            accentColor = accentColor,
-                            onCheckedChange = { viewModel.setEnableSponsorBlock(it) }
-                        )
-
-                        AnimatedVisibility(visible = enableSponsorBlock) {
-                            Column(modifier = Modifier.padding(start = 16.dp)) {
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(title = "Skip Sponsor Segments", subtitle = "Paid brand sponsorships", icon = Icons.Default.Shield, checked = skipSponsor, isDarkMode = isDarkMode, accentColor = accentColor, onCheckedChange = { viewModel.setSkipSponsor(it) })
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(title = "Skip Self-Promotion", subtitle = "Channel promos & merch", icon = Icons.Default.Campaign, checked = skipSelfPromo, isDarkMode = isDarkMode, accentColor = accentColor, onCheckedChange = { viewModel.setSkipSelfPromo(it) })
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(title = "Skip Interaction Prompts", subtitle = "Subscribe & like reminders", icon = Icons.Default.ThumbUp, checked = skipInteraction, isDarkMode = isDarkMode, accentColor = accentColor, onCheckedChange = { viewModel.setSkipInteraction(it) })
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(title = "Skip Intros & Outros", subtitle = "Non-music intro/outro video clips", icon = Icons.Default.MusicNote, checked = skipIntroOutro, isDarkMode = isDarkMode, accentColor = accentColor, onCheckedChange = { viewModel.setSkipIntroOutro(it) })
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(title = "Skip Non-Music Filler", subtitle = "Interludes & off-topic dialogue", icon = Icons.Default.ChatBubble, checked = skipNonMusicOffTopic, isDarkMode = isDarkMode, accentColor = accentColor, onCheckedChange = { viewModel.setSkipNonMusicOffTopic(it) })
-                            }
-                        }
-                    }
-                }
-
-                // ═══════════════════════════════════════════════════════════
                 // 5. DOWNLOADS & OFFLINE STORAGE
                 // ═══════════════════════════════════════════════════════════
                 item {
@@ -631,7 +548,7 @@ fun SettingsScreen(
                 // 5. CLOUD BACKUP & PLAYLISTS
                 // ═══════════════════════════════════════════════════════════
                 item {
-                    SettingsSectionHeader("Cloud Backup & Playlists", accentColor)
+                    SettingsSectionHeader("Playlists", accentColor)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -639,152 +556,6 @@ fun SettingsScreen(
                             .background(cardBg)
                             .padding(vertical = 4.dp)
                     ) {
-                        // Google Drive Account Row
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor.copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(Icons.Default.CloudUpload, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
-                                }
-                                Column {
-                                    Text(
-                                        text = googleAccount?.displayName ?: googleAccountEmail ?: googleAccount?.email ?: "Google Drive",
-                                        color = textPrimary,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = if (!googleAccountEmail.isNullOrBlank() || googleAccount != null) "Cloud backup connected" else "Sign in to backup playlists",
-                                        color = textSub,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            if (!googleAccountEmail.isNullOrBlank() || googleAccount != null) {
-                                TextButton(onClick = { viewModel.signOutGoogle(context) }) {
-                                    Text("Sign Out", color = accentColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        val repo = GoogleDriveBackupRepository(context)
-                                        googleSignInLauncher.launch(repo.getSignInIntent(context))
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    Text("Sign In", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-
-                        // Google Drive Connected Options
-                        if (!googleAccountEmail.isNullOrBlank() || googleAccount != null) {
-                            HorizontalDivider(color = dividerColor)
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                val lastTimeStr = if (lastBackupTimestamp > 0) {
-                                    SimpleDateFormat("MMM dd • hh:mm a", Locale.getDefault()).format(Date(lastBackupTimestamp))
-                                } else "Never"
-                                val sizeStr = if (lastBackupSizeBytes > 0) {
-                                    val kb = lastBackupSizeBytes / 1024.0
-                                    if (kb < 1024) String.format(Locale.getDefault(), "%.1f KB", kb) else String.format(Locale.getDefault(), "%.2f MB", kb / 1024.0)
-                                } else "0 KB"
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(if (hasUnbackedUpChanges) accentColor else Color(0xFF4CAF50))
-                                        )
-                                        Text(
-                                            text = if (hasUnbackedUpChanges) "Pending Changes" else "Synced",
-                                            color = if (hasUnbackedUpChanges) accentColor else Color(0xFF4CAF50),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                    Text("Last sync: $lastTimeStr • $sizeStr", color = textSub, fontSize = 11.sp)
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Button(
-                                        onClick = {
-                                            viewModel.performDriveBackup(context) { _, msg ->
-                                                android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                            }
-                                        },
-                                        enabled = !isBackupInProgress && !isRestoreInProgress,
-                                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f),
-                                        contentPadding = PaddingValues(vertical = 8.dp)
-                                    ) {
-                                        if (isBackupInProgress) {
-                                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                        }
-                                        Text("Backup Now", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    }
-
-                                    OutlinedButton(
-                                        onClick = {
-                                            viewModel.performDriveRestore(context) { _, msg ->
-                                                android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                            }
-                                        },
-                                        enabled = !isBackupInProgress && !isRestoreInProgress,
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f),
-                                        contentPadding = PaddingValues(vertical = 8.dp)
-                                    ) {
-                                        if (isRestoreInProgress) {
-                                            CircularProgressIndicator(color = accentColor, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                        }
-                                        Text("Restore", color = textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-                                }
-                            }
-                        }
-
-                        HorizontalDivider(color = dividerColor)
-
                         // Local Playlists (JSON)
                         var showImportFromLink by remember { mutableStateOf(false) }
                         val importPlaylistJson: suspend (String?) -> Unit = { content ->
@@ -1180,7 +951,7 @@ fun SettingsScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = if (isExperimentalExpanded) "Tap to collapse" else "Equalizer, Bit-Perfect, Studio Clarity & Crossfade",
+                                        text = if (isExperimentalExpanded) "Tap to collapse" else "Equalizer & Crossfade",
                                         color = textSub,
                                         fontSize = 11.sp
                                     )
@@ -1203,36 +974,6 @@ fun SettingsScreen(
                                     icon = Icons.Default.Tune,
                                     isDarkMode = isDarkMode,
                                     onClick = { showEqualizerSheet = true }
-                                )
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(
-                                    title = "Hi-Res Audio (Lossless FLAC)",
-                                    subtitle = if (losslessStreamingEnabled) "Matches tracks against high-resolution lossless catalog • Auto-fallback to YouTube if track unavailable" else "Stream studio quality audio with auto-fallback to YouTube",
-                                    icon = Icons.Default.HighQuality,
-                                    checked = losslessStreamingEnabled,
-                                    isDarkMode = isDarkMode,
-                                    accentColor = accentColor,
-                                    onCheckedChange = { viewModel.setLosslessStreamingEnabled(it) }
-                                )
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(
-                                    title = "Bit-Perfect Mode",
-                                    subtitle = "Bypass all DSP for pure PCM bitstream to external USB DACs",
-                                    icon = Icons.Default.Headphones,
-                                    checked = isBitPerfectEnabled,
-                                    isDarkMode = isDarkMode,
-                                    accentColor = accentColor,
-                                    onCheckedChange = { viewModel.setBitPerfectEnabled(it) }
-                                )
-                                HorizontalDivider(color = dividerColor)
-                                SettingsToggleItem(
-                                    title = "Studio Master Clarity",
-                                    subtitle = "Acoustic high-shelf excitation (+2.5dB air curve) for vocals",
-                                    icon = Icons.Default.Speed,
-                                    checked = isStudioMasterClarityEnabled,
-                                    isDarkMode = isDarkMode,
-                                    accentColor = accentColor,
-                                    onCheckedChange = { viewModel.setStudioMasterClarityEnabled(it) }
                                 )
                                 HorizontalDivider(color = dividerColor)
                                 SettingsToggleItem(

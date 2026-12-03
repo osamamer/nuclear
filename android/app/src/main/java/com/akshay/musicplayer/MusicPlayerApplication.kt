@@ -22,6 +22,7 @@ class MusicPlayerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        resetRetiredSettings()
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             var cause: Throwable? = throwable
@@ -51,5 +52,18 @@ class MusicPlayerApplication : Application() {
         } catch (e: Exception) {
             android.util.Log.e("MusicPlayerApp", "Failed to pre-initialize OnlineStreamExtractor", e)
         }
+    }
+
+    private fun resetRetiredSettings() {
+        getSharedPreferences("nuclear_prefs", MODE_PRIVATE).edit()
+            .putBoolean("use_pure_black", false)
+            .putString("font_scale_option", "standard")
+            .putBoolean("high_refresh_rate", true)
+            .putBoolean("enable_sponsorblock", false)
+            .putBoolean("studio_master_clarity", false)
+            .putBoolean("bit_perfect_mode", false)
+            .putBoolean("lossless_streaming_enabled", false)
+            .putBoolean("show_on_lockscreen", false)
+            .apply()
     }
 }

@@ -72,7 +72,8 @@ class YouTubeAuthManager(
     var onSessionChanged: (() -> Unit)? = null
 
     init {
-        loadSavedSession()
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
+        onlineRepo.setAuthCookie(null)
     }
 
     internal object KeystoreCrypto {

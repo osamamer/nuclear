@@ -76,7 +76,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import com.akshay.musicplayer.ui.components.WebSeekBar
+import com.akshay.musicplayer.ui.components.WavySeekBar
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -513,11 +513,12 @@ fun ClassicPlayerScreen(
                     )
                 }
 
-                WebSeekBar(
+                WavySeekBar(
                     positionMs = currentPosMs,
                     durationMs = durationMs,
                     accent = accent,
                     isDarkMode = isDarkMode,
+                    isPlaying = playbackState.isPlaying,
                     onSeek = { viewModel.seekTo(it) }
                 )
 

@@ -13,13 +13,13 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     private val _themeMode = MutableStateFlow(sharedPreferences.getString("theme_mode", "dark") ?: "dark")
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
-    private val _usePureBlack = MutableStateFlow(sharedPreferences.getBoolean("use_pure_black", false))
+    private val _usePureBlack = MutableStateFlow(false)
     val usePureBlack: StateFlow<Boolean> = _usePureBlack.asStateFlow()
 
     private val _accentColorId = MutableStateFlow(sharedPreferences.getString("accent_color_id", "sunset_orange") ?: "sunset_orange")
     val accentColorId: StateFlow<String> = _accentColorId.asStateFlow()
 
-    private val _fontScaleOption = MutableStateFlow(sharedPreferences.getString("font_scale_option", "standard") ?: "standard")
+    private val _fontScaleOption = MutableStateFlow("standard")
     val fontScaleOption: StateFlow<String> = _fontScaleOption.asStateFlow()
 
     private val _cornerRadiusOption = MutableStateFlow(sharedPreferences.getString("corner_radius_option", "rounded") ?: "rounded")
@@ -34,7 +34,7 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     private val _showOnLockscreen = MutableStateFlow(sharedPreferences.getBoolean("show_on_lockscreen", true))
     val showOnLockscreen: StateFlow<Boolean> = _showOnLockscreen.asStateFlow()
 
-    private val _highRefreshRate = MutableStateFlow(sharedPreferences.getBoolean("high_refresh_rate", false))
+    private val _highRefreshRate = MutableStateFlow(true)
     val highRefreshRate: StateFlow<Boolean> = _highRefreshRate.asStateFlow()
 
     private val _audioQuality = MutableStateFlow(sharedPreferences.getString("audio_quality", "Medium (160 kbps)") ?: "Medium (160 kbps)")
@@ -64,7 +64,7 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     }
 
     // SponsorBlock Settings
-    private val _enableSponsorBlock = MutableStateFlow(sharedPreferences.getBoolean("enable_sponsorblock", true))
+    private val _enableSponsorBlock = MutableStateFlow(false)
     val enableSponsorBlock: StateFlow<Boolean> = _enableSponsorBlock.asStateFlow()
     
     private val _skipSponsor = MutableStateFlow(sharedPreferences.getBoolean("skip_sponsor", true))
@@ -83,7 +83,7 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     val skipNonMusicOffTopic: StateFlow<Boolean> = _skipNonMusicOffTopic.asStateFlow()
 
     // Audiophile & Lossless Settings
-    private val _losslessStreamingEnabled = MutableStateFlow(sharedPreferences.getBoolean("lossless_streaming_enabled", false))
+    private val _losslessStreamingEnabled = MutableStateFlow(false)
     val losslessStreamingEnabled: StateFlow<Boolean> = _losslessStreamingEnabled.asStateFlow()
 
     private val _losslessServerUrl = MutableStateFlow(
@@ -93,10 +93,10 @@ class SettingsManager(private val sharedPreferences: SharedPreferences) {
     )
     val losslessServerUrl: StateFlow<String> = _losslessServerUrl.asStateFlow()
 
-    private val _isStudioMasterClarityEnabled = MutableStateFlow(sharedPreferences.getBoolean("studio_master_clarity", false))
+    private val _isStudioMasterClarityEnabled = MutableStateFlow(false)
     val isStudioMasterClarityEnabled: StateFlow<Boolean> = _isStudioMasterClarityEnabled.asStateFlow()
 
-    private val _isBitPerfectEnabled = MutableStateFlow(sharedPreferences.getBoolean("bit_perfect_mode", false))
+    private val _isBitPerfectEnabled = MutableStateFlow(false)
     val isBitPerfectEnabled: StateFlow<Boolean> = _isBitPerfectEnabled.asStateFlow()
 
     private val _crossfadeEnabled = MutableStateFlow(sharedPreferences.getBoolean("crossfade_enabled", false))
