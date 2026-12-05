@@ -53,12 +53,12 @@ fun WelcomeScreen(
     val isPureBlack = LocalIsPureBlack.current
 
     val bgColor = if (isDarkMode) {
-        if (isPureBlack) Color(0xFF000000) else Color(0xFF212121)
+        if (isPureBlack) Color(0xFF000000) else Color(0xFF121212)
     } else {
         Color(0xFFF7F8FA)
     }
     val cardBg = if (isDarkMode) {
-        if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)
+        if (isPureBlack) Color(0xFF121212) else Color(0xFF1A1A1A)
     } else {
         Color.White
     }

@@ -117,7 +117,7 @@ fun PlaylistTrackSortChip(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(16.dp),
-            containerColor = if (isDarkMode) Color(0xFF292929) else Color.White,
+            containerColor = if (isDarkMode) Color(0xFF1A1A1A) else Color.White,
             shadowElevation = 16.dp
         ) {
             PlaylistTrackSort.entries.forEach { option ->

@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,7 +105,7 @@ fun VersionPickerBottomSheet(
     val scope = rememberCoroutineScope()
     val accent = LocalAccentColor.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC)
+    val sheetBg = if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFBFBFC)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
     val borderColor = if (isDarkMode) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.10f)
@@ -203,8 +203,9 @@ fun VersionPickerBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
+                .fillMaxHeight(0.92f)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column {
@@ -212,8 +213,8 @@ fun VersionPickerBottomSheet(
                 Text(
                     "${track.title} · ${track.artist}",
                     color = textSecondary,
-                    fontSize = 13.sp,
-                    maxLines = 1,
+                    fontSize = 14.sp,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
@@ -244,7 +245,7 @@ fun VersionPickerBottomSheet(
                 }
             }
 
-            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 420.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 when {
                     results.loading -> CircularProgressIndicator(
                         color = accent,
@@ -257,7 +258,10 @@ fun VersionPickerBottomSheet(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.align(Alignment.Center)
                     )
-                    else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         items(results.items, key = { viewModel.versionVideoId(it) }) { candidate ->
                             val videoId = viewModel.versionVideoId(candidate)
                             val isSelected = selected?.let { viewModel.versionVideoId(it) } == videoId
@@ -298,35 +302,40 @@ fun VersionPickerBottomSheet(
                 )
             }
 
+            Button(
+                enabled = selected != null,
+                onClick = {
+                    val choice = selected ?: return@Button
+                    confirmed = true
+                    stopPreview()
+                    viewModel.applyTrackVersion(track, choice, rememberChoice)
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                Text(
+                    if (selected == null) "Pick a version above" else "Play this version",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 if (preferredId != null) {
                     TextButton(onClick = {
                         viewModel.forgetPreferredVersion(track)
                         preferredId = null
                     }) {
-                        Text("Forget my pick", color = textSecondary)
+                        Text("Forget my pick", color = textSecondary, maxLines = 1)
                     }
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", color = textSecondary)
-                }
-                Button(
-                    enabled = selected != null,
-                    onClick = {
-                        val choice = selected ?: return@Button
-                        confirmed = true
-                        stopPreview()
-                        viewModel.applyTrackVersion(track, choice, rememberChoice)
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White)
-                ) {
-                    Text("Play", fontWeight = FontWeight.SemiBold)
+                    Text("Cancel", color = textSecondary, maxLines = 1)
                 }
             }
         }
@@ -359,13 +368,13 @@ private fun VersionRow(
             .border(1.dp, if (isSelected) accent else borderColor, shape)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
+                    .size(68.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(borderColor)
                     .clickable(onClick = onPreview),
@@ -418,7 +427,7 @@ private fun VersionRow(
                     Text(
                         candidate.title,
                         color = textPrimary,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -432,7 +441,7 @@ private fun VersionRow(
                         Text(
                             meta,
                             color = textSecondary,
-                            fontSize = 12.sp,
+                            fontSize = 13.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)

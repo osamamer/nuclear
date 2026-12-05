@@ -358,6 +358,20 @@ class PlaylistManager(
         }
     }
 
+    fun updateSongInfo(trackId: Long, corrected: TrackEntity) {
+        coroutineScope.launch(Dispatchers.IO) {
+            val changed = onlinePlaylistDao.updateSongInfo(
+                trackId = trackId,
+                title = corrected.title,
+                artist = corrected.artist,
+                artworkUrl = corrected.artworkUrl,
+                filePath = corrected.filePath,
+                duration = corrected.duration
+            )
+            if (changed > 0) markDirty()
+        }
+    }
+
     fun removeTrackFromOnlinePlaylist(playlistId: Long, trackId: Long) {
         coroutineScope.launch(Dispatchers.IO) {
             onlinePlaylistDao.removeOnlineTrack(playlistId, trackId)

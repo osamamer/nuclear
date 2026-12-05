@@ -4,6 +4,7 @@ import type { QueueItem, Track } from '@nuclearplayer/model';
 import { useQueueStore } from '../../stores/queueStore';
 import { getSetting } from '../../stores/settingsStore';
 import { useSoundStore } from '../../stores/soundStore';
+import { useStreamStatusStore } from '../../stores/streamStatusStore';
 import { eventBus } from '../eventBus';
 import { rewindGate, skipAttemptGate } from '../skipGate';
 
@@ -109,10 +110,24 @@ export class PlaybackManager {
 
   sourceReady = (): void => {
     this.updateMountedItem({ status: 'success' });
+    if (this.mountedItemId) {
+      useStreamStatusStore.getState().clearFor(this.mountedItemId);
+    }
   };
 
   sourceFailed = (message: string): void => {
     this.updateMountedItem({ status: 'error', error: message });
+    const item = this.mountedItemId
+      ? useQueueStore.getState().getItemById(this.mountedItemId)
+      : undefined;
+    if (item) {
+      useStreamStatusStore.getState().setStatus({
+        phase: 'failed',
+        itemId: item.id,
+        title: item.track.title,
+        reason: message,
+      });
+    }
   };
 
   private updateMountedItem(updates: Partial<QueueItem>): void {

@@ -40,6 +40,7 @@ import {
 } from '../components/ConnectedQueuePanel';
 import { ConnectedSettingsModal } from '../components/ConnectedSettingsModal';
 import { ConnectedSkipCountdownBubbles } from '../components/ConnectedSkipCountdownBubbles';
+import { ConnectedSongInfoPicker } from '../components/ConnectedSongInfoPicker';
 import { ConnectedStreamVerification } from '../components/ConnectedStreamVerification';
 import { ConnectedTitleBar } from '../components/ConnectedTitleBar';
 import { ConnectedTopBar } from '../components/ConnectedTopBar';
@@ -307,6 +308,7 @@ const RootComponent = () => {
       <ConnectedPlayerBar />
       <ConnectedSkipCountdownBubbles />
       <ConnectedVersionPicker />
+      <ConnectedSongInfoPicker />
       <ConnectedPlaylistPicker />
       <ThemeSync />
       <Toaster />

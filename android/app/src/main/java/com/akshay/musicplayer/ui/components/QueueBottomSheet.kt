@@ -72,7 +72,7 @@ private val AccentOrange: Color
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF292929)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF121212) else Color(0xFF1A1A1A)
 
 private data class QueueHolder(
     val stableId: Long,

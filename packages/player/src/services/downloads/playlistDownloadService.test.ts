@@ -113,11 +113,11 @@ describe('playlist auto-download scan', () => {
     onProviderChange();
 
     await vi.waitFor(() => {
-      expect(downloadTrack).toHaveBeenCalledTimes(4);
+      expect(downloadTrack).toHaveBeenCalledTimes(2);
       expect(
         usePlaylistDownloadProgressStore.getState().activeDownloads,
-      ).toHaveLength(4);
+      ).toHaveLength(2);
     });
-    expect(usePlaylistDownloadProgressStore.getState().queuedCount).toBe(2196);
+    expect(usePlaylistDownloadProgressStore.getState().queuedCount).toBe(2198);
   });
 });

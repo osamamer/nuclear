@@ -232,6 +232,7 @@ fun MainScreen(viewModel: PlayerViewModel) {
     }
 
     com.akshay.musicplayer.ui.components.VersionPickerHost(viewModel = viewModel, isDarkMode = isDarkMode)
+    com.akshay.musicplayer.ui.components.SongInfoPickerHost(viewModel = viewModel, isDarkMode = isDarkMode)
 
     Scaffold(
         containerColor = if (isDarkMode) BgDark else Color.White,
@@ -361,9 +362,9 @@ fun MainScreen(viewModel: PlayerViewModel) {
                 val searchContainerBg = if (!isDarkMode) {
                     Color.White.copy(alpha = 0.98f)
                 } else if (isPureBlack) {
-                    Color(0xFF212121).copy(alpha = 0.98f)
+                    Color(0xFF121212).copy(alpha = 0.98f)
                 } else {
-                    Color(0xFF292929).copy(alpha = 0.98f)
+                    Color(0xFF1A1A1A).copy(alpha = 0.98f)
                 }
                 val searchBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
 
@@ -681,7 +682,7 @@ fun MainScreen(viewModel: PlayerViewModel) {
                                                 }
                                                 androidx.compose.material3.MaterialTheme(
                                                     colorScheme = androidx.compose.material3.MaterialTheme.colorScheme.copy(
-                                                        surface = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF2B2B2B)) else Color(0xFFFFFFFF)
+                                                        surface = if (isDarkMode) (if (isPureBlack) Color(0xFF121212) else Color(0xFF1E1E1E)) else Color(0xFFFFFFFF)
                                                     ),
                                                     shapes = androidx.compose.material3.MaterialTheme.shapes.copy(
                                                         extraSmall = RoundedCornerShape(12.dp)

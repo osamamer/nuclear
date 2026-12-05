@@ -1040,8 +1040,22 @@
       "liked": "Liked, add to playlists",
       "removeFromPlaylist": "Remove from playlist",
       "chooseVersion": "Choose version…",
+      "fixSongInfo": "Fix song info…",
       "notInterested": "Not interested",
       "interestedAgain": "Allow suggestions"
+    },
+    "songInfo": {
+      "title": "Fix song info",
+      "hint": "Search by title and pick the right song. The title, artist, album and cover are replaced everywhere this song appears.",
+      "placeholder": "Song title, optionally with the artist",
+      "search": "Search",
+      "empty": "No songs found. Try another spelling or add the artist.",
+      "error": "Couldn't search right now. Check your metadata provider and try again.",
+      "otherArtist": "Different artist",
+      "cancel": "Cancel",
+      "apply": "Use this song",
+      "saved": "Now showing {{title}} by {{artist}}",
+      "saveFailed": "Couldn't update the song"
     },
     "versions": {
       "title": "Choose a version",
@@ -1105,7 +1119,15 @@
         "failed": "Couldn't update yt-dlp"
       }
     },
+    "status": {
+      "searching": "Looking for {{title}} on YouTube…",
+      "resolving": "Getting the audio for {{title}}…",
+      "retrying": "That version of {{title}} didn't work. Trying another ({{attempt}} of {{total}})…",
+      "buffering": "Loading {{title}}…",
+      "failed": "Couldn't play {{title}}"
+    },
     "errors": {
+      "youtubeBlocked": "YouTube is asking Nuclear to prove it isn't a bot, usually after too many requests in a short time. Background downloads are paused for 10 minutes. Try again in a few minutes.",
       "noCandidatesFound": "Failed to find stream candidates",
       "allCandidatesFailed": "All stream candidates failed",
       "noProviderAvailable": "No streaming provider is available. Install a streaming plugin to play music.",

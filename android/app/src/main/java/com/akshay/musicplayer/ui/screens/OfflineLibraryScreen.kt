@@ -82,7 +82,7 @@ private val AccentGradient: Brush
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF292929)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF121212) else Color(0xFF1A1A1A)
 
 @Composable
 fun OfflineLibraryScreen(
@@ -1542,11 +1542,11 @@ fun AddToPlaylistDialog(
     onPlaylistSelected: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFFFFFF)
+    val sheetBg = if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)

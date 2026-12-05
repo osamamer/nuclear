@@ -129,8 +129,8 @@ fun SettingsScreen(
     val accentColor = LocalAccentColor.current
     val isPureBlack = LocalIsPureBlack.current
 
-    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF212121) else Color(0xFFF1F2F4)
-    val cardBg = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF292929) else Color(0xFFFFFFFF)
+    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF121212) else Color(0xFFF1F2F4)
+    val cardBg = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) Color.White.copy(alpha = 0.55f) else Color(0xFF6E6E73)
     val dividerColor = if (isPureBlack) Color.White.copy(alpha = 0.05f) else if (isDarkMode) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.06f)
@@ -1847,7 +1847,7 @@ private fun SettingsSelectorItem(
                     Text("Cancel", color = textSub, fontSize = 13.sp)
                 }
             },
-            containerColor = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF2B2B2B) else Color.White,
+            containerColor = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1E1E1E) else Color.White,
             shape = RoundedCornerShape(20.dp)
         )
     }
@@ -2158,7 +2158,7 @@ private fun CustomColorPickerDialog(
     onColorSelected: (String) -> Unit
 ) {
     val isPureBlack = LocalIsPureBlack.current
-    val dialogBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF292929)) else Color(0xFFFFFFFF)
+    val dialogBg = if (isDarkMode) (if (isPureBlack) Color(0xFF121212) else Color(0xFF1A1A1A)) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
 
@@ -2427,7 +2427,7 @@ private fun SettingsFolderSelectorItem(
         AlertDialog(
             onDismissRequest = { showDialog = false },
             shape = RoundedCornerShape(20.dp),
-            containerColor = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF2B2B2B) else Color.White,
+            containerColor = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1E1E1E) else Color.White,
             title = { Text("Choose Download Location", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

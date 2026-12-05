@@ -22,6 +22,31 @@ The server listens on port 4780. Set `PORT` or `HOST` in the environment to chan
 
 Without Docker, use Node.js 22.18 or newer: `DATA_DIR=./data pnpm --filter @nuclearplayer/sync-server start`.
 
+## Host it online for free (Google Cloud)
+
+Google Cloud's free tier includes one small server (an `e2-micro`) that never expires. That is plenty for a few accounts, and your devices then sync from anywhere over HTTPS.
+
+1. Sign in at [console.cloud.google.com](https://console.cloud.google.com) and start the free trial. It asks for a card to confirm you are a person. The e2-micro stays free after the trial as long as you keep to the settings below.
+2. Open **Compute Engine → VM instances** (enable the API if asked) and click **Create instance**:
+   - Region: `us-central1`, `us-west1` or `us-east1`. Only these are free.
+   - Machine type: `e2-micro`.
+   - Boot disk: Debian 12, **Standard persistent disk**, 30 GB.
+   - Firewall: tick **Allow HTTP traffic** and **Allow HTTPS traffic**.
+3. When it is running, click **SSH** next to it. In the window that opens, run:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/osamamer/nuclear/master/packages/sync-server/deploy/setup-vm.sh | bash
+   ```
+
+   It installs Docker, downloads the server, gets an HTTPS certificate and starts everything. At the end it prints the server address (like `https://34-123-45-67.sslip.io`) and the invite code for your first account.
+4. In Nuclear on the desktop and on your phone, enter that address on the account page and sign up with the invite code.
+
+The address uses [sslip.io](https://sslip.io), so you don't need to buy a domain. If you'd rather use your own name, point it at the server's IP and run the script with `DOMAIN=music.example.com` in front of `bash`.
+
+To update the server later, open SSH and run the same command again. Your data stays in the `nuclear-sync-data` volume. The commands under [Back up](#back-up) and [Forgotten password](#forgotten-password) work on the server too, with `sudo` in front of `docker`.
+
+`TRUST_PROXY=1` makes the server read the client address from the `X-Forwarded-For` header. The cloud setup sets it because Caddy sits in front. Don't set it when the server is reachable directly.
+
 ## Connect your devices
 
 - On the same computer, use `http://localhost:4780`.
@@ -31,7 +56,7 @@ If the computer gets a new address, change it on the phone in the account page. 
 
 ## Security
 
-- Connections use plain HTTP, so other people on the same network could read them. Don't forward the port to the internet. To use it from anywhere, put it behind a VPN or an HTTPS reverse proxy, and enter that address in the apps.
+- Run directly, connections use plain HTTP, so other people on the same network could read them. Don't forward the port to the internet. To use it from anywhere, use the [cloud setup](#host-it-online-for-free-google-cloud), which adds HTTPS, or put it behind a VPN.
 - Passwords are hashed with scrypt, and device tokens are stored hashed. Ten failed sign-ins block further attempts for 15 minutes.
 - To find suggestions, the server sends artist names from your taste to Deezer's public API. It sends nothing else.
 

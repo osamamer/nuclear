@@ -5,6 +5,7 @@ import { stripResolutionState } from '@nuclearplayer/model';
 
 import { useQueueStore } from '../../stores/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
+import { useStreamStatusStore } from '../../stores/streamStatusStore';
 import { findDownloadedTrack } from '../downloads/trackDownloadCatalog';
 import { Logger } from '../logger';
 import { playbackManager } from '../playback';
@@ -12,6 +13,9 @@ import { hasActiveStreamingProvider, streamingHost } from '../streamingHost';
 import { rememberedStreamId } from '../streamVerification';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
+import { streamBlock } from './streamBlock';
+
+const MAX_CANDIDATE_ATTEMPTS = 4;
 
 const requiredStreamIdFor = (item: QueueItem): string | undefined => {
   const head = item.track.streamCandidates?.[0];
@@ -28,6 +32,8 @@ export class StreamResolution {
   private activeController: AbortController | null = null;
   private activeItemId: string | null = null;
   private versionStart: { candidateId: string; position: number } | undefined;
+  private resolutionStartedAt = 0;
+  private readonly attempts = new Map<string, number>();
 
   constructor(private readonly audioSourceFactory = new AudioSourceFactory()) {}
 
@@ -57,6 +63,8 @@ export class StreamResolution {
       options = { ...options, startPositionSeconds: versionStart.position };
     }
     const signal = this.supersedeActiveResolution(item.id);
+    this.resolutionStartedAt = Date.now();
+    this.attempts.delete(item.id);
     const { updateItemState } = useQueueStore.getState();
     useSoundStore.setState({ streamLoadingItemId: undefined });
 
@@ -85,6 +93,7 @@ export class StreamResolution {
           }
           updateItemState(item.id, { status: 'success' });
           this.activeItemId = null;
+          useStreamStatusStore.getState().clearFor(item.id);
           playbackManager.startTrack(item, audioSource, {
             autoPlay: options.autoPlay,
           });
@@ -106,13 +115,21 @@ export class StreamResolution {
     }
 
     useSoundStore.setState({ streamLoadingItemId: item.id });
+    useStreamStatusStore.getState().setStatus({
+      phase: 'searching',
+      itemId: item.id,
+      title: item.track.title,
+    });
     try {
       const candidates = await candidatesForTrack(item.track);
       if (signal.aborted) {
         return;
       }
       if (!candidates) {
-        this.failItem(item.id, 'streaming:errors.noCandidatesFound');
+        this.failItem(
+          item.id,
+          this.blockedOr('streaming:errors.noCandidatesFound'),
+        );
         return;
       }
 
@@ -152,10 +169,22 @@ export class StreamResolution {
     }
 
     const candidate = candidates.find((current) => !current.failed);
-    if (!candidate) {
-      this.failItem(item.id, 'streaming:errors.allCandidatesFailed');
+    const attempt = this.attemptsFor(item.id) + 1;
+    if (!candidate || attempt > MAX_CANDIDATE_ATTEMPTS) {
+      this.failItem(
+        item.id,
+        this.blockedOr('streaming:errors.allCandidatesFailed'),
+      );
       return;
     }
+    this.attempts.set(item.id, attempt);
+    useStreamStatusStore.getState().setStatus({
+      phase: 'trying',
+      itemId: item.id,
+      title: item.track.title,
+      attempt,
+      total: Math.min(MAX_CANDIDATE_ATTEMPTS, candidates.length + attempt - 1),
+    });
 
     const resolved = await streamingHost.resolveStreamForCandidate(candidate);
     if (signal.aborted) {
@@ -167,6 +196,10 @@ export class StreamResolution {
     }
 
     if (resolved.failed) {
+      if (streamBlock.blockedSince(this.resolutionStartedAt)) {
+        this.failItem(item.id, 'streaming:errors.youtubeBlocked');
+        return;
+      }
       useQueueStore.getState().removeCandidate(item.id, candidate.id);
       const remaining = candidates.filter(
         (current) => current.id !== candidate.id,
@@ -196,15 +229,39 @@ export class StreamResolution {
 
     useQueueStore.getState().updateItemState(item.id, { status: 'success' });
     this.activeItemId = null;
+    this.attempts.delete(item.id);
+    useStreamStatusStore.getState().setStatus({
+      phase: 'buffering',
+      itemId: item.id,
+      title: item.track.title,
+    });
     playbackManager.startTrack(item, audioSource, {
       autoPlay: options.autoPlay,
     });
   }
 
+  private attemptsFor(itemId: string): number {
+    return this.attempts.get(itemId) ?? 0;
+  }
+
+  private blockedOr(errorKey: string): string {
+    return streamBlock.blockedSince(this.resolutionStartedAt)
+      ? 'streaming:errors.youtubeBlocked'
+      : errorKey;
+  }
+
   private failItem(itemId: string, errorKey: string): void {
+    this.attempts.delete(itemId);
+    const item = useQueueStore.getState().getItemById(itemId);
     useQueueStore.getState().updateItemState(itemId, {
       status: 'error',
       error: errorKey,
+    });
+    useStreamStatusStore.getState().setStatus({
+      phase: 'failed',
+      itemId,
+      title: item?.track.title ?? '',
+      reason: errorKey,
     });
   }
 

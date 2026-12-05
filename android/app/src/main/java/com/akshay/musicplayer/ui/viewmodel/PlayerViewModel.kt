@@ -78,6 +78,8 @@ class PlayerViewModel(
     private val trackVersionStore = com.akshay.musicplayer.data.TrackVersionStore(sharedPreferences)
     private val _versionPickerTrack = MutableStateFlow<TrackEntity?>(null)
     val versionPickerTrack: StateFlow<TrackEntity?> = _versionPickerTrack.asStateFlow()
+    private val _songInfoTrack = MutableStateFlow<TrackEntity?>(null)
+    val songInfoTrack: StateFlow<TrackEntity?> = _songInfoTrack.asStateFlow()
     val blacklistRules: StateFlow<List<BlacklistRule>> = blacklistManager.rules
     private val skipAttemptGate = SkipAttemptGate
     val skipCountdown: StateFlow<com.akshay.musicplayer.media.service.SkipCountdown?> = SkipAttemptGate.countdown
@@ -1312,6 +1314,48 @@ class PlayerViewModel(
     }
 
     /** Plays [track] using the chosen [candidate] video; optionally remembers it for this song. */
+    fun openSongInfoPicker(track: TrackEntity) {
+        _songInfoTrack.value = track
+    }
+
+    fun closeSongInfoPicker() {
+        _songInfoTrack.value = null
+    }
+
+    suspend fun searchSongInfo(query: String): List<TrackEntity> = withContext(Dispatchers.IO) {
+        if (query.isBlank()) return@withContext emptyList()
+        runCatching { onlineRepository.searchOnlineTracks(query.trim(), "Songs") }.getOrDefault(emptyList())
+    }
+
+    fun applySongInfo(track: TrackEntity, choice: TrackEntity) {
+        val videoId = onlineRepository.extractVideoId(choice)
+        val corrected = track.copy(
+            title = choice.title,
+            artist = choice.artist,
+            album = choice.album.ifBlank { track.album },
+            artworkUrl = choice.artworkUrl?.takeIf { it.isNotBlank() } ?: track.artworkUrl,
+            duration = if (choice.duration > 0) choice.duration else track.duration,
+            filePath = if (videoId.isNotBlank()) "online:$videoId" else track.filePath
+        )
+        if (videoId.isNotBlank()) {
+            trackVersionStore.forget(track)
+            onlineRepository.recordVideoId(track.id, videoId)
+        }
+        playlistManager.updateSongInfo(track.id, corrected)
+
+        val index = currentTracks.indexOfFirst { it.id == track.id }
+        if (index >= 0) {
+            val list = currentTracks.toMutableList()
+            list[index] = corrected
+            currentTracks = list
+            mediaPlayerController.updateTrackInQueue(index, corrected)
+            if (track.id == _playbackState.value.currentTrackId) {
+                lastRequestedTrackId = track.id
+                mediaPlayerController.seekToIndex(index)
+            }
+        }
+    }
+
     fun applyTrackVersion(track: TrackEntity, candidate: TrackEntity, remember: Boolean) {
         val videoId = onlineRepository.extractVideoId(candidate)
         if (videoId.isBlank()) return

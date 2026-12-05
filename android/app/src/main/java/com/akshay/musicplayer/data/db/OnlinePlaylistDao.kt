@@ -39,6 +39,9 @@ interface OnlinePlaylistDao {
     @Query("DELETE FROM online_playlist_tracks WHERE onlinePlaylistId = :playlistId AND trackId = :trackId")
     fun removeOnlineTrack(playlistId: Long, trackId: Long): Int
 
+    @Query("UPDATE online_playlist_tracks SET title = :title, artist = :artist, artworkUrl = :artworkUrl, filePath = :filePath, duration = :duration WHERE trackId = :trackId")
+    fun updateSongInfo(trackId: Long, title: String, artist: String, artworkUrl: String?, filePath: String, duration: Long): Int
+
     @Query("SELECT * FROM online_playlist_tracks WHERE onlinePlaylistId = :playlistId ORDER BY orderIndex ASC")
     fun getOnlinePlaylistTracks(playlistId: Long): Flow<List<OnlinePlaylistTrackEntity>>
 

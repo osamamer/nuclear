@@ -4,6 +4,7 @@ import {
   ListEnd,
   ListMusicIcon,
   ListStart,
+  PencilLine,
   Play,
   ThumbsDown,
   Trash2,
@@ -18,6 +19,7 @@ import { useTrackActions } from '../hooks/useTrackActions';
 import { playbackManager } from '../services/playback';
 import { trackPreferenceId, useAccountStore } from '../stores/accountStore';
 import { usePlaylistPickerStore } from '../stores/playlistPickerStore';
+import { useSongInfoPickerStore } from '../stores/songInfoPickerStore';
 import { useVersionPickerStore } from '../stores/versionPickerStore';
 
 type ConnectedTrackContextMenuProps = {
@@ -44,6 +46,7 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
   const trackActions = useTrackActions();
   const openPlaylistPicker = usePlaylistPickerStore((state) => state.open);
   const openVersionPicker = useVersionPickerStore((state) => state.open);
+  const openSongInfoPicker = useSongInfoPickerStore((state) => state.open);
 
   const mainArtist = track.artists[0]?.name ?? '';
   const preferenceId = trackPreferenceId(mainArtist, track.title);
@@ -101,6 +104,13 @@ export const ConnectedTrackContextMenu: FC<ConnectedTrackContextMenuProps> = ({
           data-testid="choose-version-action"
         >
           {t('actions.chooseVersion')}
+        </TrackContextMenu.Action>
+        <TrackContextMenu.Action
+          icon={<PencilLine size={16} />}
+          onClick={() => openSongInfoPicker(track, playlistId)}
+          data-testid="fix-song-info-action"
+        >
+          {t('actions.fixSongInfo')}
         </TrackContextMenu.Action>
         <TrackContextMenu.Action
           icon={<Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />}

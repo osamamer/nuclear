@@ -42,11 +42,11 @@ private val AccentOrange: Color
 
 private val DarkBg: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF212121)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF000000) else Color(0xFF121212)
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF2B2B2B)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF121212) else Color(0xFF1E1E1E)
 
 private val TextMuted = Color(0xFF8E8E93)
 

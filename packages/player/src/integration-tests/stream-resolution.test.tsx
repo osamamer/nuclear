@@ -256,6 +256,64 @@ describe('Stream Resolution Integration', () => {
 
       expect(callCount).toEqual(2);
     });
+
+    it('stops trying other candidates when YouTube asks for a bot check', async () => {
+      setupMetadataProvider();
+
+      const requestedCandidates: string[] = [];
+      const streamingProvider = new StreamingProviderBuilder()
+        .withSearchForTrack(async () => [
+          createMockCandidate('yt-1', 'Candidate 1'),
+          createMockCandidate('yt-2', 'Candidate 2'),
+          createMockCandidate('yt-3', 'Candidate 3'),
+        ])
+        .withGetStreamUrl(async (candidateId) => {
+          requestedCandidates.push(candidateId);
+          throw 'youtube_bot_check:ERROR: Sign in to confirm you are not a bot';
+        })
+        .build();
+
+      providersHost.register(streamingProvider);
+
+      await AlbumWrapper.mountDirectly();
+      await AlbumWrapper.addTrackToQueueByTitle('Countdown');
+
+      await StreamResolutionWrapper.waitForError();
+
+      expect(requestedCandidates).toEqual(['yt-1']);
+      expect(StreamResolutionWrapper.getCurrentQueueItem()?.error).toBe(
+        'streaming:errors.youtubeBlocked',
+      );
+    });
+
+    it('gives up after four failed candidates', async () => {
+      setupMetadataProvider();
+
+      const requestedCandidates: string[] = [];
+      const streamingProvider = new StreamingProviderBuilder()
+        .withSearchForTrack(async () =>
+          Array.from({ length: 10 }, (_, index) =>
+            createMockCandidate(`yt-${index}`, `Candidate ${index}`),
+          ),
+        )
+        .withGetStreamUrl(async (candidateId) => {
+          requestedCandidates.push(candidateId);
+          throw new Error('Stream unavailable');
+        })
+        .build();
+
+      providersHost.register(streamingProvider);
+
+      await AlbumWrapper.mountDirectly();
+      await AlbumWrapper.addTrackToQueueByTitle('Countdown');
+
+      await StreamResolutionWrapper.waitForError();
+
+      expect(requestedCandidates).toHaveLength(4);
+      expect(StreamResolutionWrapper.getCurrentQueueItem()?.error).toBe(
+        'streaming:errors.allCandidatesFailed',
+      );
+    });
   });
 
   describe('when stream is fMP4 (YouTube)', () => {

@@ -132,7 +132,7 @@ fun HomeScreen(
             mix = openMix,
             number = (openMixIndex ?: 0) + 1,
             accent = accent,
-            sheetBg = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC),
+            sheetBg = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFBFBFC),
             textPrimary = if (isDarkMode) Color.White else Color(0xFF111115),
             textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73),
             onPlay = { index ->
@@ -458,22 +458,19 @@ private fun QuickAccessTile(
     val isPlaying = viewModel.playbackState.collectAsState().value.isPlaying
     Row(
         modifier = modifier
-            .height(56.dp)
+            .height(60.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(tileBg)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PlaylistArt(item, viewModel, cornerRadius = 0.dp, modifier = Modifier.size(56.dp))
+        PlaylistArt(item, viewModel, cornerRadius = 0.dp, modifier = Modifier.size(60.dp))
         Spacer(Modifier.width(10.dp))
-        Text(
+        WordFittingText(
             text = item.name,
             color = if (isActive) accent else textColor,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            lineHeight = 16.sp,
+            maxFontSize = 13.5f,
+            minFontSize = 10f,
             modifier = Modifier.weight(1f)
         )
         if (isActive) {
@@ -538,6 +535,45 @@ private fun PlaylistCard(
             color = textSecondary,
             fontSize = 12.sp,
             maxLines = 1
+        )
+    }
+}
+
+/** Shrinks the font until the longest word fits on one line, so names never break mid-word. */
+@Composable
+private fun WordFittingText(
+    text: String,
+    color: Color,
+    maxFontSize: Float,
+    minFontSize: Float,
+    modifier: Modifier = Modifier
+) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier = modifier) {
+        val availableWidth = constraints.maxWidth
+        val longestWord = remember(text) { text.split(Regex("\\s+")).maxByOrNull { it.length } ?: text }
+        val fontSize = remember(longestWord, availableWidth) {
+            var size = maxFontSize
+            while (size > minFontSize) {
+                val width = measurer.measure(
+                    text = longestWord,
+                    style = androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    softWrap = false
+                ).size.width
+                if (width <= availableWidth) break
+                size -= 0.5f
+            }
+            size
+        }
+        Text(
+            text = text,
+            color = color,
+            fontSize = fontSize.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            lineHeight = (fontSize + 3f).sp
         )
     }
 }

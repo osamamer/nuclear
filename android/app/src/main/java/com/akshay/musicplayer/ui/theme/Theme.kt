@@ -55,9 +55,9 @@ fun MusicPlayerTheme(
     val isPureBlackActive = isDark && usePureBlack
 
     val colorScheme = if (isDark) {
-        val bg = if (isPureBlackActive) Color(0xFF000000) else Color(0xFF212121)
-        val surf = if (isPureBlackActive) Color(0xFF212121) else Color(0xFF292929)
-        val tert = Color(0xFF2B2B2B)
+        val bg = if (isPureBlackActive) Color(0xFF000000) else Color(0xFF121212)
+        val surf = if (isPureBlackActive) Color(0xFF121212) else Color(0xFF1A1A1A)
+        val tert = Color(0xFF1E1E1E)
         darkColorScheme(
             primary = primaryColor,
             secondary = secondaryColor,
@@ -81,9 +81,9 @@ fun MusicPlayerTheme(
             error = Color(0xFFFF3B30),
             onPrimary = Color.White,
             onSecondary = Color.White,
-            onTertiary = Color(0xFF1C1C1E),
-            onBackground = Color(0xFF1C1C1E),
-            onSurface = Color(0xFF1C1C1E),
+            onTertiary = Color(0xFF1A1A1A),
+            onBackground = Color(0xFF1A1A1A),
+            onSurface = Color(0xFF1A1A1A),
         )
     }
 

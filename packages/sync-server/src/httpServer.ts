@@ -121,6 +121,15 @@ export type SyncServerOptions = {
   port: number;
   catalog?: MusicCatalog;
   random?: () => number;
+  trustProxy?: boolean;
+};
+
+const clientAddress = (request: IncomingMessage, trustProxy: boolean) => {
+  const forwarded = request.headers['x-forwarded-for'];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)
+    ?.split(',')[0]
+    ?.trim();
+  return trustProxy && first ? first : (request.socket.remoteAddress ?? '');
 };
 
 export const createSyncServer = ({
@@ -128,6 +137,7 @@ export const createSyncServer = ({
   port,
   catalog,
   random,
+  trustProxy = false,
 }: SyncServerOptions): Server => {
   const accounts = new Accounts(database);
   const store = new SyncStore(database);
@@ -255,7 +265,7 @@ export const createSyncServer = ({
       return route.handle(
         {
           url,
-          address: request.socket.remoteAddress ?? '',
+          address: clientAddress(request, trustProxy),
           params: (url.pathname.match(route.pattern) ?? [])
             .slice(1)
             .map(decodeURIComponent),

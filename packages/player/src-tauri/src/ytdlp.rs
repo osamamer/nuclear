@@ -1,8 +1,9 @@
 use log::{debug, error};
 use percent_encoding::{utf8_percent_encode, NON_ALPHANUMERIC};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{command, AppHandle};
+use tokio::process::Command;
 
 use crate::ytdlp_setup::ensure_binary;
 
@@ -98,6 +99,23 @@ fn unix_now() -> i64 {
         .unwrap_or_default()
 }
 
+const YTDLP_TIMEOUT: Duration = Duration::from_secs(40);
+const BOT_CHECK_ERROR_PREFIX: &str = "youtube_bot_check:";
+
+fn is_bot_check(stderr: &str) -> bool {
+    let lowered = stderr.to_lowercase().replace('\u{2019}', "'");
+    lowered.contains("confirm you're not a bot")
+        || lowered.contains("http error 429")
+        || lowered.contains("too many requests")
+}
+
+fn describe_failure(stderr: &str) -> String {
+    if is_bot_check(stderr) {
+        return format!("{}{}", BOT_CHECK_ERROR_PREFIX, stderr.trim());
+    }
+    format!("yt-dlp failed: {}", stderr)
+}
+
 fn build_args<'a>(options: &[&'a str], target: &'a str) -> Vec<&'a str> {
     let mut args = options.to_vec();
     args.push("--");
@@ -113,25 +131,35 @@ async fn run_ytdlp(
     let program = ensure_binary(app_handle).await?;
     let mut cmd = Command::new(&program);
     cmd.args(build_args(options, target))
+        .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
 
     #[cfg(target_os = "windows")]
     {
-        use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
 
-    let output = cmd.output().map_err(|error| {
-        error!("[yt-dlp] Failed to execute: {}", error);
-        format!("Failed to execute yt-dlp: {}. Is yt-dlp installed?", error)
-    })?;
+    let output = tokio::time::timeout(YTDLP_TIMEOUT, cmd.output())
+        .await
+        .map_err(|_| {
+            error!("[yt-dlp] Timed out after {:?} for {}", YTDLP_TIMEOUT, target);
+            format!(
+                "yt-dlp took longer than {} seconds and was stopped",
+                YTDLP_TIMEOUT.as_secs()
+            )
+        })?
+        .map_err(|error| {
+            error!("[yt-dlp] Failed to execute: {}", error);
+            format!("Failed to execute yt-dlp: {}. Is yt-dlp installed?", error)
+        })?;
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         error!("[yt-dlp] Command failed: {}", stderr);
-        return Err(format!("yt-dlp failed: {}", stderr));
+        return Err(describe_failure(&stderr));
     }
 
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
@@ -494,6 +522,31 @@ not json
             assert_eq!(
                 build_args(&["--dump-json", "--no-warnings"], "-2-tGiD2MpU"),
                 vec!["--dump-json", "--no-warnings", "--", "-2-tGiD2MpU"]
+            );
+        }
+    }
+
+    mod describe_failure_tests {
+        use super::*;
+
+        #[test]
+        fn tags_youtube_bot_checks() {
+            let stderr = "ERROR: [youtube] abc: Sign in to confirm you\u{2019}re not a bot. Use --cookies";
+
+            assert!(describe_failure(stderr).starts_with(BOT_CHECK_ERROR_PREFIX));
+        }
+
+        #[test]
+        fn tags_rate_limits() {
+            assert!(describe_failure("ERROR: HTTP Error 429: Too Many Requests")
+                .starts_with(BOT_CHECK_ERROR_PREFIX));
+        }
+
+        #[test]
+        fn leaves_other_errors_alone() {
+            assert_eq!(
+                describe_failure("ERROR: Video unavailable"),
+                "yt-dlp failed: ERROR: Video unavailable"
             );
         }
     }

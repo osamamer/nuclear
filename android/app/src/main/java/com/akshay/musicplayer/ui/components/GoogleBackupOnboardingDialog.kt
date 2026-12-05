@@ -31,7 +31,7 @@ fun GoogleBackupOnboardingDialog(
     onSkipClick: () -> Unit
 ) {
     val isPureBlack = LocalIsPureBlack.current
-    val dialogBg = if (isDarkMode) (if (isPureBlack) Color(0xFF212121) else Color(0xFF303030)) else Color(0xFFFFFFFF)
+    val dialogBg = if (isDarkMode) (if (isPureBlack) Color(0xFF121212) else Color(0xFF232323)) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
 

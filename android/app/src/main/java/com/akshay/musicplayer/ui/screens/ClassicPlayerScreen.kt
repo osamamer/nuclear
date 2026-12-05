@@ -137,7 +137,7 @@ fun ClassicPlayerScreen(
     val accentGradient = LocalAccentGradient.current
     val isDarkMode by viewModel.isDarkMode.collectAsState()
     val isPureBlack = LocalIsPureBlack.current
-    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF212121) else Color(0xFFF7F7FA)
+    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF121212) else Color(0xFFF7F7FA)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
 
@@ -458,7 +458,7 @@ fun ClassicPlayerScreen(
                         )
                         .shadow(20.dp, RoundedCornerShape(artCorner), ambientColor = accent.copy(alpha = 0.25f), spotColor = accent.copy(alpha = 0.35f))
                         .clip(RoundedCornerShape(artCorner))
-                        .background(if (isDarkMode) Color(0xFF292929) else Color.LightGray)
+                        .background(if (isDarkMode) Color(0xFF1A1A1A) else Color.LightGray)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -684,6 +684,7 @@ fun ClassicPlayerScreen(
             onShowEqualizer = { showEqualizerSheet = true },
             onAddToPlaylist = { showAddToPlaylistSheet = true },
             onChooseVersion = { viewModel.openVersionPicker(track) },
+            onFixSongInfo = { viewModel.openSongInfoPicker(track) },
             onDismiss = { showTrackMenuSheet = false }
         )
     }

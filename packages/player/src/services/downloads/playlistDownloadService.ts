@@ -5,12 +5,14 @@ import type { PlaylistIndexNode, Track } from '@nuclearplayer/model';
 import { usePlaylistDownloadProgressStore } from '../../stores/playlistDownloadProgressStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { getSetting, useSettingsStore } from '../../stores/settingsStore';
+import { isResolvingStream } from '../../stores/streamStatusStore';
 import { errorMessage } from '../../utils/errorMessage';
 import { Logger } from '../logger';
 import { playlistFileService } from '../playlistFileService';
 import { providersHost } from '../providersHost';
 import { hasActiveStreamingProvider, streamingHost } from '../streamingHost';
 import { candidatesForTrack } from '../streamResolution/candidateSource';
+import { streamBlock } from '../streamResolution/streamBlock';
 import { rememberedStreamId } from '../streamVerification';
 import { downloadTrack } from '../tauri/trackDownloads';
 import {
@@ -20,7 +22,9 @@ import {
   trackDownloadKey,
 } from './trackDownloadCatalog';
 
-const DOWNLOAD_CONCURRENCY = 4;
+const DOWNLOAD_CONCURRENCY = 2;
+const MAX_CANDIDATES_PER_DOWNLOAD = 3;
+const PLAYBACK_PRIORITY_DELAY_MS = 2000;
 const QUEUED_PREVIEW_COUNT = 4;
 const PROGRESS_SYNC_INTERVAL_MS = 100;
 const FAILURE_RETRY_DELAY_MS = 3000;
@@ -202,7 +206,10 @@ export const startPlaylistDownloadService = (): void => {
     }
 
     let lastError: unknown;
-    for (const candidate of candidates) {
+    for (const candidate of candidates.slice(0, MAX_CANDIDATES_PER_DOWNLOAD)) {
+      if (streamBlock.isBlocked()) {
+        throw new Error('YouTube is blocking requests for now');
+      }
       try {
         const resolved =
           await streamingHost.resolveStreamForCandidate(candidate);
@@ -228,12 +235,27 @@ export const startPlaylistDownloadService = (): void => {
     throw lastError ?? new Error('No downloadable audio stream found');
   };
 
+  function waitThenPump(delayMs: number) {
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined;
+      pumpQueue();
+    }, delayMs);
+  }
+
   function pumpQueue() {
     if (
       !isEnabled() ||
       !hasActiveStreamingProvider() ||
       retryTimer !== undefined
     ) {
+      return;
+    }
+    if (pendingTracks.length > 0 && streamBlock.isBlocked()) {
+      waitThenPump(streamBlock.remainingMs());
+      return;
+    }
+    if (pendingTracks.length > 0 && isResolvingStream()) {
+      waitThenPump(PLAYBACK_PRIORITY_DELAY_MS);
       return;
     }
 

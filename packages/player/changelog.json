@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-05T00:00",
+    "description": "Songs that aren't downloaded start much faster. Nuclear tries at most four YouTube results per song instead of all of them, stops right away when YouTube asks for a bot check, and stops a stuck lookup after 40 seconds.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-05T00:00",
+    "description": "While a song loads, a notification says what Nuclear is doing: searching, getting the audio, trying another version or loading. If the song can't play, it says why.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-05T00:00",
+    "description": "Playlist auto-downloads are gentler on YouTube: two at a time, fewer retries, a pause while you start a song, and a 10 minute break when YouTube asks for a bot check.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-05T00:00",
+    "description": "Fix song info: right-click a song and choose Fix song info to search by title and pick the right song. The title, artist, album and cover are replaced in your playlists, queue and favorites.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-03T00:00",
     "description": "Discord now shows the current song title in the member list while you're listening in Nuclear.",
     "type": "improvement",

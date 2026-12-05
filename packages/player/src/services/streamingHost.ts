@@ -8,6 +8,7 @@ import { getSetting, useSettingsStore } from '../stores/settingsStore';
 import { errorMessage } from '../utils/errorMessage';
 import { Logger } from './logger';
 import { providersHost } from './providersHost';
+import { isBotCheckError, streamBlock } from './streamResolution/streamBlock';
 
 const getActiveStreamingProvider = (): StreamingProvider | undefined =>
   providersHost.get<StreamingProvider>(
@@ -46,7 +47,7 @@ const withRetry = async <T>(
     try {
       return await fn();
     } catch (error) {
-      if (attempt === maxAttempts - 1) {
+      if (attempt === maxAttempts - 1 || isBotCheckError(error)) {
         throw error;
       }
       await sleep(baseDelayMs * 2 ** attempt);
@@ -77,11 +78,15 @@ export const createStreamingHost = (): StreamingHost => ({
             track.album?.title,
           );
 
+      streamBlock.clear();
       return {
         success: true,
         candidates,
       };
     } catch (error) {
+      if (isBotCheckError(error)) {
+        streamBlock.markBlocked();
+      }
       Logger.streaming.error(
         `resolveCandidatesForTrack error: ${errorMessage(error)}`,
       );
@@ -125,6 +130,7 @@ export const createStreamingHost = (): StreamingHost => ({
         retries,
       );
 
+      streamBlock.clear();
       return {
         ...candidate,
         stream,
@@ -132,6 +138,9 @@ export const createStreamingHost = (): StreamingHost => ({
         failed: false,
       };
     } catch (error) {
+      if (isBotCheckError(error)) {
+        streamBlock.markBlocked();
+      }
       Logger.streaming.error(`getStreamUrl failed: ${errorMessage(error)}`);
       return {
         ...candidate,

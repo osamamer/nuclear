@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -72,6 +73,7 @@ fun TrackMenuBottomSheet(
     onShowEqualizer: () -> Unit = {},
     onAddToPlaylist: () -> Unit = {},
     onChooseVersion: (() -> Unit)? = null,
+    onFixSongInfo: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -85,7 +87,7 @@ fun TrackMenuBottomSheet(
     val isRejected = tasteChoices.any { it.songKey == songKey }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val accent = LocalAccentColor.current
-    val sheetBg = if (isDarkMode) Color(0xFF292929) else Color(0xFFFBFBFC)
+    val sheetBg = if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFBFBFC)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF707078)
     val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.08f)
@@ -249,6 +251,21 @@ fun TrackMenuBottomSheet(
                     onClick = {
                         onDismiss()
                         onChooseVersion()
+                    }
+                )
+            }
+
+            if (onFixSongInfo != null) {
+                TrackMenuItem(
+                    icon = Icons.Default.Edit,
+                    title = "Fix song info…",
+                    subtitle = "Wrong song or artist? Pick the right one",
+                    tint = accent,
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary,
+                    onClick = {
+                        onDismiss()
+                        onFixSongInfo()
                     }
                 )
             }

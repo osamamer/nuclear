@@ -66,7 +66,7 @@ private val AccentOrange: Color
 
 private val SurfaceDark: Color
     @Composable
-    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF212121) else Color(0xFF292929)
+    get() = if (com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current) Color(0xFF121212) else Color(0xFF1A1A1A)
 
 @Composable
 fun PlaylistDetailScreen(
@@ -196,9 +196,9 @@ fun PlaylistDetailScreen(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    dynamicGradient.firstOrNull() ?: AccentOrange,
-                                    dynamicGradient.lastOrNull() ?: Color(0xFF292929),
-                                    if (isDarkMode) Color(0xFF212121) else MaterialTheme.colorScheme.background
+                                    (dynamicGradient.firstOrNull() ?: AccentOrange).copy(alpha = 0.45f),
+                                    (dynamicGradient.lastOrNull() ?: AccentOrange).copy(alpha = 0.18f),
+                                    if (isDarkMode) Color(0xFF121212) else MaterialTheme.colorScheme.background
                                 )
                             )
                         )
@@ -248,6 +248,85 @@ fun PlaylistDetailScreen(
                                     containerColor = dropdownBg,
                                     shadowElevation = 16.dp
                                 ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Icon(Icons.Default.Shuffle, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
+                                                Text("Shuffle", color = textPrimary)
+                                            }
+                                        },
+                                        enabled = tracks.isNotEmpty(),
+                                        onClick = {
+                                            showMenu = false
+                                            viewModel.touchPlaylist(playlist.id)
+                                            if (viewModel.playShuffle(filteredTracks)) onNavigateToPlayer()
+                                        }
+                                    )
+
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(18.dp))
+                                                Text("Smart shuffle", color = textPrimary)
+                                            }
+                                        },
+                                        enabled = tracks.isNotEmpty(),
+                                        onClick = {
+                                            showMenu = false
+                                            viewModel.touchPlaylist(playlist.id)
+                                            viewModel.playSmartShuffle(filteredTracks)
+                                            onNavigateToPlayer()
+                                        }
+                                    )
+
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(18.dp))
+                                                Text("Start mix", color = textPrimary)
+                                            }
+                                        },
+                                        onClick = {
+                                            showMenu = false
+                                            if (tracks.isNotEmpty()) {
+                                                viewModel.startMix(filteredTracks)
+                                                onNavigateToPlayer()
+                                            }
+                                        }
+                                    )
+
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
+                                                Text("Play next", color = textPrimary)
+                                            }
+                                        },
+                                        onClick = {
+                                            showMenu = false
+                                            if (tracks.isNotEmpty()) {
+                                                viewModel.playNextTracks(filteredTracks)
+                                                android.widget.Toast.makeText(context, "Playing next after current song", android.widget.Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    )
+
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
+                                                Text("Add to queue", color = textPrimary)
+                                            }
+                                        },
+                                        onClick = {
+                                            showMenu = false
+                                            if (tracks.isNotEmpty()) {
+                                                viewModel.addTracksToQueue(tracks)
+                                                android.widget.Toast.makeText(context, "Added ${tracks.size} track(s) to Queue", android.widget.Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    )
+
                                     DropdownMenuItem(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -339,14 +418,14 @@ fun PlaylistDetailScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
                             PlaylistCollageArt(
                                 tracks = tracks,
-                                modifier = Modifier.size(96.dp),
-                                cornerRadius = 14.dp,
+                                modifier = Modifier.size(128.dp),
+                                cornerRadius = 12.dp,
                                 fallbackGradient = dynamicGradient
                             )
 
@@ -357,10 +436,10 @@ fun PlaylistDetailScreen(
                                 Text(
                                     text = playlist.name,
                                     color = Color.White,
-                                    fontSize = 22.sp,
+                                    fontSize = 26.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    lineHeight = 26.sp,
-                                    maxLines = 2,
+                                    lineHeight = 30.sp,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
@@ -375,181 +454,27 @@ fun PlaylistDetailScreen(
                 }
             }
 
-            // Play All, Shuffle & 3-Dots Actions Bar
             if (tracks.isNotEmpty()) {
                 item {
-                    Row(
+                    Button(
+                        onClick = {
+                            viewModel.touchPlaylist(playlist.id)
+                            if (viewModel.playQueue(filteredTracks)) onNavigateToPlayer()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentOrange),
+                        shape = RoundedCornerShape(26.dp),
+                        contentPadding = PaddingValues(vertical = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 20.dp, vertical = 8.dp)
                     ) {
-                        // Play All Button
-                        Button(
-                            onClick = {
-                                viewModel.touchPlaylist(playlist.id)
-                                if (viewModel.playQueue(filteredTracks)) onNavigateToPlayer()
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = AccentOrange),
-                            shape = RoundedCornerShape(24.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-                        ) {
-                            Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Play All", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
-                        }
-
-                        // Shuffle Button
-                        Button(
-                            onClick = {
-                                viewModel.touchPlaylist(playlist.id)
-                                if (viewModel.playShuffle(filteredTracks)) onNavigateToPlayer()
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f),
-                                contentColor = textPrimary
-                            ),
-                            shape = RoundedCornerShape(24.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Icon(Icons.Default.Shuffle, null, tint = textPrimary, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Shuffle", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
-                        }
-
-                        IconButton(
-                            onClick = { viewModel.touchPlaylist(playlist.id); viewModel.playSmartShuffle(filteredTracks); onNavigateToPlayer() },
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .border(1.5.dp, AccentOrange, CircleShape)
-                        ) {
-                            Icon(
-                                Icons.Default.AutoAwesome,
-                                contentDescription = "Smart shuffle",
-                                tint = AccentOrange,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-
-                        // 3-Dots Action Menu Button
-                        var showActionMenu by remember { mutableStateOf(false) }
-                        Box {
-                            IconButton(
-                                onClick = { showActionMenu = true },
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f))
-                            ) {
-                                Icon(
-                                    Icons.Default.MoreVert,
-                                    contentDescription = "More Options",
-                                    tint = textPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = showActionMenu,
-                                onDismissRequest = { showActionMenu = false },
-                                shape = RoundedCornerShape(16.dp),
-                                containerColor = dropdownBg,
-                                shadowElevation = 16.dp
-                            ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(18.dp))
-                                            Text("Start mix", color = textPrimary)
-                                        }
-                                    },
-                                    onClick = {
-                                        showActionMenu = false
-                                        if (tracks.isNotEmpty()) {
-                                            viewModel.startMix(filteredTracks)
-                                            onNavigateToPlayer()
-                                        }
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
-                                            Text("Play next", color = textPrimary)
-                                        }
-                                    },
-                                    onClick = {
-                                        showActionMenu = false
-                                        if (tracks.isNotEmpty()) {
-                                            viewModel.playNextTracks(filteredTracks)
-                                            android.widget.Toast.makeText(context, "Playing next after current song", android.widget.Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
-                                            Text("Add to queue", color = textPrimary)
-                                        }
-                                    },
-                                    onClick = {
-                                        showActionMenu = false
-                                        if (tracks.isNotEmpty()) {
-                                            viewModel.addTracksToQueue(tracks)
-                                            android.widget.Toast.makeText(context, "Added ${tracks.size} track(s) to Queue", android.widget.Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(18.dp))
-                                            Text("Save to playlist", color = textPrimary)
-                                        }
-                                    },
-                                    onClick = {
-                                        showActionMenu = false
-                                        showAddToPlaylist = true
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(Icons.Default.Share, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
-                                            Text("Share", color = textPrimary)
-                                        }
-                                    },
-                                    onClick = {
-                                        showActionMenu = false
-                                        val shareText = buildString {
-                                            append("Check out \"${playlist.name}\" on Nuclear:\n")
-                                            displayTracks.take(15).forEachIndexed { i, t ->
-                                                append("${i + 1}. ${t.title} - ${t.artist}\n")
-                                            }
-                                            if (displayTracks.size > 15) append("... and ${displayTracks.size - 15} more songs")
-                                        }
-                                        val sendIntent = android.content.Intent().apply {
-                                            action = android.content.Intent.ACTION_SEND
-                                            putExtra(android.content.Intent.EXTRA_TEXT, shareText)
-                                            type = "text/plain"
-                                        }
-                                        context.startActivity(android.content.Intent.createChooser(sendIntent, "Share Playlist"))
-                                    }
-                                )
-                            }
-                        }
+                        Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Play", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
                     }
                 }
             }
+
 
             // Sort row
             if (tracks.size > 1) {
@@ -625,6 +550,7 @@ fun PlaylistDetailScreen(
                             },
                             onRemove = { viewModel.removeTrackFromPlaylist(playlist.id, track.id) },
                             onChooseVersion = { viewModel.openVersionPicker(track) },
+                            onFixSongInfo = { viewModel.openSongInfoPicker(track) },
                             dragModifier = if (searchQuery.isNotEmpty() || trackSort != PlaylistTrackSort.CUSTOM) Modifier else Modifier.pointerInput(track.id) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = {
@@ -762,6 +688,7 @@ private fun PlaylistTrackItem(
     onClick: () -> Unit,
     onRemove: () -> Unit,
     onChooseVersion: () -> Unit,
+    onFixSongInfo: () -> Unit,
     dragModifier: Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
@@ -878,6 +805,26 @@ private fun PlaylistTrackItem(
                     onClick = {
                         showMenu = false
                         onChooseVersion()
+                    },
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+                DropdownMenuItem(
+                    text = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Edit, null,
+                                tint = textPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("Fix song info…", color = textPrimary)
+                        }
+                    },
+                    onClick = {
+                        showMenu = false
+                        onFixSongInfo()
                     },
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )

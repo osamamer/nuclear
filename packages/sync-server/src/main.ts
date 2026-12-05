@@ -8,6 +8,7 @@ import { createSyncServer } from './httpServer.ts';
 const dataDir = process.env.DATA_DIR ?? path.resolve('data');
 const port = Number(process.env.PORT ?? 4780);
 const host = process.env.HOST ?? '0.0.0.0';
+const trustProxy = process.env.TRUST_PROXY === '1';
 
 const USAGE = `Usage: node src/main.ts <command>
 
@@ -23,7 +24,7 @@ const serve = () => {
       `Create the first account with this invite code: ${accounts.createInvite().code}`,
     );
   }
-  const server = createSyncServer({ database, port });
+  const server = createSyncServer({ database, port, trustProxy });
   server.listen(port, host, () =>
     console.log(`Nuclear sync server is listening on ${host}:${port}`),
   );

@@ -68,8 +68,8 @@ fun SpotifyImportScreen(
     var showDestinationDialog by remember { mutableStateOf(false) }
 
     val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
-    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF212121) else Color(0xFFF1F2F4)
-    val cardBg = if (isPureBlack) Color(0xFF212121) else if (isDarkMode) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
+    val bgColor = if (isPureBlack) Color(0xFF000000) else if (isDarkMode) Color(0xFF121212) else Color(0xFFF1F2F4)
+    val cardBg = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFFFFFF)
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSub = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
     val dividerColor = if (isPureBlack) Color.White.copy(alpha = 0.06f) else if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.08f)
@@ -701,7 +701,7 @@ fun SpotifyImportScreen(
                                 Brush.linearGradient(
                                     colors = listOf(
                                         SpotifyGreen.copy(alpha = 0.18f),
-                                        if (isDarkMode) Color(0xFF1C1C1E) else Color.White
+                                        if (isDarkMode) Color(0xFF1A1A1A) else Color.White
                                     )
                                 )
                             )
