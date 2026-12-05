@@ -1,4 +1,0 @@
-{$DOMAIN} {
-	encode gzip
-	reverse_proxy nuclear-sync:4780
-}

@@ -1,35 +1,23 @@
+name: nuclear-sync
+
 services:
   nuclear-sync:
     build: ..
     container_name: nuclear-sync
     restart: unless-stopped
+    mem_limit: 256m
     environment:
-      PORT: 4780
-      HOST: 0.0.0.0
-      TRUST_PROXY: '1'
+      TRUST_PROXY: "1"
     volumes:
       - nuclear-sync-data:/data
-    mem_limit: 300m
-
-  caddy:
-    image: caddy:2-alpine
-    container_name: nuclear-sync-https
-    restart: unless-stopped
-    depends_on:
-      - nuclear-sync
-    ports:
-      - '80:80'
-      - '443:443'
-    environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    mem_limit: 100m
+    networks:
+      - proxy
 
 volumes:
   nuclear-sync-data:
     name: nuclear-sync-data
-  caddy-data:
-  caddy-config:
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-productivity-app_productivity-network}
+    external: true
