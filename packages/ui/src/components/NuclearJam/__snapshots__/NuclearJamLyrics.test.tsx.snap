@@ -64,60 +64,64 @@ exports[`NuclearJamLyrics > (Snapshot) renders synced lyrics 1`] = `
           <div
             class="h-2/10 shrink-0"
           />
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
-            data-active="false"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
+          <div
+            class="flex shrink-0 flex-col"
           >
-            <span
-              class="block"
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
+              data-active="false"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 0% 0.1em;"
+                class="block"
               >
-                Neon rain on the overpass
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 0% 0.1em;"
+                >
+                  Neon rain on the overpass
+                </span>
               </span>
-            </span>
-          </button>
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
-            data-active="true"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
-          >
-            <span
-              class="block"
+            </button>
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
+              data-active="true"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 100% 0.1em;"
+                class="block"
               >
-                Counting static in the glass
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 100% 0.1em;"
+                >
+                  Counting static in the glass
+                </span>
               </span>
-            </span>
-          </button>
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
-            data-active="false"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
-          >
-            <span
-              class="block"
+            </button>
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
+              data-active="false"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 0% 0.1em;"
+                class="block"
               >
-                Every signal fades too fast
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 0% 0.1em;"
+                >
+                  Every signal fades too fast
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
           <div
             class="h-8/10 shrink-0"
           />
@@ -147,60 +151,64 @@ exports[`NuclearJamLyrics > (Snapshot) renders synced lyrics with the largest te
           <div
             class="h-2/10 shrink-0"
           />
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
-            data-active="false"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
+          <div
+            class="flex shrink-0 flex-col"
           >
-            <span
-              class="block"
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
+              data-active="false"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 0% 0.1em;"
+                class="block"
               >
-                Neon rain on the overpass
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 0% 0.1em;"
+                >
+                  Neon rain on the overpass
+                </span>
               </span>
-            </span>
-          </button>
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
-            data-active="true"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
-          >
-            <span
-              class="block"
+            </button>
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
+              data-active="true"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 100% 0.1em;"
+                class="block"
               >
-                Counting static in the glass
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 100% 0.1em;"
+                >
+                  Counting static in the glass
+                </span>
               </span>
-            </span>
-          </button>
-          <button
-            class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
-            data-active="false"
-            data-testid="lyrics-line"
-            dir="auto"
-            type="button"
-          >
-            <span
-              class="block"
+            </button>
+            <button
+              class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
+              data-active="false"
+              data-testid="lyrics-line"
+              dir="auto"
+              type="button"
             >
               <span
-                class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-                style="background-size: 0% 0.1em;"
+                class="block"
               >
-                Every signal fades too fast
+                <span
+                  class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+                  style="background-size: 0% 0.1em;"
+                >
+                  Every signal fades too fast
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
           <div
             class="h-8/10 shrink-0"
           />
