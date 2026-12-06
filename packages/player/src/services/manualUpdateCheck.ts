@@ -36,7 +36,7 @@ export const checkForUpdatesManually = async () => {
     return;
   }
 
-  if (store.isChecking || store.isDownloading) {
+  if (store.isChecking || store.isDownloading || store.isInstalling) {
     toast.info(i18n.t('updater:alreadyInProgress'), { id: TOAST_ID });
     return;
   }
@@ -52,6 +52,11 @@ export const checkForUpdatesManually = async () => {
 
   if (result === 'failed') {
     toast.error(i18n.t('updater:checkFailed', { error }), { id: TOAST_ID });
+    return;
+  }
+
+  if (error) {
+    toast.error(i18n.t('updater:installFailed', { error }), { id: TOAST_ID });
     return;
   }
 

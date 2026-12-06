@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "The update button now waits for installation to succeed before asking for a restart, and a failed optional AppArmor profile load no longer leaves the Debian package half-configured.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Liked Songs playlists synced from another device now add their songs to favorites, and synced favorites show as liked even when the same song has a different Spotify or YouTube source.",
     "type": "fix",
     "contributors": ["osamamer"]

@@ -48,8 +48,8 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       return 'skipped';
     }
 
-    const { isChecking, isDownloading, isReadyToRestart } = get();
-    if (isChecking || isDownloading || isReadyToRestart) {
+    const { isChecking, isDownloading, isInstalling, isReadyToRestart } = get();
+    if (isChecking || isDownloading || isInstalling || isReadyToRestart) {
       return 'skipped';
     }
 
@@ -91,7 +91,13 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       return;
     }
 
-    set({ isDownloading: true, downloadProgress: 0, error: null });
+    set({
+      isDownloading: true,
+      isInstalling: false,
+      isReadyToRestart: false,
+      downloadProgress: 0,
+      error: null,
+    });
     let totalSize = 0;
     let downloadedSize = 0;
     try {
@@ -107,11 +113,16 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         } else if (event.event === 'Finished') {
           set({
             isDownloading: false,
-            isInstalling: false,
-            isReadyToRestart: true,
+            isInstalling: true,
             downloadProgress: 100,
           });
         }
+      });
+      set({
+        isDownloading: false,
+        isInstalling: false,
+        isReadyToRestart: true,
+        downloadProgress: 100,
       });
     } catch (error) {
       const message = errorMessage(error);
@@ -119,6 +130,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       set({
         isDownloading: false,
         isInstalling: false,
+        isReadyToRestart: false,
         error: message,
       });
     }

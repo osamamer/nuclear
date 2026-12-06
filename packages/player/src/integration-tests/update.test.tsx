@@ -143,6 +143,42 @@ describe('Header menu: check for updates', () => {
     await waitFor(() => expect(relaunch).toHaveBeenCalledOnce());
   });
 
+  it('shows installation failure instead of offering to restart', async () => {
+    UpdateWrapper.setAutoInstall(false);
+    UpdateWrapper.seedCheckResult(
+      UpdateWrapper.createUpdate('2.0.0', 'Failed to install package'),
+    );
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.headerMenu.checkForUpdates();
+    await UpdateWrapper.toast.clickAction('Install');
+
+    expect(
+      await UpdateWrapper.toast.findByText(
+        "Couldn't install the update: Failed to install package",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Click to restart')).not.toBeInTheDocument();
+    expect(useUpdaterStore.getState().isReadyToRestart).toBe(false);
+  });
+
+  it('reports an automatic installation failure from the header check', async () => {
+    UpdateWrapper.setAutoInstall(true);
+    UpdateWrapper.seedCheckResult(
+      UpdateWrapper.createUpdate('2.0.0', 'Failed to install package'),
+    );
+    await UpdateWrapper.mount();
+
+    await UpdateWrapper.headerMenu.checkForUpdates();
+
+    expect(
+      await UpdateWrapper.toast.findByText(
+        "Couldn't install the update: Failed to install package",
+      ),
+    ).toBeInTheDocument();
+    expect(useUpdaterStore.getState().isReadyToRestart).toBe(false);
+  });
+
   it('shows the error when the check fails', async () => {
     UpdateWrapper.seedCheckFailure('network down');
     await UpdateWrapper.mount();

@@ -10,6 +10,7 @@ export const UpdateBadge: FC = () => {
   const { t } = useTranslation('updater');
   const isUpdateAvailable = useUpdaterStore((state) => state.isUpdateAvailable);
   const isDownloading = useUpdaterStore((state) => state.isDownloading);
+  const isInstalling = useUpdaterStore((state) => state.isInstalling);
   const isReadyToRestart = useUpdaterStore((state) => state.isReadyToRestart);
   const downloadProgress = useUpdaterStore((state) => state.downloadProgress);
   const downloadUpdate = useUpdaterStore((state) => state.downloadUpdate);
@@ -39,6 +40,19 @@ export const UpdateBadge: FC = () => {
         className="ml-2"
       >
         {t('downloading', { progress: downloadProgress })}
+      </Badge>
+    );
+  }
+
+  if (isInstalling) {
+    return (
+      <Badge
+        data-testid="update-badge"
+        variant="pill"
+        color="green"
+        className="ml-2"
+      >
+        {t('installing')}
       </Badge>
     );
   }

@@ -53,11 +53,14 @@ export const UpdateWrapper = {
     vi.mocked(check).mockRejectedValue(new Error(message));
   },
 
-  createUpdate(version: string) {
+  createUpdate(version: string, installError?: string) {
     const downloadAndInstall = vi.fn(
       async (callback?: (event: unknown) => void) => {
         callback?.({ event: 'Started', data: { contentLength: 10 } });
         callback?.({ event: 'Finished', data: {} });
+        if (installError) {
+          throw new Error(installError);
+        }
       },
     );
     return { version, downloadAndInstall } as unknown as Update;

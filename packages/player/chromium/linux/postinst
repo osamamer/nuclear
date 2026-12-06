@@ -2,5 +2,7 @@
 set -eu
 
 if [ "$1" = configure ] && [ -d /sys/kernel/security/apparmor ] && [ -e /etc/apparmor.d/abi/4.0 ] && command -v apparmor_parser >/dev/null; then
-  apparmor_parser --replace --write-cache /etc/apparmor.d/nuclear-chromium
+  if ! apparmor_parser --replace --write-cache /etc/apparmor.d/nuclear-chromium; then
+    printf 'Warning: Nuclear Chromium AppArmor profile could not be loaded.\n' >&2
+  fi
 fi
