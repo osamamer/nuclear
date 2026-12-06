@@ -57,7 +57,6 @@ import com.akshay.musicplayer.ui.components.NowPlayingBars
 import com.akshay.musicplayer.ui.components.PlaylistCollageArt
 import com.akshay.musicplayer.ui.components.suggestionShelves
 import com.akshay.musicplayer.ui.theme.LocalAccentColor
-import com.akshay.musicplayer.ui.components.DailyMixSheet
 import com.akshay.musicplayer.ui.components.dailyMixShelf
 import com.akshay.musicplayer.ui.theme.LocalIsPureBlack
 import com.akshay.musicplayer.ui.viewmodel.PlayerViewModel
@@ -98,6 +97,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onPlaylistClick: (PlaylistEntity) -> Unit,
     onOnlinePlaylistClick: (OnlinePlaylistEntity) -> Unit,
+    onMixClick: (com.akshay.musicplayer.data.mixes.DailyMix, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isDarkMode by viewModel.isDarkMode.collectAsState()
@@ -110,23 +110,6 @@ fun HomeScreen(
     val tasteChoices by account.preferences.collectAsState(initial = emptyList())
     val dailyMixes by viewModel.dailyMixes.collectAsState()
     val isBuildingMixes by viewModel.isBuildingMixes.collectAsState()
-    var openMixIndex by remember { mutableStateOf<Int?>(null) }
-    val openMix = openMixIndex?.let { dailyMixes?.getOrNull(it) }
-    if (openMix != null) {
-        DailyMixSheet(
-            mix = openMix,
-            number = (openMixIndex ?: 0) + 1,
-            accent = accent,
-            sheetBg = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFBFBFC),
-            textPrimary = if (isDarkMode) Color.White else Color(0xFF111115),
-            textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73),
-            currentTrackId = viewModel.playbackState.collectAsState().value.currentTrackId,
-            onPlay = { index -> viewModel.playOnlinePlaylist(openMix.entities, index) },
-            onShuffle = { viewModel.playOnlineShuffle(openMix.entities) },
-            onDismiss = { openMixIndex = null }
-        )
-    }
-
     val bg = if (isPureBlack) Color.Black else if (isDarkMode) MaterialTheme.colorScheme.background else Color.White
     val textPrimary = if (isDarkMode) Color.White else Color(0xFF111115)
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
@@ -266,7 +249,7 @@ fun HomeScreen(
             textPrimary = textPrimary,
             textSecondary = textSecondary,
             placeholder = tileBg,
-            onOpen = { openMixIndex = it },
+            onOpen = { index -> dailyMixes?.getOrNull(index)?.let { onMixClick(it, index + 1) } },
             onPlay = { mix -> viewModel.playOnlinePlaylist(mix.entities, 0) },
             onRefresh = { viewModel.loadDailyMixes(force = true) }
         )

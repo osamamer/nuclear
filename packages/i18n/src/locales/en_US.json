@@ -621,7 +621,9 @@
       "name": "Daily Mix {{number}}",
       "artists": "{{artists}} and more",
       "play": "Play {{name}}",
-      "makeup": "{{own}} of yours · {{fresh}} new for you"
+      "makeup": "{{own}} of yours · {{fresh}} new for you",
+      "missing": "This mix is gone",
+      "missingDescription": "Daily mixes change every day. Head back home for today's mixes."
     },
     "title": "Dashboard",
     "home-title": "Your music",
@@ -1124,7 +1126,8 @@
       "resolving": "Getting the audio for {{title}}…",
       "retrying": "That version of {{title}} didn't work. Trying another ({{attempt}} of {{total}})…",
       "buffering": "Loading {{title}}…",
-      "failed": "Couldn't play {{title}}"
+      "failed": "Couldn't play {{title}}",
+      "hide": "Hide"
     },
     "errors": {
       "youtubeBlocked": "YouTube is asking Nuclear to prove it isn't a bot, usually after too many requests in a short time. Background downloads are paused for 10 minutes. Try again in a few minutes.",

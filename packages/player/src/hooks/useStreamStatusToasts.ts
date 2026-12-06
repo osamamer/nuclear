@@ -18,6 +18,22 @@ export const useStreamStatusToasts = (): void => {
   useEffect(() => {
     let pendingTimer: ReturnType<typeof setTimeout> | undefined;
     let loadingSince = 0;
+    let hiddenItemId: string | undefined;
+
+    const showLoading = (message: string, itemId: string) => {
+      toast.loading(message, {
+        id: TOAST_ID,
+        dismissible: true,
+        cancel: {
+          label: t('status.hide'),
+          onClick: () => {
+            hiddenItemId = itemId;
+            clearTimeout(pendingTimer);
+            pendingTimer = undefined;
+          },
+        },
+      });
+    };
 
     const describe = (status: StreamStatus): string | undefined => {
       switch (status.phase) {
@@ -43,6 +59,7 @@ export const useStreamStatusToasts = (): void => {
         clearTimeout(pendingTimer);
         pendingTimer = undefined;
         loadingSince = 0;
+        hiddenItemId = undefined;
         toast.dismiss(TOAST_ID);
         return;
       }
@@ -62,9 +79,13 @@ export const useStreamStatusToasts = (): void => {
       }
 
       const message = describe(status);
-      if (!message) {
+      if (!message || !('itemId' in status)) {
         return;
       }
+      if (status.itemId === hiddenItemId) {
+        return;
+      }
+      hiddenItemId = undefined;
       if (!loadingSince) {
         loadingSince = Date.now();
       }
@@ -74,14 +95,14 @@ export const useStreamStatusToasts = (): void => {
         waited >= QUIET_PERIOD_MS ||
         (status.phase === 'trying' && status.attempt > 1)
       ) {
-        toast.loading(message, { id: TOAST_ID });
+        showLoading(message, status.itemId);
         return;
       }
       pendingTimer = setTimeout(() => {
         const current = useStreamStatusStore.getState().status;
         const latest = describe(current);
-        if (latest) {
-          toast.loading(latest, { id: TOAST_ID });
+        if (latest && 'itemId' in current && current.itemId !== hiddenItemId) {
+          showLoading(latest, current.itemId);
         }
       }, QUIET_PERIOD_MS - waited);
     };

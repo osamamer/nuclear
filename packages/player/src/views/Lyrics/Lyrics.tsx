@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { CSSProperties, FC } from 'react';
 
 import { pickArtwork } from '@nuclearplayer/model';
 
@@ -17,9 +17,12 @@ export const Lyrics: FC = () => {
       data-testid="lyrics-view"
       className="flex h-full flex-col transition-[background-image] duration-500"
       style={
-        songHue && {
+        songHue &&
+        ({
           backgroundImage: `linear-gradient(to bottom, ${artworkTint(songHue, 45, 0.55)}, ${artworkTint(songHue, 35, 0.3)})`,
-        }
+          '--color-primary': artworkTint(songHue, 78, 1),
+          '--color-primary-foreground': artworkTint(songHue, 15, 1),
+        } as CSSProperties)
       }
     >
       <LyricsForTrack key={currentItem?.id} currentItem={currentItem} />

@@ -67,6 +67,9 @@ describe('Dashboard daily mixes', () => {
     ]);
     expect(DashboardWrapper.dailyMixes.subtitles[0]).toContain('Radiohead');
     await DashboardWrapper.dailyMixes.open('Daily Mix 1');
+    expect(await DashboardWrapper.dailyMixes.findPageTitle()).toBe(
+      'Daily Mix 1',
+    );
     expect((await DashboardWrapper.dailyMixes.findOpenTitles()).sort()).toEqual(
       [
         'Army of Me',

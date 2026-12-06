@@ -5,7 +5,10 @@ import { stripResolutionState } from '@nuclearplayer/model';
 
 import { useQueueStore } from '../../stores/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
-import { useStreamStatusStore } from '../../stores/streamStatusStore';
+import {
+  StreamStatus,
+  useStreamStatusStore,
+} from '../../stores/streamStatusStore';
 import { findDownloadedTrack } from '../downloads/trackDownloadCatalog';
 import { Logger } from '../logger';
 import { playbackManager } from '../playback';
@@ -110,12 +113,12 @@ export class StreamResolution {
       return;
     }
     if (!hasActiveStreamingProvider()) {
-      this.failItem(item.id, 'streaming:errors.noProviderAvailable');
+      this.failItem(item.id, 'streaming:errors.noProviderAvailable', options);
       return;
     }
 
     useSoundStore.setState({ streamLoadingItemId: item.id });
-    useStreamStatusStore.getState().setStatus({
+    this.report(options, {
       phase: 'searching',
       itemId: item.id,
       title: item.track.title,
@@ -129,6 +132,7 @@ export class StreamResolution {
         this.failItem(
           item.id,
           this.blockedOr('streaming:errors.noCandidatesFound'),
+          options,
         );
         return;
       }
@@ -174,11 +178,12 @@ export class StreamResolution {
       this.failItem(
         item.id,
         this.blockedOr('streaming:errors.allCandidatesFailed'),
+        options,
       );
       return;
     }
     this.attempts.set(item.id, attempt);
-    useStreamStatusStore.getState().setStatus({
+    this.report(options, {
       phase: 'trying',
       itemId: item.id,
       title: item.track.title,
@@ -191,13 +196,13 @@ export class StreamResolution {
       return;
     }
     if (!resolved) {
-      this.failItem(item.id, 'streaming:errors.noProviderAvailable');
+      this.failItem(item.id, 'streaming:errors.noProviderAvailable', options);
       return;
     }
 
     if (resolved.failed) {
       if (streamBlock.blockedSince(this.resolutionStartedAt)) {
-        this.failItem(item.id, 'streaming:errors.youtubeBlocked');
+        this.failItem(item.id, 'streaming:errors.youtubeBlocked', options);
         return;
       }
       useQueueStore.getState().removeCandidate(item.id, candidate.id);
@@ -230,7 +235,7 @@ export class StreamResolution {
     useQueueStore.getState().updateItemState(item.id, { status: 'success' });
     this.activeItemId = null;
     this.attempts.delete(item.id);
-    useStreamStatusStore.getState().setStatus({
+    this.report(options, {
       phase: 'buffering',
       itemId: item.id,
       title: item.track.title,
@@ -250,14 +255,24 @@ export class StreamResolution {
       : errorKey;
   }
 
-  private failItem(itemId: string, errorKey: string): void {
+  private report(options: ResolveOptions, status: StreamStatus): void {
+    if (options.autoPlay) {
+      useStreamStatusStore.getState().setStatus(status);
+    }
+  }
+
+  private failItem(
+    itemId: string,
+    errorKey: string,
+    options: ResolveOptions,
+  ): void {
     this.attempts.delete(itemId);
     const item = useQueueStore.getState().getItemById(itemId);
     useQueueStore.getState().updateItemState(itemId, {
       status: 'error',
       error: errorKey,
     });
-    useStreamStatusStore.getState().setStatus({
+    this.report(options, {
       phase: 'failed',
       itemId,
       title: item?.track.title ?? '',
@@ -280,6 +295,7 @@ export class StreamResolution {
   }
 
   private resetAbandonedItem(itemId: string): void {
+    useStreamStatusStore.getState().clearFor(itemId);
     const { getItemById, updateItemState } = useQueueStore.getState();
     const item = getItemById(itemId);
     if (item) {

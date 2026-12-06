@@ -1,6 +1,24 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Daily mixes open on their own page, like any playlist, on desktop and Android.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "The loading notification only appears for songs you start, and has a Hide button. It no longer gets stuck on the song restored at startup.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "On the lyrics page, the instrumental dots, the word underline and the auto-scroll switch take the song's colour too.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "The lyrics page takes its colour from the cover of the song that's playing.",
     "type": "improvement",
     "contributors": ["osamamer"]

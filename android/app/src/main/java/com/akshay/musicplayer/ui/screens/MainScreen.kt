@@ -67,6 +67,7 @@ fun MainScreen(viewModel: PlayerViewModel) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var selectedPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
     var selectedNuclearPlaylist by remember { mutableStateOf<OnlinePlaylistEntity?>(null) }
+    var selectedMix by remember { mutableStateOf<Pair<com.akshay.musicplayer.data.mixes.DailyMix, Int>?>(null) }
     var playlistToReturnTo by remember { mutableStateOf<PlaylistEntity?>(null) }
     var nuclearPlaylistToReturnTo by remember { mutableStateOf<OnlinePlaylistEntity?>(null) }
     var onlinePlaylistToReturnTo by remember { mutableStateOf<com.akshay.musicplayer.ui.screens.SelectedOnlinePlaylist?>(null) }
@@ -170,6 +171,10 @@ fun MainScreen(viewModel: PlayerViewModel) {
         selectedNuclearPlaylist = null
     }
 
+    androidx.activity.compose.BackHandler(enabled = selectedMix != null) {
+        selectedMix = null
+    }
+
     androidx.activity.compose.BackHandler(enabled = showSettingsScreen) {
         showSettingsScreen = false
     }
@@ -182,14 +187,14 @@ fun MainScreen(viewModel: PlayerViewModel) {
         isSearchActive = false
         viewModel.resetSearch()
     }
-    val isOverlayOpen = selectedPlaylist != null || selectedNuclearPlaylist != null ||
+    val isOverlayOpen = selectedPlaylist != null || selectedNuclearPlaylist != null || selectedMix != null ||
         selectedArtistPage != null || isLoadingArtistPage || selectedOnlinePlaylist != null ||
         isClassicPlayerExpanded || showSettingsScreen || accountPages.isNotEmpty()
     androidx.activity.compose.BackHandler(enabled = isSearchActive && !isOverlayOpen) {
         closeSearch()
     }
 
-    androidx.activity.compose.BackHandler(enabled = browsePage == null && !isClassicPlayerExpanded && selectedPlaylist == null && selectedNuclearPlaylist == null && selectedArtistPage == null && selectedOnlinePlaylist == null && !isSearchActive && !showSettingsScreen && accountPages.isEmpty() && hasUnbackedUpChanges && googleAccount != null) {
+    androidx.activity.compose.BackHandler(enabled = browsePage == null && !isClassicPlayerExpanded && selectedPlaylist == null && selectedNuclearPlaylist == null && selectedMix == null && selectedArtistPage == null && selectedOnlinePlaylist == null && !isSearchActive && !showSettingsScreen && accountPages.isEmpty() && hasUnbackedUpChanges && googleAccount != null) {
         viewModel.performDriveBackup(context)
         (context as? android.app.Activity)?.moveTaskToBack(true)
     }
@@ -258,7 +263,8 @@ fun MainScreen(viewModel: PlayerViewModel) {
                 onOpenAccountPage = { accountPages = listOf(it) },
                 onSearchClick = { isSearchActive = true },
                 onPlaylistClick = { selectedPlaylist = it },
-                onOnlinePlaylistClick = { selectedNuclearPlaylist = it }
+                onOnlinePlaylistClick = { selectedNuclearPlaylist = it },
+                onMixClick = { mix, number -> selectedMix = mix to number }
             )
 
             androidx.compose.animation.AnimatedVisibility(
@@ -389,6 +395,30 @@ fun MainScreen(viewModel: PlayerViewModel) {
                     onPlayTracks = { shown, index ->
                         viewModel.playOnlinePlaylist(shown, index)
                     }
+                )
+            }
+
+            selectedMix?.let { (mix, number) ->
+                val mixTracks = remember(mix) { mix.entities }
+                OnlinePlaylistDetailScreen(
+                    title = "Daily Mix $number",
+                    subtitle = "${mixTracks.size - mix.newCount} of yours · ${mix.newCount} new for you",
+                    description = "${mix.artists.joinToString(", ")} and more",
+                    gradientColors = listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0)),
+                    tracks = mixTracks,
+                    isLoading = false,
+                    isDarkMode = isDarkMode,
+                    viewModel = viewModel,
+                    onDownloadTrack = { track -> viewModel.downloadOnlineTrack(context, track) },
+                    onBackClick = { selectedMix = null },
+                    onPlayAllClick = {
+                        if (viewModel.playOnlinePlaylist(mixTracks, 0)) navigateToPlayer()
+                    },
+                    onShuffleClick = {
+                        if (viewModel.playOnlineShuffle(mixTracks)) navigateToPlayer()
+                    },
+                    onTrackClick = { index -> viewModel.playOnlinePlaylist(mixTracks, index) },
+                    onPlayTracks = { shown, index -> viewModel.playOnlinePlaylist(shown, index) }
                 )
             }
 

@@ -1,80 +1,25 @@
-import { Disc3, Play, RefreshCw } from 'lucide-react';
-import { FC, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { Play, RefreshCw } from 'lucide-react';
+import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
-import { pickArtwork, type Track } from '@nuclearplayer/model';
-import { Button, cn, Skeleton } from '@nuclearplayer/ui';
+import { Button, Skeleton } from '@nuclearplayer/ui';
 
-import { ConnectedTrackTable } from '../../../components/ConnectedTrackTable';
-import { DetailActions } from '../../../components/DetailActions';
 import type { DailyMix } from '../../../services/discover/dailyMixes';
 import { MIX_COUNT } from '../../../services/discover/dailyMixes';
 import { playbackManager } from '../../../services/playback';
 import { useDailyMixes } from '../hooks/useDailyMixes';
+import { MixCover } from './MixCover';
 
 const GRID_CLASS = 'grid grid-cols-2 gap-4 md:grid-cols-4';
-const TABLE_DISPLAY = {
-  displayThumbnail: true,
-  displayArtist: true,
-  displayQueueControls: true,
-};
-const TABLE_FEATURES = { header: false, filterable: false };
-
-const coverUrls = (tracks: Track[]) =>
-  tracks
-    .map((track) => pickArtwork(track.artwork, 'cover', 300)?.url)
-    .filter((url): url is string => Boolean(url))
-    .filter((url, index, urls) => urls.indexOf(url) === index)
-    .slice(0, 4);
-
-const MixCover: FC<{ mix: DailyMix; number: number }> = ({ mix, number }) => {
-  const urls = coverUrls(mix.tracks);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="border-border bg-muted relative aspect-square overflow-hidden rounded-lg border-(length:--border-width)"
-    >
-      {urls.length >= 4 ? (
-        <div className="grid size-full grid-cols-2 grid-rows-2">
-          {urls.map((url) => (
-            <img
-              key={url}
-              src={url}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover"
-            />
-          ))}
-        </div>
-      ) : urls.length > 0 ? (
-        <img
-          src={urls[0]}
-          alt=""
-          loading="lazy"
-          className="size-full object-cover"
-        />
-      ) : (
-        <span className="flex size-full items-center justify-center">
-          <Disc3 size={48} className="text-foreground/30" />
-        </span>
-      )}
-      <div className="from-background/90 via-background/20 absolute inset-0 bg-linear-to-t to-transparent" />
-      <span className="font-heading absolute bottom-2 left-3 text-6xl leading-none font-extrabold tracking-tighter">
-        {String(number).padStart(2, '0')}
-      </span>
-    </div>
-  );
-};
 
 type MixCardProps = {
   mix: DailyMix;
   number: number;
-  isOpen: boolean;
   onOpen: () => void;
 };
 
-const MixCard: FC<MixCardProps> = ({ mix, number, isOpen, onOpen }) => {
+const MixCard: FC<MixCardProps> = ({ mix, number, onOpen }) => {
   const { t } = useTranslation('dashboard');
   const name = t('dailyMixes.name', { number });
 
@@ -83,11 +28,7 @@ const MixCard: FC<MixCardProps> = ({ mix, number, isOpen, onOpen }) => {
       <button
         type="button"
         data-testid="daily-mix-card"
-        aria-expanded={isOpen}
-        className={cn(
-          'flex w-full cursor-pointer flex-col gap-2 rounded-xl p-2 text-left transition-colors',
-          isOpen ? 'bg-muted' : 'hover:bg-muted/60',
-        )}
+        className="hover:bg-muted/60 flex w-full cursor-pointer flex-col gap-2 rounded-xl p-2 text-left transition-colors"
         onClick={onOpen}
       >
         <MixCover mix={mix} number={number} />
@@ -115,44 +56,10 @@ const MixCard: FC<MixCardProps> = ({ mix, number, isOpen, onOpen }) => {
   );
 };
 
-const OpenMix: FC<{ mix: DailyMix; number: number }> = ({ mix, number }) => {
-  const { t } = useTranslation('dashboard');
-
-  return (
-    <div
-      data-testid="daily-mix-tracks"
-      className="border-border surface-card mt-4 rounded-xl border-(length:--border-width) p-4"
-    >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-bold">
-            {t('dailyMixes.name', { number })}
-          </h3>
-          <p className="text-card-foreground/60 text-xs">
-            {t('dailyMixes.makeup', {
-              own: mix.tracks.length - mix.newCount,
-              fresh: mix.newCount,
-            })}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <DetailActions tracks={mix.tracks} />
-        </div>
-      </div>
-      <ConnectedTrackTable
-        tracks={mix.tracks}
-        features={TABLE_FEATURES}
-        display={TABLE_DISPLAY}
-      />
-    </div>
-  );
-};
-
 export const DailyMixesSection: FC = () => {
   const { t } = useTranslation('dashboard');
   const { data: mixes, isPending, isFetching, refetch } = useDailyMixes();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const openIndex = (mixes ?? []).findIndex((mix) => mix.id === openId);
+  const navigate = useNavigate();
 
   if (!isPending && (mixes ?? []).length === 0) {
     return null;
@@ -199,16 +106,12 @@ export const DailyMixesSection: FC = () => {
               key={mix.id}
               mix={mix}
               number={index + 1}
-              isOpen={mix.id === openId}
               onOpen={() =>
-                setOpenId((current) => (current === mix.id ? null : mix.id))
+                navigate({ to: '/mix/$mixId', params: { mixId: mix.id } })
               }
             />
           ))}
         </div>
-      )}
-      {mixes && openIndex !== -1 && (
-        <OpenMix mix={mixes[openIndex]} number={openIndex + 1} />
       )}
     </section>
   );

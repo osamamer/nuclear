@@ -20,6 +20,7 @@ import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as FavoritesAlbumsRouteImport } from './routes/favorites/albums'
 import { Route as FavoritesArtistsRouteImport } from './routes/favorites/artists'
 import { Route as FavoritesTracksRouteImport } from './routes/favorites/tracks'
+import { Route as MixMixIdRouteImport } from './routes/mix/$mixId'
 import { Route as PlaylistsIndexRouteImport } from './routes/playlists/index'
 import { Route as PlaylistsPlaylistIdRouteImport } from './routes/playlists/$playlistId'
 import { Route as AlbumProviderIdAlbumIdRouteImport } from './routes/album/$providerId/$albumId'
@@ -84,6 +85,11 @@ const FavoritesTracksRoute = FavoritesTracksRouteImport.update({
   path: '/favorites/tracks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MixMixIdRoute = MixMixIdRouteImport.update({
+  id: '/mix/$mixId',
+  path: '/mix/$mixId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlaylistsIndexRoute = PlaylistsIndexRouteImport.update({
   id: '/playlists/',
   path: '/playlists/',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/favorites/albums': typeof FavoritesAlbumsRoute
   '/favorites/artists': typeof FavoritesArtistsRoute
   '/favorites/tracks': typeof FavoritesTracksRoute
+  '/mix/$mixId': typeof MixMixIdRoute
   '/playlists/$playlistId': typeof PlaylistsPlaylistIdRoute
   '/playlists/': typeof PlaylistsIndexRoute
   '/album/$providerId/$albumId': typeof AlbumProviderIdAlbumIdRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/favorites/albums': typeof FavoritesAlbumsRoute
   '/favorites/artists': typeof FavoritesArtistsRoute
   '/favorites/tracks': typeof FavoritesTracksRoute
+  '/mix/$mixId': typeof MixMixIdRoute
   '/playlists/$playlistId': typeof PlaylistsPlaylistIdRoute
   '/playlists': typeof PlaylistsIndexRoute
   '/album/$providerId/$albumId': typeof AlbumProviderIdAlbumIdRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/favorites/albums': typeof FavoritesAlbumsRoute
   '/favorites/artists': typeof FavoritesArtistsRoute
   '/favorites/tracks': typeof FavoritesTracksRoute
+  '/mix/$mixId': typeof MixMixIdRoute
   '/playlists/$playlistId': typeof PlaylistsPlaylistIdRoute
   '/playlists/': typeof PlaylistsIndexRoute
   '/album/$providerId/$albumId': typeof AlbumProviderIdAlbumIdRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/favorites/albums'
     | '/favorites/artists'
     | '/favorites/tracks'
+    | '/mix/$mixId'
     | '/playlists/$playlistId'
     | '/playlists/'
     | '/album/$providerId/$albumId'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/favorites/albums'
     | '/favorites/artists'
     | '/favorites/tracks'
+    | '/mix/$mixId'
     | '/playlists/$playlistId'
     | '/playlists'
     | '/album/$providerId/$albumId'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/favorites/albums'
     | '/favorites/artists'
     | '/favorites/tracks'
+    | '/mix/$mixId'
     | '/playlists/$playlistId'
     | '/playlists/'
     | '/album/$providerId/$albumId'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   FavoritesAlbumsRoute: typeof FavoritesAlbumsRoute
   FavoritesArtistsRoute: typeof FavoritesArtistsRoute
   FavoritesTracksRoute: typeof FavoritesTracksRoute
+  MixMixIdRoute: typeof MixMixIdRoute
   PlaylistsPlaylistIdRoute: typeof PlaylistsPlaylistIdRoute
   PlaylistsIndexRoute: typeof PlaylistsIndexRoute
   AlbumProviderIdAlbumIdRoute: typeof AlbumProviderIdAlbumIdRoute
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FavoritesTracksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mix/$mixId': {
+      id: '/mix/$mixId'
+      path: '/mix/$mixId'
+      fullPath: '/mix/$mixId'
+      preLoaderRoute: typeof MixMixIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/playlists/': {
       id: '/playlists/'
       path: '/playlists'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   FavoritesAlbumsRoute: FavoritesAlbumsRoute,
   FavoritesArtistsRoute: FavoritesArtistsRoute,
   FavoritesTracksRoute: FavoritesTracksRoute,
+  MixMixIdRoute: MixMixIdRoute,
   PlaylistsPlaylistIdRoute: PlaylistsPlaylistIdRoute,
   PlaylistsIndexRoute: PlaylistsIndexRoute,
   AlbumProviderIdAlbumIdRoute: AlbumProviderIdAlbumIdRoute,

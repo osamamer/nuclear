@@ -194,13 +194,16 @@ export const DashboardWrapper = {
         screen.getByRole('button', { name: new RegExp(`^${name}`) }),
       );
     },
+    async findPageTitle() {
+      return (await screen.findByTestId('daily-mix-title')).textContent;
+    },
     async play(name: string) {
       await userEvent.click(
         screen.getByRole('button', { name: `Play ${name}` }),
       );
     },
     async findOpenTitles() {
-      const section = await screen.findByTestId('daily-mix-tracks');
+      const section = await screen.findByTestId('daily-mix-view');
       return within(section)
         .getAllByTestId('track-title')
         .map((title) => title.textContent);
