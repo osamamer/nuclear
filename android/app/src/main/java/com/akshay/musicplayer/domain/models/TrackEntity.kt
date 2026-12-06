@@ -13,7 +13,8 @@ data class TrackEntity(
     val socialMetrics: SocialMetrics? = null,
     val dateModified: Long = 0L,
     val isVideo: Boolean = false,
-    val albumBrowseId: String? = null
+    val albumBrowseId: String? = null,
+    val artistBrowseId: String? = null
 )
 
 data class LyricsData(
@@ -80,3 +81,11 @@ data class AlbumEntity(
     val title: String,
     val artist: String
 )
+
+private val PLACEHOLDER_ALBUM_NAMES = setOf(
+    "<unknown>", "unknown album", "online playlist track", "youtube music", "music video",
+    "curated playlist", "last played", "nuclear master"
+)
+
+val TrackEntity.displayAlbum: String?
+    get() = album.trim().takeIf { it.isNotEmpty() && it.lowercase() !in PLACEHOLDER_ALBUM_NAMES }

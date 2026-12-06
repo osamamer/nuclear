@@ -37,15 +37,15 @@ import com.akshay.musicplayer.ui.screens.CreateOnlinePlaylistDialog
 import com.akshay.musicplayer.ui.screens.CreatePlaylistDialog
 import com.akshay.musicplayer.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 private val AccentOrange: Color
     @Composable
     get() = com.akshay.musicplayer.ui.theme.LocalAccentColor.current
 
-private val YouTubeRed = Color(0xFFFF0000)
-private val LocalGreen = Color(0xFF34C759)
-private val PurpleGradient = listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0))
 
 sealed class PlaylistItemWrapper {
     abstract val key: String
@@ -72,6 +72,7 @@ fun AddToPlaylistBottomSheet(
     tracks: List<TrackEntity> = emptyList(),
     viewModel: PlayerViewModel,
     isDarkMode: Boolean = true,
+    likedHint: Boolean? = null,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -85,9 +86,7 @@ fun AddToPlaylistBottomSheet(
     val onlinePlaylists by viewModel.onlinePlaylists.collectAsState()
     val offlinePlaylists by viewModel.playlists.collectAsState()
 
-    var selectedFilter by remember { mutableStateOf("All") }
-    var showCreateDialogType by remember { mutableStateOf<String?>(null) } // "online", "local", "youtube"
-    var showCreateChoiceDialog by remember { mutableStateOf(false) }
+    var showCreateDialog by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     // What the user ticked or unticked; nothing is saved until Done.
     val changes = remember { mutableStateMapOf<String, Boolean>() }
@@ -98,10 +97,10 @@ fun AddToPlaylistBottomSheet(
     val account = remember { com.akshay.musicplayer.data.account.AccountRepository.get(context) }
     val singleTrack = effectiveTracks.singleOrNull()
     // Liked state when the sheet opened, and what the user set it to.
-    var wasLiked by remember { mutableStateOf<Boolean?>(null) }
-    var isLiked by remember { mutableStateOf<Boolean?>(null) }
+    var wasLiked by remember { mutableStateOf(likedHint) }
+    var isLiked by remember { mutableStateOf(likedHint) }
     LaunchedEffect(singleTrack) {
-        if (singleTrack != null) {
+        if (singleTrack != null && likedHint == null) {
             val liked = account.isFavorite(singleTrack)
             wasLiked = liked
             isLiked = liked
@@ -114,74 +113,18 @@ fun AddToPlaylistBottomSheet(
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
 
-    // Dialog for creating YouTube playlist
-    if (showCreateDialogType == "youtube") {
+    if (showCreateDialog) {
         CreateOnlinePlaylistDialog(
-            onDismiss = { showCreateDialogType = null },
-            onCreate = { name, desc ->
-                viewModel.createYouTubePlaylist(name, desc ?: "") { id ->
-                    if (id != null) {
-                        effectiveTracks.forEach { trk ->
-                            viewModel.addTrackToYouTubePlaylist(InnerTubePlaylist(id = id, title = name), trk)
-                        }
-                        saved["youtube:$id"] = effectiveTracks.size == 1
-                        pinnedKeys = pinnedKeys.orEmpty() + "youtube:$id"
-                        val msg = if (effectiveTracks.isEmpty()) "Created YouTube Playlist \"$name\""
-                        else if (effectiveTracks.size == 1) "Added \"${effectiveTracks.first().title}\" to \"$name\" (YouTube)"
-                        else "Added ${effectiveTracks.size} tracks to \"$name\" (YouTube)"
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "Failed to create YouTube Playlist", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                showCreateDialogType = null
-            },
-            isDarkMode = isDarkMode
-        )
-    }
-
-    // Dialog for creating Custom Online Playlist
-    if (showCreateDialogType == "online") {
-        CreateOnlinePlaylistDialog(
-            onDismiss = { showCreateDialogType = null },
+            onDismiss = { showCreateDialog = false },
             onCreate = { name, desc ->
                 viewModel.createOnlinePlaylist(name, desc) { newId ->
                     changes["online:$newId"] = true
                     pinnedKeys = pinnedKeys.orEmpty() + "online:$newId"
                 }
                 searchText = ""
-                showCreateDialogType = null
+                showCreateDialog = false
             },
             isDarkMode = isDarkMode
-        )
-    }
-
-    // Dialog for creating Local Playlist
-    if (showCreateDialogType == "local") {
-        CreatePlaylistDialog(
-            isDarkMode = isDarkMode,
-            onConfirm = { name ->
-                viewModel.createPlaylist(name) { newId ->
-                    changes["local:$newId"] = true
-                    pinnedKeys = pinnedKeys.orEmpty() + "local:$newId"
-                }
-                searchText = ""
-                showCreateDialogType = null
-            },
-            onDismiss = { showCreateDialogType = null }
-        )
-    }
-
-    // Choice Dialog to pick playlist type if clicking "Create New"
-    if (showCreateChoiceDialog) {
-        CreatePlaylistChoiceDialog(
-            isYouTubeLoggedIn = isYouTubeLoggedIn,
-            isDarkMode = isDarkMode,
-            onSelectType = { type ->
-                showCreateChoiceDialog = false
-                showCreateDialogType = type
-            },
-            onDismiss = { showCreateChoiceDialog = false }
         )
     }
 
@@ -200,21 +143,19 @@ fun AddToPlaylistBottomSheet(
 
     LaunchedEffect(Unit) {
         val onDevice = everyItem.filter { it !is PlaylistItemWrapper.YouTube }
-        onDevice.forEach { loadSaved(it) }
+        val single = effectiveTracks.singleOrNull()
+        val found = coroutineScope {
+            onDevice.map { item ->
+                async { item.key to (single != null && viewModel.tracksOf(item).matching(single).isNotEmpty()) }
+            }.awaitAll()
+        }
+        found.forEach { (key, inside) -> if (key !in saved) saved[key] = inside }
         pinnedKeys = pinnedKeys.orEmpty() + onDevice.map { it.key }.filter { saved[it] == true }
     }
 
-    val allItems = remember(everyItem, selectedFilter, searchText, pinnedKeys) {
+    val allItems = remember(everyItem, searchText, pinnedKeys) {
         val query = searchText.trim()
         everyItem
-            .filter {
-                when (selectedFilter) {
-                    "YouTube" -> it is PlaylistItemWrapper.YouTube
-                    "Online" -> it is PlaylistItemWrapper.CustomOnline
-                    "Local" -> it is PlaylistItemWrapper.Local
-                    else -> true
-                }
-            }
             .filter { it.name.contains(query, ignoreCase = true) }
             .sortedByDescending { it.key in pinnedKeys.orEmpty() }
     }
@@ -330,142 +271,58 @@ fun AddToPlaylistBottomSheet(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
             )
 
-            // Filter Categories
-            val filterOptions = mutableListOf("All")
-            if (isYouTubeLoggedIn) filterOptions.add("YouTube")
-            filterOptions.add("Online")
-            filterOptions.add("Local")
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 12.dp)
-            ) {
-                items(filterOptions) { filter ->
-                    val isSelected = selectedFilter == filter
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (isSelected) AccentOrange
-                                else if (isDarkMode) Color.White.copy(alpha = 0.08f)
-                                else Color.Black.copy(alpha = 0.05f)
-                            )
-                            .clickable { selectedFilter = filter }
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = when (filter) {
-                                "All" -> "All (${everyItem.size})"
-                                "YouTube" -> "YouTube Music (${youtubeUserPlaylists.size})"
-                                "Online" -> "Online Playlists (${onlinePlaylists.size})"
-                                "Local" -> "Local Playlists (${offlinePlaylists.size})"
-                                else -> filter
-                            },
-                            color = if (isSelected) Color.White else textPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        )
-                    }
-                }
-            }
-
-            // Create New Playlist Option Card
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(AccentOrange.copy(alpha = 0.15f))
-                    .clickable {
-                        when (selectedFilter) {
-                            "YouTube" -> showCreateDialogType = "youtube"
-                            "Online" -> showCreateDialogType = "online"
-                            "Local" -> showCreateDialogType = "local"
-                            else -> showCreateChoiceDialog = true
-                        }
-                    }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(AccentOrange),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Create New Playlist",
-                        color = textPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = when (selectedFilter) {
-                            "YouTube" -> "Create on YouTube Music"
-                            "Online" -> "Create Online Playlist"
-                            "Local" -> "Create Local Device Playlist"
-                            else -> "YouTube, Online, or Device playlist"
-                        },
-                        color = textSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            val liked = isLiked
-            if (singleTrack != null && liked != null) {
-                LikedSongsChoiceRow(
-                    checked = liked,
-                    onCheckedChange = { isLiked = it },
-                    cardBg = cardBg,
-                    textPrimary = textPrimary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
             if (pinnedKeys == null) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = AccentOrange)
-                }
-            } else if (allItems.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
-                            contentDescription = null,
-                            tint = textSecondary,
-                            modifier = Modifier.size(40.dp)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = if (selectedFilter == "YouTube" && !isYouTubeLoggedIn) "Sign in to YouTube Music to view your playlists"
-                            else if (searchText.isNotBlank()) "No playlists match your search"
-                            else "No playlists found in this category",
-                            color = textSecondary,
-                            fontSize = 14.sp
-                        )
-                    }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (searchText.isBlank()) {
+                        item(key = "create") {
+                            CreatePlaylistRow(
+                                textPrimary = textPrimary,
+                                onClick = { showCreateDialog = true }
+                            )
+                        }
+                    }
+                    val liked = isLiked
+                    if (singleTrack != null && liked != null && searchText.isBlank()) {
+                        item(key = "liked") {
+                            LikedSongsChoiceRow(
+                                checked = liked,
+                                onCheckedChange = { isLiked = it },
+                                cardBg = cardBg,
+                                textPrimary = textPrimary
+                            )
+                        }
+                    }
+                    if (allItems.isEmpty()) {
+                        item(key = "empty") {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                    contentDescription = null,
+                                    tint = textSecondary,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = if (searchText.isNotBlank()) "No playlists match your search" else "No playlists yet",
+                                    color = textSecondary,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    }
                     items(allItems, key = { it.key }) { item ->
                         LaunchedEffect(item.key) { loadSaved(item) }
                         PlaylistChoiceRow(
@@ -507,18 +364,17 @@ private fun LikedSongsChoiceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(cardBg)
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(accent),
             contentAlignment = Alignment.Center
         ) {
@@ -527,14 +383,14 @@ private fun LikedSongsChoiceRow(
         Text(
             text = "Liked Songs",
             color = textPrimary,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
         Checkbox(
             checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = CheckboxDefaults.colors(checkedColor = accent)
+            onCheckedChange = null,
+            colors = CheckboxDefaults.colors(checkedColor = accent, checkmarkColor = Color.White)
         )
     }
 }
@@ -559,12 +415,9 @@ private fun PlaylistChoiceRow(
     }
     val tracks by tracksFlow.collectAsState(initial = emptyList())
     val songCount = if (tracks.size == 1) "1 song" else "${tracks.size} songs"
-    val (badge, badgeColor, subtitle) = when (item) {
-        is PlaylistItemWrapper.YouTube ->
-            Triple("YouTube", YouTubeRed, item.playlist.subtitle.ifBlank { "YouTube Music Playlist" })
-        is PlaylistItemWrapper.CustomOnline ->
-            Triple("Online", PurpleGradient.first(), item.playlist.description?.takeIf { it.isNotBlank() } ?: songCount)
-        is PlaylistItemWrapper.Local -> Triple("Local", LocalGreen, songCount)
+    val subtitle = when (item) {
+        is PlaylistItemWrapper.YouTube -> item.playlist.subtitle.ifBlank { songCount }
+        else -> songCount
     }
 
     Row(
@@ -588,39 +441,19 @@ private fun PlaylistChoiceRow(
                 tracks = tracks,
                 modifier = Modifier.size(44.dp),
                 cornerRadius = 10.dp,
-                fallbackGradient = when (item) {
-                    is PlaylistItemWrapper.YouTube -> listOf(YouTubeRed, Color(0xFFCC0000))
-                    is PlaylistItemWrapper.CustomOnline -> PurpleGradient
-                    is PlaylistItemWrapper.Local -> listOf(LocalGreen, Color(0xFF1B8A38))
-                }
+                fallbackGradient = listOf(AccentOrange, AccentOrange.copy(alpha = 0.6f))
             )
         }
 
         Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = item.name,
-                    color = textPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Text(
-                    text = badge,
-                    color = badgeColor,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(badgeColor.copy(alpha = 0.15f))
-                        .padding(horizontal = 4.dp, vertical = 1.dp)
-                )
-            }
+            Text(
+                text = item.name,
+                color = textPrimary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = subtitle,
                 color = textSecondary,
@@ -644,100 +477,30 @@ private fun PlaylistChoiceRow(
 }
 
 @Composable
-fun CreatePlaylistChoiceDialog(
-    isYouTubeLoggedIn: Boolean,
-    isDarkMode: Boolean = true,
-    onSelectType: (type: String) -> Unit, // "youtube", "online", "local"
-    onDismiss: () -> Unit
-) {
-    val isPureBlack = com.akshay.musicplayer.ui.theme.LocalIsPureBlack.current
-    val sheetBg = if (isDarkMode) (if (isPureBlack) Color(0xFF121212) else Color(0xFF1A1A1A)) else Color(0xFFFFFFFF)
-    val textPrimary = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
-    val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.5f) else Color(0xFF6E6E73)
-    val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = sheetBg,
-        title = {
-            Text(
-                text = "Create New Playlist",
-                color = textPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (isYouTubeLoggedIn) {
-                    Surface(
-                        onClick = { onSelectType("youtube") },
-                        shape = RoundedCornerShape(12.dp),
-                        color = cardBg,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(Icons.Default.CloudQueue, contentDescription = null, tint = YouTubeRed)
-                            Column {
-                                Text("YouTube Music Playlist", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                Text("Syncs with your YouTube account", color = textSecondary, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                }
-
-                Surface(
-                    onClick = { onSelectType("online") },
-                    shape = RoundedCornerShape(12.dp),
-                    color = cardBg,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(Icons.Default.Stream, contentDescription = null, tint = AccentOrange)
-                        Column {
-                            Text("Custom Online Playlist", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("Online streaming playlist with cloud backup", color = textSecondary, fontSize = 11.sp)
-                        }
-                    }
-                }
-
-                Surface(
-                    onClick = { onSelectType("local") },
-                    shape = RoundedCornerShape(12.dp),
-                    color = cardBg,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(Icons.Default.LibraryMusic, contentDescription = null, tint = Color(0xFF34C759))
-                        Column {
-                            Text("Device Local Playlist", color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("Stored locally on your phone", color = textSecondary, fontSize = 11.sp)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel", color = textSecondary)
-            }
+private fun CreatePlaylistRow(textPrimary: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(AccentOrange.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, tint = AccentOrange)
         }
-    )
+        Text(
+            text = "New playlist",
+            color = textPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
 }
-

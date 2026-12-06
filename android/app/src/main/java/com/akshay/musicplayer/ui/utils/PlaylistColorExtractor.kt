@@ -61,6 +61,21 @@ object PlaylistColorExtractor {
         null
     }
 
+    suspend fun extractGradientFromUrl(context: Context, url: String): List<Color>? = withContext(Dispatchers.IO) {
+        try {
+            val request = ImageRequest.Builder(context)
+                .data(url)
+                .size(64, 64)
+                .allowHardware(false)
+                .build()
+            val result = context.imageLoader.execute(request)
+            val bitmap = ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
+            bitmap?.let { extractColorsFromBitmap(it) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private suspend fun loadThumbnailBitmap(context: Context, track: TrackEntity): Bitmap? {
         val artworkUrl = track.artworkUrl
         val isOnline = !artworkUrl.isNullOrBlank() && (artworkUrl.startsWith("http://") || artworkUrl.startsWith("https://"))
@@ -210,7 +225,8 @@ object PlaylistColorExtractor {
 fun rememberPlaylistGradient(
     tracks: List<TrackEntity>,
     title: String,
-    fallbackGradient: List<Color>? = null
+    fallbackGradient: List<Color>? = null,
+    artworkUrl: String? = null
 ): List<Color> {
     val context = LocalContext.current
     val initial = remember(title, fallbackGradient) {
@@ -218,7 +234,14 @@ fun rememberPlaylistGradient(
     }
     var currentGradient by remember(title) { mutableStateOf(initial) }
 
-    LaunchedEffect(tracks, title) {
+    LaunchedEffect(tracks, title, artworkUrl) {
+        val fromCover = artworkUrl?.takeIf { it.startsWith("http") }?.let {
+            PlaylistColorExtractor.extractGradientFromUrl(context, it)
+        }
+        if (fromCover != null && fromCover.size >= 2) {
+            currentGradient = fromCover
+            return@LaunchedEffect
+        }
         if (tracks.isEmpty()) {
             currentGradient = fallbackGradient ?: PlaylistColorExtractor.getDeterministicGradient(title)
             return@LaunchedEffect

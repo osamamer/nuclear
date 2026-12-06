@@ -40,7 +40,7 @@ fun PlaylistCollageArt(
         } else {
             null
         }
-    }.take(4)
+    }.distinct().take(4)
 
     Box(
         modifier = modifier

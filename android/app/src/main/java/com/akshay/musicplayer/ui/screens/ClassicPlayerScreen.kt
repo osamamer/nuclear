@@ -2,6 +2,7 @@
 
 package com.akshay.musicplayer.ui.screens
 
+import com.akshay.musicplayer.domain.models.displayAlbum
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -172,6 +173,7 @@ fun ClassicPlayerScreen(
     var showQueueSheet by remember { mutableStateOf(false) }
     var showSleepTimerSheet by remember { mutableStateOf(false) }
     var showAddToPlaylistSheet by remember { mutableStateOf(false) }
+    var likedFromHeart by remember { mutableStateOf(false) }
     val heartContext = LocalContext.current
     val heartAccount = remember { com.akshay.musicplayer.data.account.AccountRepository.get(heartContext) }
     val favoriteSongKeys by heartAccount.favoriteSongKeys.collectAsState()
@@ -327,10 +329,9 @@ fun ClassicPlayerScreen(
                 com.akshay.musicplayer.data.TrackVersionStore.keyOf(track) in favoriteSongKeys
             }
             IconButton(onClick = {
-                heartScope.launch {
-                    heartAccount.setFavorite(track, true)
-                    showAddToPlaylistSheet = true
-                }
+                showAddToPlaylistSheet = true
+                likedFromHeart = true
+                heartScope.launch { heartAccount.setFavorite(track, true) }
             }) {
                 Icon(
                     imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -363,6 +364,11 @@ fun ClassicPlayerScreen(
                 onOpenQueue = { showQueueSheet = true },
                 onOpenMenu = { showTrackMenuSheet = true },
                 quickActions = { quickActions(false) },
+                onOpenArtist = {
+                    viewModel.openArtistForTrack(track)
+                    onNavigateAway()
+                },
+                onOpenAlbum = { viewModel.openAlbumForCurrentTrack(track, onNavigateAway) },
                 modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             )
         } else {
@@ -401,7 +407,15 @@ fun ClassicPlayerScreen(
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { viewModel.openAlbumForCurrentTrack(track, onNavigateAway) }
+                        .padding(vertical = 2.dp)
+                ) {
                     Text(
                         text = "NOW PLAYING",
                         color = textSecondary,
@@ -409,14 +423,16 @@ fun ClassicPlayerScreen(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
                     )
-                    Text(
-                        text = track.album.ifBlank { "Nuclear Master" },
-                        color = textPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    track.displayAlbum?.let { album ->
+                        Text(
+                            text = album,
+                            color = textPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 IconButton(onClick = { showTrackMenuSheet = true }) {
@@ -499,8 +515,8 @@ fun ClassicPlayerScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .clickable {
-                                    viewModel.openArtistByName(track.artist)
-                                    onCollapseClick()
+                                    viewModel.openArtistForTrack(track)
+                                    onNavigateAway()
                                 }
                                 .padding(vertical = 2.dp)
                         )
@@ -674,7 +690,7 @@ fun ClassicPlayerScreen(
             activePlaylistInfo = activePlaylistInfo,
             isPlaylistContext = isPlaylistContext,
             onGoToArtist = {
-                viewModel.openArtistByName(track.artist)
+                viewModel.openArtistForTrack(track)
                 onNavigateAway()
             },
             onGoToAlbum = {
@@ -767,7 +783,11 @@ fun ClassicPlayerScreen(
             track = track,
             viewModel = viewModel,
             isDarkMode = isDarkMode,
-            onDismiss = { showAddToPlaylistSheet = false }
+            likedHint = if (likedFromHeart) true else null,
+            onDismiss = {
+                showAddToPlaylistSheet = false
+                likedFromHeart = false
+            }
         )
     }
 }

@@ -204,7 +204,7 @@ fun TrackMenuBottomSheet(
             TrackMenuItem(
                 icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                 title = "Add to Playlist",
-                subtitle = "Save to user or offline playlist",
+                subtitle = "Save to your playlists",
                 tint = accent,
                 textPrimary = textPrimary,
                 textSecondary = textSecondary,

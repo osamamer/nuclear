@@ -1379,9 +1379,15 @@ class InnerTubeClient(
                 }
                 val isAlbum = cleanBrowseId.startsWith("MPRE")
                 val headerTitle = if (isAlbum) parseAlbumHeaderTitle(json) else null
+                val albumArtists = if (isAlbum) parseAlbumHeaderArtists(json) else emptyList()
+                val albumCover = if (isAlbum) parseAlbumHeaderArtwork(json) else null
                 val resultTracks = if (isAlbum) {
                     parsed.map { track ->
+                        val needsArtist = track.artists.isEmpty() && albumArtists.isNotEmpty()
                         track.copy(
+                            artist = if (needsArtist) albumArtists.joinToString(", ") { it.name } else track.artist,
+                            artists = if (needsArtist) albumArtists else track.artists,
+                            artworkUrl = albumCover ?: track.artworkUrl,
                             album = headerTitle ?: track.album,
                             albumBrowseId = cleanBrowseId
                         )
@@ -1403,6 +1409,52 @@ class InnerTubeClient(
             }
             return@withContext emptyList()
         }
+    }
+
+    private fun albumHeaders(json: JSONObject): List<JSONObject> {
+        val items = mutableListOf<JSONObject>()
+        collectJsonObjects(json, "musicResponsiveHeaderRenderer", items)
+        collectJsonObjects(json, "musicDetailHeaderRenderer", items)
+        return items
+    }
+
+    private fun parseAlbumHeaderArtists(json: JSONObject): List<InnerTubeArtistRef> {
+        for (header in albumHeaders(json)) {
+            val runs = header.optJSONObject("straplineTextOne")?.optJSONArray("runs")
+                ?: header.optJSONObject("subtitle")?.optJSONArray("runs")
+                ?: continue
+            val linked = mutableListOf<InnerTubeArtistRef>()
+            for (index in 0 until runs.length()) {
+                val run = runs.optJSONObject(index) ?: continue
+                val browseId = run.optJSONObject("navigationEndpoint")
+                    ?.optJSONObject("browseEndpoint")?.optString("browseId")
+                val name = run.optString("text").trim()
+                if (!browseId.isNullOrBlank() && browseId.startsWith("UC") && name.isNotBlank()) {
+                    linked.add(InnerTubeArtistRef(browseId, name))
+                }
+            }
+            if (linked.isNotEmpty()) return linked
+            val strapline = header.optJSONObject("straplineTextOne")?.let { extractRunsText(it) }?.trim()
+            if (!strapline.isNullOrBlank()) return listOf(InnerTubeArtistRef("", strapline))
+        }
+        return emptyList()
+    }
+
+    private fun parseAlbumHeaderArtwork(json: JSONObject): String? {
+        for (header in albumHeaders(json)) {
+            val thumbnails = header.optJSONObject("thumbnail")
+                ?.optJSONObject("musicThumbnailRenderer")
+                ?.optJSONObject("thumbnail")
+                ?.optJSONArray("thumbnails")
+                ?: header.optJSONObject("thumbnail")
+                    ?.optJSONObject("croppedSquareThumbnailRenderer")
+                    ?.optJSONObject("thumbnail")
+                    ?.optJSONArray("thumbnails")
+                ?: continue
+            val url = thumbnails.optJSONObject(thumbnails.length() - 1)?.optString("url")
+            if (!url.isNullOrBlank()) return getHighResArtworkUrl(url)
+        }
+        return null
     }
 
     private fun parseAlbumHeaderTitle(json: JSONObject): String? {

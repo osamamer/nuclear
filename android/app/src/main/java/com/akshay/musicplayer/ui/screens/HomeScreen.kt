@@ -21,12 +21,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.DownloadForOffline
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,17 +55,14 @@ import com.akshay.musicplayer.data.db.OnlinePlaylistEntity
 import com.akshay.musicplayer.data.db.PlaylistEntity
 import com.akshay.musicplayer.ui.components.NowPlayingBars
 import com.akshay.musicplayer.ui.components.PlaylistCollageArt
-import com.akshay.musicplayer.ui.components.ProfileAvatar
-import com.akshay.musicplayer.ui.components.rememberUserProfile
 import com.akshay.musicplayer.ui.components.suggestionShelves
 import com.akshay.musicplayer.ui.theme.LocalAccentColor
 import com.akshay.musicplayer.ui.components.DailyMixSheet
 import com.akshay.musicplayer.ui.components.dailyMixShelf
 import com.akshay.musicplayer.ui.theme.LocalIsPureBlack
 import com.akshay.musicplayer.ui.viewmodel.PlayerViewModel
-import java.util.Calendar
 
-/** A Nuclear (online) or local playlist, shown together on the home page. */
+/** One of your playlists, wherever it was made. */
 private sealed interface HomePlaylist {
     val key: String
     val name: String
@@ -88,25 +87,12 @@ private sealed interface HomePlaylist {
     }
 }
 
-private enum class HomeFilter(val label: String) { ALL("All"), NUCLEAR("Nuclear"), LOCAL("Local") }
 
-private fun greetingForNow(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-    in 5..11 -> "Good morning"
-    in 12..17 -> "Good afternoon"
-    else -> "Good evening"
-}
-
-/**
- * Spotify-style home: profile + greeting, quick-access playlist grid,
- * search right below it, then a "Jump back in" carousel.
- */
 @Composable
 fun HomeScreen(
     viewModel: PlayerViewModel,
-    googlePhotoUrl: String?,
     onOpenLibrary: () -> Unit,
     onOpenOffline: () -> Unit,
-    onOpenExplore: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAccountPage: (AccountPage) -> Unit,
     onSearchClick: () -> Unit,
@@ -119,7 +105,6 @@ fun HomeScreen(
     val accent = LocalAccentColor.current
     val playlists by viewModel.playlists.collectAsState()
     val onlinePlaylists by viewModel.onlinePlaylists.collectAsState()
-    val profile = rememberUserProfile()
     val account = AccountRepository.get(LocalContext.current)
     val suggestions by account.suggestions.collectAsState()
     val tasteChoices by account.preferences.collectAsState(initial = emptyList())
@@ -135,14 +120,9 @@ fun HomeScreen(
             sheetBg = if (isPureBlack) Color(0xFF121212) else if (isDarkMode) Color(0xFF1A1A1A) else Color(0xFFFBFBFC),
             textPrimary = if (isDarkMode) Color.White else Color(0xFF111115),
             textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73),
-            onPlay = { index ->
-                viewModel.playOnlinePlaylist(openMix.entities, index)
-                openMixIndex = null
-            },
-            onShuffle = {
-                viewModel.playOnlineShuffle(openMix.entities)
-                openMixIndex = null
-            },
+            currentTrackId = viewModel.playbackState.collectAsState().value.currentTrackId,
+            onPlay = { index -> viewModel.playOnlinePlaylist(openMix.entities, index) },
+            onShuffle = { viewModel.playOnlineShuffle(openMix.entities) },
             onDismiss = { openMixIndex = null }
         )
     }
@@ -152,17 +132,10 @@ fun HomeScreen(
     val textSecondary = if (isDarkMode) Color.White.copy(alpha = 0.6f) else Color(0xFF6E6E73)
     val tileBg = if (isDarkMode) Color.White.copy(alpha = 0.09f) else Color.Black.copy(alpha = 0.05f)
 
-    var filter by rememberSaveable { mutableStateOf(HomeFilter.ALL) }
     val all: List<HomePlaylist> = remember(playlists, onlinePlaylists) {
         onlinePlaylists.map { HomePlaylist.Nuclear(it) } + playlists.map { HomePlaylist.Local(it) }
     }
-    val filtered = remember(all, filter) {
-        when (filter) {
-            HomeFilter.ALL -> all
-            HomeFilter.NUCLEAR -> all.filterIsInstance<HomePlaylist.Nuclear>()
-            HomeFilter.LOCAL -> all.filterIsInstance<HomePlaylist.Local>()
-        }
-    }
+    val filtered = all
     // Quick-access grid: pinned first (in your pinned order), then most recently played/created
     val quickAccess = remember(filtered) {
         filtered.sortedWith(
@@ -173,7 +146,6 @@ fun HomeScreen(
     }
     val jumpBackIn = remember(filtered) { filtered.sortedByDescending { it.recency }.take(12) }
     val playlistColumns = (LocalConfiguration.current.screenWidthDp / 200).coerceIn(2, 4)
-    val showFilters = onlinePlaylists.isNotEmpty() && playlists.isNotEmpty()
 
     val open: (HomePlaylist) -> Unit = { item ->
         when (item) {
@@ -189,76 +161,59 @@ fun HomeScreen(
             .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = 150.dp)
     ) {
-        // ── Header: profile, greeting, settings ──
-        item(key = "header") {
+        item(key = "search") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ProfileAvatar(
-                    profile = profile,
-                    size = 38.dp,
-                    googlePhotoUrl = googlePhotoUrl,
-                    onClick = onOpenLibrary
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = greetingForNow(),
-                    color = textPrimary,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(tileBg)
+                        .clickable(onClick = onSearchClick)
+                        .padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Search, contentDescription = null, tint = textSecondary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Search songs, artists, albums", color = textSecondary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = textPrimary)
+                    Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = textSecondary)
                 }
             }
         }
 
-        item(key = "browse") {
+        item(key = "shortcuts") {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                item {
-                    OutlinedButton(onClick = onSearchClick) {
-                        Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Search")
-                    }
-                }
-                item { OutlinedButton(onClick = onOpenLibrary) { Text("Library") } }
-                item { OutlinedButton(onClick = onOpenOffline) { Text("Offline") } }
-                item { OutlinedButton(onClick = onOpenExplore) { Text("Explore") } }
-                item { OutlinedButton(onClick = { onOpenAccountPage(AccountPage.FAVORITES) }) { Text("Favorites") } }
-                item { OutlinedButton(onClick = { onOpenAccountPage(AccountPage.HISTORY) }) { Text("History") } }
+                item { HomeShortcut(Icons.Outlined.LibraryMusic, "Library", textPrimary, tileBg, onOpenLibrary) }
+                item { HomeShortcut(Icons.Outlined.FavoriteBorder, "Favorites", textPrimary, tileBg) { onOpenAccountPage(AccountPage.FAVORITES) } }
+                item { HomeShortcut(Icons.Outlined.History, "History", textPrimary, tileBg) { onOpenAccountPage(AccountPage.HISTORY) } }
+                item { HomeShortcut(Icons.Outlined.DownloadForOffline, "Offline", textPrimary, tileBg, onOpenOffline) }
             }
         }
 
-        if (showFilters) {
-            item(key = "filters") {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HomeFilter.entries.forEach { f ->
-                        val selected = f == filter
-                        Text(
-                            text = f.label,
-                            color = if (selected) Color.White else textPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (selected) accent else tileBg)
-                                .clickable { filter = f }
-                                .padding(horizontal = 16.dp, vertical = 7.dp)
-                        )
-                    }
-                }
+        item(key = "playlists_header") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Your playlists",
+                    color = textPrimary,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
@@ -376,37 +331,6 @@ fun HomeScreen(
             }
         }
 
-        item(key = "library_link") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 24.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(tileBg)
-                    .clickable(onClick = onOpenLibrary)
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(accent),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Your Library", color = textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "${all.size} playlists · create, sort and pin",
-                        color = textSecondary,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -459,30 +383,57 @@ private fun QuickAccessTile(
     Row(
         modifier = modifier
             .height(60.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(tileBg)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (isActive) accent.copy(alpha = 0.18f) else tileBg)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PlaylistArt(item, viewModel, cornerRadius = 0.dp, modifier = Modifier.size(60.dp))
+        Box(Modifier.size(60.dp)) {
+            PlaylistArt(item, viewModel, cornerRadius = 0.dp, modifier = Modifier.fillMaxSize())
+            if (isActive) PlayingOverlay(isPlaying = isPlaying, barSize = 20.dp)
+        }
         Spacer(Modifier.width(10.dp))
         WordFittingText(
             text = item.name,
-            color = if (isActive) accent else textColor,
+            color = textColor,
             maxFontSize = 13.5f,
             minFontSize = 10f,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).padding(end = 10.dp)
         )
-        if (isActive) {
-            NowPlayingBars(
-                color = accent,
-                isPlaying = isPlaying,
-                modifier = Modifier.padding(end = 10.dp),
-                size = 14.dp
-            )
-        } else {
-            Spacer(Modifier.width(8.dp))
-        }
+    }
+}
+
+@Composable
+private fun PlayingOverlay(isPlaying: Boolean, barSize: androidx.compose.ui.unit.Dp) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.5f)),
+        contentAlignment = Alignment.Center
+    ) {
+        NowPlayingBars(color = Color.White, isPlaying = isPlaying, size = barSize)
+    }
+}
+
+@Composable
+private fun HomeShortcut(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    textColor: Color,
+    background: Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(background)
+            .clickable(onClick = onClick)
+            .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = textColor, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -504,34 +455,26 @@ private fun PlaylistCard(
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
     ) {
-        PlaylistArt(
-            item,
-            viewModel,
-            cornerRadius = 8.dp,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (isActive) {
-                NowPlayingBars(color = accent, isPlaying = isPlaying, size = 12.dp)
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                item.name,
-                color = if (isActive) accent else textPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+                .clip(RoundedCornerShape(8.dp))
+        ) {
+            PlaylistArt(item, viewModel, cornerRadius = 8.dp, modifier = Modifier.fillMaxSize())
+            if (isActive) PlayingOverlay(isPlaying = isPlaying, barSize = 34.dp)
         }
+        Spacer(Modifier.height(8.dp))
         Text(
-            text = when (item) {
-                is HomePlaylist.Nuclear -> "Playlist · ${tracks.size} songs"
-                is HomePlaylist.Local -> "Local · ${tracks.size} songs"
-            },
+            item.name,
+            color = if (isActive) accent else textPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = if (tracks.size == 1) "1 song" else "${tracks.size} songs",
             color = textSecondary,
             fontSize = 12.sp,
             maxLines = 1

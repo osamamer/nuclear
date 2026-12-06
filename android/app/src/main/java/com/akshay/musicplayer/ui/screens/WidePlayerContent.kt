@@ -1,6 +1,8 @@
 package com.akshay.musicplayer.ui.screens
 
+import com.akshay.musicplayer.domain.models.displayAlbum
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,8 @@ internal fun WidePlayerContent(
     onOpenQueue: () -> Unit,
     onOpenMenu: () -> Unit,
     quickActions: @Composable () -> Unit,
+    onOpenArtist: () -> Unit,
+    onOpenAlbum: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -158,8 +162,19 @@ internal fun WidePlayerContent(
                             lineHeight = 26.sp,
                             color = colors.onBackground.copy(alpha = 0.75f),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clickable(onClick = onOpenArtist)
                         )
+                        track.displayAlbum?.let { album ->
+                            Text(
+                                album,
+                                fontSize = 16.sp,
+                                color = colors.onBackground.copy(alpha = 0.55f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.clickable(onClick = onOpenAlbum)
+                            )
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),

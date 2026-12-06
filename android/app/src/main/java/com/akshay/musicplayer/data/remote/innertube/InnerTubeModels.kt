@@ -32,7 +32,8 @@ data class InnerTubeTrack(
             filePath = "online:$videoId",
             artworkUrl = artworkUrl?.takeIf { it.isNotBlank() } ?: "https://i.ytimg.com/vi/$videoId/hq720.jpg",
             isVideo = isVid,
-            albumBrowseId = albumBrowseId
+            albumBrowseId = albumBrowseId,
+            artistBrowseId = artists.firstOrNull { it.id.isNotBlank() }?.id
         )
     }
 }

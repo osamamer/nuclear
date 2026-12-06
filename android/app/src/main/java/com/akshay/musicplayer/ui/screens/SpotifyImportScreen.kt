@@ -121,7 +121,7 @@ fun SpotifyImportScreen(
                         fontSize = 13.sp
                     )
 
-                    // Option 1: Nuclear Online Playlist
+                    // Option 1: one of your playlists
                     Surface(
                         onClick = {
                             showDestinationDialog = false
@@ -147,13 +147,13 @@ fun SpotifyImportScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Nuclear Online Playlist",
+                                    text = "New playlist",
                                     color = textPrimary,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "Custom playlist with cloud backup",
+                                    text = "Saved with your other playlists",
                                     color = textSub,
                                     fontSize = 11.sp
                                 )
@@ -876,7 +876,7 @@ fun SpotifyImportScreen(
                         Text(
                             if (isSyncMode) "Successfully added newly matched tracks to \"${syncTargetPlaylistName ?: "playlist"}\"."
                             else if (isYt) "\"${playlistData?.name}\" has been synced directly to your YouTube Music account."
-                            else "\"${playlistData?.name}\" has been saved to your Nuclear Online Playlists.",
+                            else "\"${playlistData?.name}\" has been saved to your playlists.",
                             color = textSub,
                             fontSize = 13.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

@@ -110,7 +110,7 @@ class PlayerViewModel(
 
     val settingsManager = SettingsManager(sharedPreferences)
     val backupManager = BackupManager(sharedPreferences, playlistDao, onlinePlaylistDao, viewModelScope, settingsManager)
-    val searchManager = SearchManager(onlineRepository, viewModelScope) {
+    val searchManager = SearchManager(onlineRepository, viewModelScope, sharedPreferences) {
         val cached = _allLocalTracks.value
         if (cached.isNotEmpty()) cached
         else {
@@ -378,9 +378,15 @@ class PlayerViewModel(
     val isSearchingOnline = searchManager.isSearchingOnline
     val searchResults = searchManager.searchResults
     val artistResults = searchManager.artistResults
+    val albumResults = searchManager.albumResults
     val playlistResults = searchManager.playlistResults
+    val searchHistory = searchManager.searchHistory
     fun setSearchQuery(query: String) = searchManager.setSearchQuery(query)
-    fun setSearchCategory(category: String) = searchManager.setSearchCategory(category)
+    fun setSearchCategory(category: com.akshay.musicplayer.ui.viewmodel.managers.SearchCategory) = searchManager.setSearchCategory(category)
+    fun resetSearch() = searchManager.resetSearch()
+    fun rememberSearch(query: String = searchQuery.value) = searchManager.rememberSearch(query)
+    fun forgetSearch(query: String) = searchManager.forgetSearch(query)
+    fun clearSearchHistory() = searchManager.clearSearchHistory()
     fun getSearchResults() = searchManager.getSearchResults()
 
     private val _selectedArtistPage = MutableStateFlow<com.akshay.musicplayer.data.remote.innertube.InnerTubeArtistPage?>(null)
@@ -501,6 +507,12 @@ class PlayerViewModel(
                 _isLoadingArtistPage.value = false
             }
         }
+    }
+
+    fun openArtistForTrack(track: TrackEntity) {
+        val browseId = track.artistBrowseId?.takeIf { it.isNotBlank() }
+        val primaryName = track.artist.split(", ").firstOrNull()?.trim().orEmpty()
+        if (browseId != null) openArtist(browseId, primaryName.ifBlank { null }) else openArtistByName(track.artist)
     }
 
     fun closeArtist() {
@@ -847,14 +859,12 @@ class PlayerViewModel(
     }
 
     fun openAlbumForCurrentTrack(track: TrackEntity, onOpened: () -> Unit = {}) {
+        val albumName = track.album.takeIf { it.isNotBlank() && it !in PLACEHOLDER_ALBUMS }
         val directAlbumId = track.albumBrowseId?.takeIf { it.isNotBlank() }
         if (directAlbumId != null) {
-            val albumTitle = track.album.takeIf {
-                !it.isNullOrBlank() && it != "<unknown>" && it != "YouTube Music" && it != "Music Video" && it != "Curated Playlist"
-            } ?: "Album"
             _selectedOnlinePlaylist.value = SelectedOnlinePlaylist(
                 id = directAlbumId,
-                title = albumTitle,
+                title = albumName ?: "Album",
                 subtitle = track.artist,
                 artworkUrl = track.artworkUrl
             )
@@ -862,24 +872,26 @@ class PlayerViewModel(
             return
         }
 
-        val activePl = _currentPlayingPlaylist.value
-        if (activePl != null) {
-            _selectedOnlinePlaylist.value = activePl
-            onOpened()
+        val openActivePlaylist: () -> Boolean = {
+            val activePlaylist = _currentPlayingPlaylist.value
+            if (activePlaylist != null) {
+                _selectedOnlinePlaylist.value = activePlaylist
+                onOpened()
+            }
+            activePlaylist != null
+        }
+
+        if (albumName == null) {
+            if (!openActivePlaylist()) showAlbumNotFound()
             return
         }
 
-        val albumName = track.album.takeIf {
-            !it.isNullOrBlank() && it != "<unknown>" && it != "YouTube Music" && it != "Music Video" && it != "Curated Playlist"
-        } ?: return
-
         viewModelScope.launch {
             try {
-                val query = "$albumName ${track.artist}".trim()
-                val albums = onlineRepository.searchPlaylists(query, "EgWKAQIYAWoSEAQQCRADEAUQEBAKEBUQERAO")
+                val primaryArtist = track.artist.split(", ").firstOrNull().orEmpty()
+                val albums = onlineRepository.searchAlbums("$albumName $primaryArtist".trim())
                 val matched = albums.firstOrNull { it.title.equals(albumName, ignoreCase = true) }
-                    ?: albums.firstOrNull { it.title.contains(albumName, ignoreCase = true) }
-
+                    ?: albums.firstOrNull { it.title.contains(albumName, ignoreCase = true) || albumName.contains(it.title, ignoreCase = true) }
                 if (matched != null) {
                     _selectedOnlinePlaylist.value = SelectedOnlinePlaylist(
                         id = matched.id,
@@ -888,13 +900,23 @@ class PlayerViewModel(
                         artworkUrl = matched.artworkUrl
                     )
                     onOpened()
-                } else {
-                    Log.w("NUCLEAR_ALBUM", "No matching album found for query '$query' (album '$albumName')")
+                } else if (!openActivePlaylist()) {
+                    showAlbumNotFound()
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("NUCLEAR_ALBUM", "Failed to open album for track '${track.title}': ${e.message}")
+                showAlbumNotFound()
             }
         }
+    }
+
+    private fun showAlbumNotFound() {
+        android.widget.Toast.makeText(
+            com.akshay.musicplayer.AppContainer.getContext(),
+            "Couldn't find this song's album",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
     }
 
     /** Read the restored track index synchronously — used for initial pager page */
@@ -952,7 +974,7 @@ class PlayerViewModel(
                             id = obj.getLong("id"),
                             title = obj.getString("title"),
                             artist = obj.getString("artist"),
-                            album = "Online Playlist Track",
+                            album = "",
                             duration = obj.getLong("duration"),
                             albumId = 0L,
                             filePath = obj.getString("filePath"),
@@ -1651,7 +1673,7 @@ class PlayerViewModel(
                                 id = obj.getLong("id"),
                                 title = obj.getString("title"),
                                 artist = obj.getString("artist"),
-                                album = "Online Playlist Track",
+                                album = "",
                                 duration = obj.getLong("duration"),
                                 albumId = 0L,
                                 filePath = obj.getString("filePath"),
@@ -2546,6 +2568,9 @@ class PlayerViewModel(
                 if (currentId in head) head to currentId else null
             }
                 .distinctUntilChanged { a, b -> a?.first == b?.first }
+                .let { signatures ->
+                    combine(signatures, playlistManager.playlists, playlistManager.onlinePlaylists) { signature, _, _ -> signature }
+                }
                 .collectLatest { signature ->
                     _activePlaylistKey.value = signature?.let { (ids, currentId) ->
                         withContext(Dispatchers.IO) {
@@ -3509,3 +3534,4 @@ private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
 private const val RECENT_PLAY_MIN_MS = 10_000L
 /** While a playlist keeps playing, its Recents stamp is refreshed this often. */
 private const val RECENT_PLAY_REFRESH_MS = 15 * 60_000L
+private val PLACEHOLDER_ALBUMS = setOf("<unknown>", "YouTube Music", "Music Video", "Curated Playlist", "Last Played", "Nuclear Master", "Unknown Album")

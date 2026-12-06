@@ -387,7 +387,7 @@ class PlaylistManager(
                     id = it.trackId,
                     title = it.title,
                     artist = it.artist,
-                    album = "Online Playlist Track",
+                    album = "",
                     duration = it.duration,
                     albumId = 0L,
                     filePath = it.filePath,
@@ -444,11 +444,13 @@ class PlaylistManager(
                             albumId = 0L,
                             filePath = obj.getString("filePath"),
                             artworkUrl = obj.optString("artworkUrl", "").takeIf { it.isNotBlank() },
-                            albumBrowseId = albumBId
+                            albumBrowseId = albumBId,
+                            artistBrowseId = obj.optString("artistBrowseId", "").takeIf { it.isNotBlank() }
                         )
                     )
                 }
                 val hasCorruptBrowseTracks = isBrowse && cachedTracks.any {
+                    it.artist.equals("Unknown Artist", ignoreCase = true) ||
                     it.title.contains("Browsing Around", ignoreCase = true) ||
                     it.title.equals("Browse", ignoreCase = true) ||
                     it.title.equals("Browsing", ignoreCase = true)
@@ -481,6 +483,7 @@ class PlaylistManager(
                     obj.put("artist", t.artist)
                     obj.put("album", t.album)
                     obj.put("albumBrowseId", t.albumBrowseId ?: "")
+                    obj.put("artistBrowseId", t.artistBrowseId ?: "")
                     obj.put("filePath", t.filePath)
                     obj.put("artworkUrl", t.artworkUrl ?: "")
                     obj.put("duration", t.duration)

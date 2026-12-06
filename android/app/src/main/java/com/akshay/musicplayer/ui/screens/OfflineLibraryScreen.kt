@@ -941,7 +941,7 @@ internal fun PlaylistsTab(
         CreatePlaylistDialog(
             isDarkMode = isDarkMode,
             onConfirm = { name ->
-                viewModel.createPlaylist(name)
+                viewModel.createOnlinePlaylist(name)
                 showCreateDialog = false
             },
             onDismiss = { showCreateDialog = false }
@@ -1054,15 +1054,6 @@ internal fun PlaylistsTab(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (sortedOnlinePlaylists.isNotEmpty()) {
-                        item(key = "nuclear_playlist_header") {
-                            Text(
-                                "Nuclear Playlists",
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(start = 22.dp, top = 8.dp, bottom = 4.dp)
-                            )
-                        }
                         itemsIndexed(sortedOnlinePlaylists, key = { _, it -> "nuclear_${it.id}" }) { index, playlist ->
                             ReorderableRow(
                                 enabled = isReorderingPlaylists,
@@ -1084,17 +1075,6 @@ internal fun PlaylistsTab(
                             }
                         }
                     }
-                    if (sortedPlaylists.isNotEmpty()) {
-                        item(key = "local_playlist_header") {
-                            Text(
-                                "Local Playlists",
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(start = 22.dp, top = 8.dp, bottom = 4.dp)
-                            )
-                        }
-                    }
                     itemsIndexed(sortedPlaylists, key = { _, it -> "local_${it.id}" }) { index, playlist ->
                         ReorderableRow(
                             enabled = isReorderingPlaylists,
@@ -1104,8 +1084,11 @@ internal fun PlaylistsTab(
                                 viewModel.reorderPlaylists(sortedPlaylists.map { it.id }.movedBy(index, delta))
                             }
                         ) {
+                            val songCount by remember(playlist.id) { viewModel.getPlaylistTracks(playlist.id) }
+                                .collectAsState(initial = emptyList())
                             PlaylistItem(
                                 playlist = playlist,
+                                songCount = songCount.size,
                                 isDarkMode = isDarkMode,
                                 onClick = { if (!isReorderingPlaylists) onPlaylistClick(playlist) },
                                 onRename = { renamePlaylist = playlist },
@@ -1281,7 +1264,7 @@ private fun OnlinePlaylistItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(playlist.name, color = textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                text = "${if (playlist.isPinned) "Pinned · " else ""}${tracks.size} tracks${if (!playlist.spotifyUrl.isNullOrBlank()) " · Spotify" else " · Nuclear"}",
+                text = "${if (playlist.isPinned) "Pinned · " else ""}${if (tracks.size == 1) "1 song" else "${tracks.size} songs"}",
                 color = textSecondary,
                 fontSize = 12.sp
             )
@@ -1310,6 +1293,7 @@ private fun OnlinePlaylistItem(
 @Composable
 private fun PlaylistItem(
     playlist: PlaylistEntity,
+    songCount: Int,
     isDarkMode: Boolean = true,
     onClick: () -> Unit,
     onRename: () -> Unit,
@@ -1360,7 +1344,7 @@ private fun PlaylistItem(
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = if (playlist.isPinned) "Pinned · Playlist" else "Playlist",
+                text = "${if (playlist.isPinned) "Pinned · " else ""}${if (songCount == 1) "1 song" else "$songCount songs"}",
                 color = textSecondary,
                 fontSize = 12.sp
             )

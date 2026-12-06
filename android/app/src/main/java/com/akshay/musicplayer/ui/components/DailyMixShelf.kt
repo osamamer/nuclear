@@ -80,7 +80,7 @@ fun LazyListScope.dailyMixShelf(
                 )
                 Text("Daily mixes", color = textPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Your songs with similar ones you don't have yet. New every day.",
+                    "Your songs plus ones like them. New every day.",
                     color = textSecondary,
                     fontSize = 12.sp
                 )
@@ -144,37 +144,64 @@ private fun DailyMixCard(
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onOpen)
     ) {
-        Box(modifier = Modifier.size(CARD_WIDTH)) {
+        val palette = com.akshay.musicplayer.ui.utils.rememberPlaylistGradient(
+            tracks = mix.entities,
+            title = mix.id
+        )
+        val band = palette.first().toned(0.22f)
+        Box(
+            modifier = Modifier
+                .size(CARD_WIDTH)
+                .clip(RoundedCornerShape(12.dp))
+        ) {
             PlaylistCollageArt(
                 tracks = mix.entities,
                 modifier = Modifier.fillMaxSize(),
-                cornerRadius = 12.dp,
+                cornerRadius = 0.dp,
                 thumbnailQuality = "Low (Fast)"
             )
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))))
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.45f to Color.Transparent,
+                            1f to band.copy(alpha = 0.95f)
+                        )
+                    )
             )
-            Text(
-                "%02d".format(number),
-                color = Color.White,
-                fontSize = 44.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 4.dp)
-            )
-            Box(
+            Row(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(10.dp)
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(accent)
-                    .clickable(onClick = onPlay),
-                contentAlignment = Alignment.Center
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = "Play Daily Mix $number", tint = Color.White)
+                Text(
+                    "%02d".format(number),
+                    color = Color.White,
+                    fontSize = 34.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.22f))
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                        .clickable(onClick = onPlay),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.PlayArrow,
+                        contentDescription = "Play Daily Mix $number",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -205,6 +232,7 @@ fun DailyMixSheet(
     sheetBg: Color,
     textPrimary: Color,
     textSecondary: Color,
+    currentTrackId: Long?,
     onPlay: (startIndex: Int) -> Unit,
     onShuffle: () -> Unit,
     onDismiss: () -> Unit
@@ -259,7 +287,13 @@ fun DailyMixSheet(
                             modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(track.title, color = textPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                track.title,
+                                color = if (track.id == currentTrackId) accent else textPrimary,
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                             Text(track.artist, color = textSecondary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

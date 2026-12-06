@@ -24,6 +24,8 @@ import androidx.compose.runtime.*
 import com.akshay.musicplayer.ui.viewmodel.DownloadProgress
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.akshay.musicplayer.ui.components.CoverArt
+import com.akshay.musicplayer.ui.components.CoverHero
 import com.akshay.musicplayer.ui.components.nowPlayingRing
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -154,11 +156,20 @@ fun OnlinePlaylistDetailScreen(
         }
     }
 
+    val heroArtwork = artworkUrl?.takeIf {
+        it.isNotBlank() && (!isCustomUserPlaylist || com.akshay.musicplayer.data.remote.SpotifyImportRepository.isSpotifyCoverUrl(it))
+    }
     val dynamicGradient = com.akshay.musicplayer.ui.utils.rememberPlaylistGradient(
         tracks = tracks,
         title = title,
-        fallbackGradient = if (gradientColors.isNotEmpty() && gradientColors != listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0))) gradientColors else null
+        fallbackGradient = if (gradientColors.isNotEmpty() && gradientColors != listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0))) gradientColors else null,
+        artworkUrl = heroArtwork
     )
+    val heroMeta = listOfNotNull(
+        subtitle?.takeIf { it.isNotBlank() && !it.endsWith(" tracks") }?.replace(" • ", "  ·  "),
+        if (tracks.size == 1) "1 song" else "${tracks.size} songs",
+        durationFormatted.takeIf { totalDurationMs > 0 }
+    ).joinToString("  ·  ")
 
     if (showAddToPlaylist && viewModel != null) {
         AddToPlaylistBottomSheet(
@@ -302,36 +313,22 @@ fun OnlinePlaylistDetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 110.dp)
         ) {
-            // Top Hero Banner Gradient starting from y=0
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    (dynamicGradient.firstOrNull() ?: AccentOrange).copy(alpha = 0.45f),
-                                    (dynamicGradient.lastOrNull() ?: AccentOrange).copy(alpha = 0.18f),
-                                    if (isDarkMode) BgDark else MaterialTheme.colorScheme.background
-                                )
-                            )
-                        )
-                        .statusBarsPadding()
-                        .padding(bottom = 12.dp)
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        // Header with Back Button, Title, Search Toggle, and 3-Dots Menu
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+            item(key = "hero") {
+                CoverHero(
+                    title = title,
+                    meta = heroMeta,
+                    description = description,
+                    palette = dynamicGradient,
+                    background = if (isDarkMode) BgDark else MaterialTheme.colorScheme.background,
+                    isDarkMode = isDarkMode,
+                    playEnabled = tracks.isNotEmpty() && !isLoading,
+                    onPlay = { if (onPlayTracks != null) onPlayTracks(filteredTracks, 0) else onPlayAllClick() },
+                    topBar = {
                             IconButton(onClick = onBackClick) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Back",
-                                    tint = Color.White
+                                    tint = textPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.weight(1f))
@@ -341,7 +338,7 @@ fun OnlinePlaylistDetailScreen(
                                 Icon(
                                     Icons.Default.Search,
                                     contentDescription = "Search in playlist",
-                                    tint = if (showSearch || searchQuery.isNotEmpty()) AccentOrange else Color.White
+                                    tint = if (showSearch || searchQuery.isNotEmpty()) AccentOrange else textPrimary
                                 )
                             }
 
@@ -351,7 +348,7 @@ fun OnlinePlaylistDetailScreen(
                                     Icon(
                                         Icons.Default.MoreVert,
                                         contentDescription = "Playlist Management",
-                                        tint = Color.White
+                                        tint = textPrimary
                                     )
                                 }
 
@@ -556,8 +553,8 @@ fun OnlinePlaylistDetailScreen(
                                     }
                                 }
                             }
-                        }
-
+                    },
+                    belowTopBar = {
                         // Search Bar if toggled
                         AnimatedVisibility(
                             visible = showSearch,
@@ -567,12 +564,12 @@ fun OnlinePlaylistDetailScreen(
                             OutlinedTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
-                                placeholder = { Text("Find in playlist...", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp) },
+                                placeholder = { Text("Find in playlist...", color = textSecondary, fontSize = 13.sp) },
                                 singleLine = true,
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
                                         IconButton(onClick = { searchQuery = "" }) {
-                                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color.White, modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = textPrimary, modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 },
@@ -582,98 +579,25 @@ fun OnlinePlaylistDetailScreen(
                                 shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = AccentOrange,
-                                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedContainerColor = Color.Black.copy(alpha = 0.3f),
-                                    unfocusedContainerColor = Color.Black.copy(alpha = 0.2f)
+                                    unfocusedBorderColor = textPrimary.copy(alpha = 0.3f),
+                                    focusedTextColor = textPrimary,
+                                    unfocusedTextColor = textPrimary,
+                                    focusedContainerColor = Color.Black.copy(alpha = 0.12f),
+                                    unfocusedContainerColor = Color.Black.copy(alpha = 0.08f)
                                 )
                             )
                         }
 
-                        // Compact header: cover art beside title, description and stats
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(18.dp)
-                        ) {
-                            if (com.akshay.musicplayer.data.remote.SpotifyImportRepository.isSpotifyCoverUrl(artworkUrl)) {
-                                coil.compose.AsyncImage(
-                                    model = artworkUrl,
-                                    contentDescription = null,
-                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(128.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                )
-                            } else {
-                                com.akshay.musicplayer.ui.components.PlaylistCollageArt(
-                                    tracks = tracks,
-                                    modifier = Modifier.size(128.dp),
-                                    cornerRadius = 12.dp,
-                                    fallbackGradient = dynamicGradient
-                                )
-                            }
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = title,
-                                    color = Color.White,
-                                    fontSize = 26.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    lineHeight = 30.sp,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (!description.isNullOrBlank()) {
-                                    Text(
-                                        text = description,
-                                        color = Color.White.copy(alpha = 0.85f),
-                                        fontSize = 12.sp,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                } else if (!subtitle.isNullOrBlank() && !subtitle.endsWith(" tracks")) {
-                                    Text(
-                                        text = subtitle,
-                                        color = Color.White.copy(alpha = 0.8f),
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Text(
-                                    text = if (totalDurationMs > 0) "${tracks.size} tracks  •  $durationFormatted" else "${tracks.size} tracks",
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
+                    },
+                    cover = { coverModifier ->
+                        CoverArt(
+                            artworkUrl = heroArtwork,
+                            tracks = tracks,
+                            palette = dynamicGradient,
+                            modifier = coverModifier
+                        )
                     }
-                }
-            }
-
-            item {
-                Button(
-                    onClick = { if (onPlayTracks != null) onPlayTracks(filteredTracks, 0) else onPlayAllClick() },
-                    enabled = tracks.isNotEmpty() && !isLoading,
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentOrange),
-                    shape = RoundedCornerShape(26.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 8.dp)
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Play", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
-                }
+                )
             }
 
             // Active Downloads Progress Banner Card

@@ -41,7 +41,7 @@ import com.akshay.musicplayer.data.profiles.PlaylistKey
 import com.akshay.musicplayer.ui.viewmodel.PlayerViewModel
 import java.util.Locale
 
-private data class ChoosablePlaylist(val key: PlaylistKey, val name: String, val kind: String)
+private data class ChoosablePlaylist(val key: PlaylistKey, val name: String)
 
 /** Lets the full app choose which playlists each light profile app may play. */
 @Composable
@@ -132,8 +132,8 @@ private fun PlaylistPicker(
 ) {
     val localPlaylists by viewModel.playlists.collectAsState()
     val onlinePlaylists by viewModel.onlinePlaylists.collectAsState()
-    val choosable = localPlaylists.map { ChoosablePlaylist(PlaylistKey(false, it.id), it.name, "On device") } +
-        onlinePlaylists.map { ChoosablePlaylist(PlaylistKey(true, it.id), it.name, "Online") }
+    val choosable = localPlaylists.map { ChoosablePlaylist(PlaylistKey(false, it.id), it.name) } +
+        onlinePlaylists.map { ChoosablePlaylist(PlaylistKey(true, it.id), it.name) }
     var chosen by remember(profile) { mutableStateOf(initial) }
 
     AlertDialog(
@@ -153,10 +153,7 @@ private fun PlaylistPicker(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(checked = isChosen, onCheckedChange = null)
-                        Column(modifier = Modifier.padding(start = 8.dp)) {
-                            Text(playlist.name, maxLines = 1)
-                            Text(playlist.kind, fontSize = 11.sp, color = Color.Gray)
-                        }
+                        Text(playlist.name, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             }
