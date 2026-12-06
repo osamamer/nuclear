@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Syncing a new device combines its playlists with your account instead of replacing them. When both copies have a song, the one with more details is kept, and a playlist cover is never lost to a copy without one.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "Songs you already downloaded are recognised again after sync swaps a playlist between its Spotify and legacy Nuclear versions, so they are not downloaded a second time.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "On Android, the keyboard closes when you press search, pick a past search, scroll the results or open one.",
     "type": "fix",
     "contributors": ["osamamer"]

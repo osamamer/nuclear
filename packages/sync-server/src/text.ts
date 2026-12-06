@@ -56,3 +56,6 @@ export const splitArtists = (
   }
   return result;
 };
+
+export const leadArtist = (credit: string): string =>
+  credit.split(ARTIST_SEPARATOR)[0] ?? credit;

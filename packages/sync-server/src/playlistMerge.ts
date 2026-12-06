@@ -1,11 +1,24 @@
 import type { Playlist, PlaylistItem } from './schemas.ts';
-import { normalizeName } from './text.ts';
+import { leadArtist, songKey } from './text.ts';
 
 const songOf = (item: PlaylistItem): string =>
-  normalizeName(`${item.track.artists[0]?.name ?? ''}::${item.track.title}`);
+  songKey(leadArtist(item.track.artists[0]?.name ?? ''), item.track.title);
 
 const idsOf = (items: PlaylistItem[]): Set<string> =>
   new Set(items.map((item) => item.id));
+
+const songsOf = (items: PlaylistItem[]): Set<string> =>
+  new Set(items.map((item) => songOf(item)));
+
+const richness = ({ track }: PlaylistItem): number => {
+  const album = track.album as { source?: { id?: string } } | undefined;
+  return (
+    track.artists.length +
+    (album?.source?.id ? 1 : 0) +
+    (track.artwork?.items.length ?? 0) +
+    (track.durationMs ? 1 : 0)
+  );
+};
 
 const pickChanged = <Value>(
   base: Value | undefined,
@@ -25,9 +38,16 @@ const insertAfterNeighbour = (
       order.findIndex((item) => item.id === added.id),
     )
     .reverse();
-  const positions = new Map(items.map((item, index) => [item.id, index]));
-  const neighbour = before.find((item) => positions.has(item.id));
-  const position = neighbour ? positions.get(neighbour.id)! + 1 : 0;
+  const positions = new Map(
+    items.flatMap((item, index) => [
+      [item.id, index],
+      [songOf(item), index],
+    ]),
+  );
+  const neighbourPosition = before
+    .map((item) => positions.get(item.id) ?? positions.get(songOf(item)))
+    .find((position) => position !== undefined);
+  const position = neighbourPosition === undefined ? 0 : neighbourPosition + 1;
   items.splice(position, 0, added);
 };
 
@@ -42,32 +62,64 @@ const orderChanged = (
   return before.some((item, index) => item.id !== after[index].id);
 };
 
+export const isPlaylistRewrite = (
+  known: PlaylistItem[],
+  incoming: PlaylistItem[],
+): boolean => {
+  const knownIds = idsOf(known);
+  const knownSongs = songsOf(known);
+  const kept = incoming.filter((item) => knownIds.has(item.id)).length;
+  const reidentified = incoming.filter(
+    (item) => !knownIds.has(item.id) && knownSongs.has(songOf(item)),
+  ).length;
+  return reidentified > 0 && reidentified >= kept;
+};
+
 export const mergePlaylists = (
   base: Playlist | undefined,
   current: Playlist,
   incoming: Playlist,
 ): Playlist => {
-  const baseIds = idsOf(base?.items ?? []);
-  const currentIds = idsOf(current.items);
-  const incomingIds = idsOf(incoming.items);
+  const baseItems = base?.items ?? [];
+  const isRewrite =
+    isPlaylistRewrite(baseItems, incoming.items) ||
+    isPlaylistRewrite(current.items, incoming.items);
+  const removedFrom = (side: PlaylistItem[]): string[] => {
+    const sideIds = idsOf(side);
+    const sideSongs = songsOf(side);
+    return baseItems
+      .filter((item) => !sideIds.has(item.id) && !sideSongs.has(songOf(item)))
+      .map((item) => item.id);
+  };
+  const removedIds = new Set([
+    ...removedFrom(current.items),
+    ...(isRewrite ? [] : removedFrom(incoming.items)),
+  ]);
 
-  const keepsCurrentOrder = !base || !orderChanged(base.items, incoming.items);
-  const [leading, following] = keepsCurrentOrder
-    ? [current.items, incoming.items]
-    : [incoming.items, current.items];
-  const followingIds = keepsCurrentOrder ? incomingIds : currentIds;
-  const leadingIds = keepsCurrentOrder ? currentIds : incomingIds;
+  const incomingLeads =
+    !isRewrite && base !== undefined && orderChanged(baseItems, incoming.items);
+  const [leading, following] = incomingLeads
+    ? [incoming.items, current.items]
+    : [current.items, incoming.items];
 
-  const items = leading.filter(
-    (item) => followingIds.has(item.id) || !baseIds.has(item.id),
-  );
-  const leadingSongs = base
-    ? new Set<string>()
-    : new Set(leading.map((item) => songOf(item)));
+  const items = leading.filter((item) => !removedIds.has(item.id));
+  const presentIds = idsOf(items);
+  const presentSongs = songsOf(items);
   following
-    .filter((item) => !leadingIds.has(item.id) && !baseIds.has(item.id))
-    .filter((item) => !leadingSongs.has(songOf(item)))
-    .forEach((item) => insertAfterNeighbour(items, item, following));
+    .filter((item) => !presentIds.has(item.id) && !removedIds.has(item.id))
+    .forEach((item) => {
+      if (!presentSongs.has(songOf(item))) {
+        insertAfterNeighbour(items, item, following);
+        presentSongs.add(songOf(item));
+        return;
+      }
+      const index = items.findIndex(
+        (present) => songOf(present) === songOf(item),
+      );
+      if (richness(item) > richness(items[index])) {
+        items[index] = item;
+      }
+    });
 
   return {
     ...current,
@@ -82,3 +134,8 @@ export const mergePlaylists = (
     items,
   };
 };
+
+export const keepArtwork = (current: Playlist, next: Playlist): Playlist =>
+  next.artwork || !current.artwork
+    ? next
+    : { ...next, artwork: current.artwork };

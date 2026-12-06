@@ -32,6 +32,20 @@ const persistCatalog = (): Promise<void> => {
 export const trackDownloadKey = (track: Track): string =>
   `${track.source.provider}/${track.source.id}`;
 
+const SPOTIFY_TRACK_PREFIX = 'spotify:track:';
+const SPOTIFY_ID = /^[0-9A-Za-z]{22}$/;
+
+const equivalentKeys = (track: Track): string[] => {
+  const { provider, id } = track.source;
+  if (provider === 'nuclear-legacy' && SPOTIFY_ID.test(id)) {
+    return [`spotify/${SPOTIFY_TRACK_PREFIX}${id}`];
+  }
+  if (provider === 'spotify' && id.startsWith(SPOTIFY_TRACK_PREFIX)) {
+    return [`nuclear-legacy/${id.slice(SPOTIFY_TRACK_PREFIX.length)}`];
+  }
+  return [];
+};
+
 const loadRecords = (): Promise<void> => {
   if (!recordsLoad) {
     recordsLoad = store
@@ -52,11 +66,13 @@ export const findDownloadedTrack = async (
   requiredStreamId?: string,
 ): Promise<string | undefined> => {
   await loadRecords();
-  const key = trackDownloadKey(track);
-  const record = records[key];
-  if (!record) {
+  const key = [trackDownloadKey(track), ...equivalentKeys(track)].find(
+    (candidate) => records[candidate],
+  );
+  if (!key) {
     return undefined;
   }
+  const record = records[key];
 
   if (requiredStreamId && record.streamId !== requiredStreamId) {
     return undefined;

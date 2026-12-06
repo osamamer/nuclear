@@ -6,7 +6,11 @@ import type { Session } from './accounts.ts';
 import { inTransaction } from './database.ts';
 import { fromMobileView, toMobileView } from './deviceView.ts';
 import { ApiError } from './errors.ts';
-import { mergePlaylists } from './playlistMerge.ts';
+import {
+  isPlaylistRewrite,
+  keepArtwork,
+  mergePlaylists,
+} from './playlistMerge.ts';
 import type {
   Collection,
   Platform,
@@ -318,14 +322,25 @@ export class SyncStore {
           )
         : RECORD_SCHEMAS[collection].parse(record.data);
 
-    const mustMerge = collection === 'playlist' && isStale && current !== null;
-    const next = mustMerge
+    const mustMerge =
+      collection === 'playlist' &&
+      current !== null &&
+      (isStale ||
+        isPlaylistRewrite(
+          (current as Playlist).items,
+          (incoming as Playlist).items,
+        ));
+    const merged = mustMerge
       ? mergePlaylists(
           (base ?? undefined) as Playlist | undefined,
           current as Playlist,
           incoming as Playlist,
         )
       : incoming;
+    const isPlaylistUpdate = collection === 'playlist' && current !== null;
+    const next = isPlaylistUpdate
+      ? keepArtwork(current as Playlist, merged as Playlist)
+      : merged;
     const normalized = JSON.parse(JSON.stringify(next)) as unknown;
     const isSameAsCurrent = isDeepStrictEqual(normalized, current);
     const rev =
@@ -339,7 +354,7 @@ export class SyncStore {
             current,
             row?.rev ?? 0,
           );
-    if (mustMerge && !isDeepStrictEqual(normalized, incoming)) {
+    if (isPlaylistUpdate && !isDeepStrictEqual(normalized, incoming)) {
       return { collection, id, rev, status: 'merged', data: view(normalized) };
     }
     return {

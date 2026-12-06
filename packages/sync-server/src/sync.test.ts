@@ -143,6 +143,92 @@ describe('Sync', () => {
     expect(itemIds(second.body.results[0].data)).toEqual(['b', 'x']);
   });
 
+  it('combines playlists when a new device links with its own copy', async () => {
+    await pushPlaylist(['a', 'b']);
+    const laptop = await server.login('desktop');
+    const { body } = await laptop.push({
+      records: [record(playlist(['b', 'laptop']), 0)],
+    });
+
+    expect(body.results[0].status).toBe('merged');
+    expect(itemIds(body.results[0].data)).toEqual(['a', 'b', 'laptop']);
+  });
+
+  it('keeps the songs another device already has when a copy with different song ids arrives', async () => {
+    const rev = await pushPlaylist(['a', 'b', 'c']);
+    const laptop = await server.login('desktop');
+    const reimported = {
+      ...playlist([]),
+      items: [
+        { ...item('old-a', 'Song a'), id: 'legacy-a' },
+        { ...item('old-b', 'Song b'), id: 'legacy-b' },
+        { ...item('old-x', 'Song x'), id: 'legacy-x' },
+      ],
+    };
+    const { body } = await laptop.push({ records: [record(reimported, rev)] });
+
+    expect(body.results[0].status).toBe('merged');
+    expect(itemIds(body.results[0].data)).toEqual(['a', 'b', 'legacy-x', 'c']);
+    expect(body.results[0].data.items[0].track.source.id).toBe('a');
+  });
+
+  it('treats songs credited to several artists as the same song', async () => {
+    const rev = await pushPlaylist(['a']);
+    const laptop = await server.login('desktop');
+    const joined = {
+      ...playlist([]),
+      items: [
+        {
+          ...item('old-a', 'Song a'),
+          id: 'legacy-a',
+          track: {
+            ...item('old-a', 'Song a').track,
+            artists: [{ name: 'Radiohead, Björk', roles: ['main'] }],
+          },
+        },
+      ],
+    };
+    const { body } = await laptop.push({ records: [record(joined, rev)] });
+
+    expect(itemIds(body.results[0].data)).toEqual(['a']);
+  });
+
+  it('keeps the copy of a song with more details when both devices have it', async () => {
+    const bare = {
+      ...item('legacy-a', 'Song a'),
+      track: {
+        title: 'Song a',
+        artists: [{ name: 'Radiohead', roles: [] }],
+        source: { provider: 'nuclear-legacy', id: 'a' },
+      },
+    };
+    const rev = (
+      await desktop.push({
+        records: [record({ ...playlist([]), items: [bare] })],
+      })
+    ).body.results[0].rev;
+    const laptop = await server.login('desktop');
+    await laptop.push({ records: [record(playlist(['a']), rev)] });
+
+    const { body } = await desktop.changes(rev);
+    expect(body.records[0].data.items).toEqual([item('a')]);
+  });
+
+  it('keeps a playlist cover when another device sends the playlist without one', async () => {
+    const cover = { items: [{ url: 'https://img/custom.jpg', width: 640 }] };
+    const { body: created } = await desktop.push({
+      records: [record({ ...playlist(['a']), artwork: cover })],
+    });
+    const laptop = await server.login('desktop');
+    const { body } = await laptop.push({
+      records: [record(playlist(['a', 'b']), created.results[0].rev)],
+    });
+
+    expect(body.results[0].status).toBe('merged');
+    expect(body.results[0].data.artwork).toEqual(cover);
+    expect(itemIds(body.results[0].data)).toEqual(['a', 'b']);
+  });
+
   it('keeps a playlist that was edited after another device deleted it offline', async () => {
     const rev = await pushPlaylist(['a']);
     await desktop.push({ records: [record(playlist(['a', 'b']), rev)] });
