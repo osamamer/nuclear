@@ -87,6 +87,40 @@ describe('Search view', () => {
     ]);
   });
 
+  it('searches as you type, without pressing Enter', async () => {
+    providersHost.register(
+      MetadataProviderBuilder.bioStyleProvider()
+        .withSearch(async () => ({ tracks: TOP_TRACKS_RADIOHEAD }))
+        .build(),
+    );
+    await SearchWrapper.mount();
+
+    await SearchWrapper.searchBox.type('radiohead');
+
+    expect(await screen.findByText('Query: "radiohead"')).toBeVisible();
+  });
+
+  it('suggests top artists and songs while you type', async () => {
+    providersHost.register(
+      MetadataProviderBuilder.bioStyleProvider()
+        .withSearch(async () => ({
+          tracks: TOP_TRACKS_RADIOHEAD,
+          artists: TOP_ARTISTS_DASHBOARD,
+        }))
+        .build(),
+    );
+    await SearchWrapper.mount();
+
+    await SearchWrapper.searchBox.type('radiohead');
+
+    expect(await SearchWrapper.searchBox.findSuggestedArtists()).toEqual(
+      TOP_ARTISTS_DASHBOARD.slice(0, 2).map((artist) => artist.name),
+    );
+    expect(await SearchWrapper.searchBox.findSuggestedTracks()).toHaveLength(
+      TOP_TRACKS_RADIOHEAD.slice(0, 3).length,
+    );
+  });
+
   it('shows a message when the provider returns no matches', async () => {
     providersHost.register(
       MetadataProviderBuilder.bioStyleProvider()

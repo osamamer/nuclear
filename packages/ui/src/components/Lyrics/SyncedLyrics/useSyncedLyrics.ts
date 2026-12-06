@@ -10,6 +10,7 @@ import type {
 import { useActiveLineDirection } from './useActiveLineDirection';
 
 const ANCHOR_RATIO = 0.3;
+const MAX_SUBPIXEL_SHIFT = 2;
 
 const reducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -34,6 +35,8 @@ export const useSyncedLyrics = ({
   autoScroll,
 }: Options) => {
   const activeLineRef = useRef<HTMLButtonElement>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
+  const subpixelShiftRef = useRef(0);
   const nextLineRef = useRef<HTMLButtonElement>(null);
   const activeLineIndex = findLastIndex(
     lines,
@@ -65,11 +68,22 @@ export const useSyncedLyrics = ({
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const active = activeLineRef.current;
+    const linesElement = linesRef.current;
+    const applyShift = (shift: number) => {
+      subpixelShiftRef.current = shift;
+      if (linesElement) {
+        linesElement.style.transform =
+          shift === 0 ? '' : `translate3d(0, ${shift}px, 0)`;
+      }
+    };
     if (!autoScroll || !viewport || !active) {
+      applyShift(0);
       return;
     }
 
-    const currentOffset = lineOffset(viewport, active);
+    const measuredOffset = (line: HTMLButtonElement) =>
+      lineOffset(viewport, line) - subpixelShiftRef.current;
+    const currentOffset = measuredOffset(active);
     const next = nextLineRef.current;
     const currentStart = lines[activeLineIndex].startMs;
     const nextStart = lines[activeLineIndex + 1]?.startMs;
@@ -79,16 +93,18 @@ export const useSyncedLyrics = ({
         : 0;
     const offset =
       next && progress > 0
-        ? currentOffset +
-          (lineOffset(viewport, next) - currentOffset) * progress
+        ? currentOffset + (measuredOffset(next) - currentOffset) * progress
         : currentOffset;
     const top =
       viewport.scrollTop + offset - viewport.clientHeight * ANCHOR_RATIO;
+    const wholeTop = Math.floor(top);
     if (typeof viewport.scrollTo === 'function') {
-      viewport.scrollTo({ top, behavior: 'instant' });
+      viewport.scrollTo({ top: wholeTop, behavior: 'instant' });
     } else {
-      viewport.scrollTop = top;
+      viewport.scrollTop = wholeTop;
     }
+    const remainder = top - viewport.scrollTop;
+    applyShift(Math.abs(remainder) < MAX_SUBPIXEL_SHIFT ? -remainder : 0);
   }, [activeLineIndex, autoScroll, lines, positionMs, viewportRef]);
 
   return {
@@ -97,5 +113,6 @@ export const useSyncedLyrics = ({
     activeLineIndex,
     activeLineDirection,
     scrollToActiveLine,
+    linesRef,
   };
 };

@@ -470,6 +470,23 @@ describe('Lyrics view', () => {
       expect(LyricsWrapper.autoScroll).toBe(false);
     });
 
+    it('turns auto-scroll off after two scrolls of the mouse wheel', async () => {
+      await LyricsWrapper.mountLyrics();
+
+      LyricsWrapper.scrollWithWheel(2);
+
+      expect(LyricsWrapper.autoScrollToggle.isOn).toBe(false);
+      expect(LyricsWrapper.autoScroll).toBe(false);
+    });
+
+    it('keeps auto-scroll on after a single scroll of the mouse wheel', async () => {
+      await LyricsWrapper.mountLyrics();
+
+      LyricsWrapper.scrollWithWheel(1);
+
+      expect(LyricsWrapper.autoScrollToggle.isOn).toBe(true);
+    });
+
     it('turns auto-scroll on', async () => {
       LyricsWrapper.setAutoScroll(false);
       await LyricsWrapper.mountLyrics();

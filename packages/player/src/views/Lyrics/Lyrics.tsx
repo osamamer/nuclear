@@ -7,6 +7,18 @@ import { useCurrentQueueItem } from '../../hooks/useCurrentQueueItem';
 import { artworkTint } from '../../utils/artworkColor';
 import { LyricsForTrack } from './components/LyricsForTrack';
 
+const NEUTRAL_CONTROLS = {
+  '--color-muted': 'rgb(0 0 0 / 0.22)',
+  '--color-muted-foreground': 'rgb(255 255 255 / 0.78)',
+  '--color-border': 'rgb(255 255 255 / 0.14)',
+  '--muted': 'rgb(0 0 0 / 0.22)',
+  '--muted-gradient': 'none',
+  '--muted-foreground': 'rgb(255 255 255 / 0.85)',
+  '--input': 'rgb(0 0 0 / 0.22)',
+  '--input-gradient': 'none',
+  '--input-foreground': 'rgb(255 255 255 / 0.9)',
+};
+
 export const Lyrics: FC = () => {
   const currentItem = useCurrentQueueItem();
   const coverUrl = pickArtwork(currentItem?.track.artwork, 'cover', 300)?.url;
@@ -22,6 +34,7 @@ export const Lyrics: FC = () => {
           backgroundImage: `linear-gradient(to bottom, ${artworkTint(songHue, 45, 0.55)}, ${artworkTint(songHue, 35, 0.3)})`,
           '--color-primary': artworkTint(songHue, 78, 1),
           '--color-primary-foreground': artworkTint(songHue, 15, 1),
+          ...NEUTRAL_CONTROLS,
         } as CSSProperties)
       }
     >

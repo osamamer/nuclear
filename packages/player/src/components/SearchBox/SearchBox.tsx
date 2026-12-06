@@ -19,6 +19,7 @@ export const SearchBox: FC = () => {
     handleKeyDown,
     clear,
     popover,
+    suggestions,
   } = useSearchBox();
 
   return (
@@ -53,6 +54,10 @@ export const SearchBox: FC = () => {
         onHighlight={popover.highlightIndex}
         onSelect={popover.select}
         onClearHistory={popover.clearHistory}
+        suggestedArtists={suggestions.artists}
+        suggestedTracks={suggestions.tracks}
+        onOpenArtist={suggestions.openArtist}
+        onPlayTrack={suggestions.playTrack}
       />
     </div>
   );

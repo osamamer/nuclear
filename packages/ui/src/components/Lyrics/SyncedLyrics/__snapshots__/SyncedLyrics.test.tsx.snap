@@ -8,60 +8,64 @@ exports[`SyncedLyrics > (Snapshot) renders line synced lyrics 1`] = `
     <div
       class="h-2/10 shrink-0"
     />
-    <button
-      class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
-      data-active="false"
-      data-testid="lyrics-line"
-      dir="auto"
-      type="button"
+    <div
+      class="flex shrink-0 flex-col"
     >
-      <span
-        class="block"
+      <button
+        class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground/40"
+        data-active="false"
+        data-testid="lyrics-line"
+        dir="auto"
+        type="button"
       >
         <span
-          class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-          style="background-size: 0% 0.1em;"
+          class="block"
         >
-          Lorem ipsum dolor
+          <span
+            class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+            style="background-size: 0% 0.1em;"
+          >
+            Lorem ipsum dolor
+          </span>
         </span>
-      </span>
-    </button>
-    <button
-      class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
-      data-active="true"
-      data-testid="lyrics-line"
-      dir="auto"
-      type="button"
-    >
-      <span
-        class="block"
+      </button>
+      <button
+        class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
+        data-active="true"
+        data-testid="lyrics-line"
+        dir="auto"
+        type="button"
       >
         <span
-          class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-          style="background-size: 100% 0.1em;"
+          class="block"
         >
-          Sit amet
+          <span
+            class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+            style="background-size: 100% 0.1em;"
+          >
+            Sit amet
+          </span>
         </span>
-      </span>
-    </button>
-    <button
-      class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
-      data-active="false"
-      data-testid="lyrics-line"
-      dir="auto"
-      type="button"
-    >
-      <span
-        class="block"
+      </button>
+      <button
+        class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
+        data-active="false"
+        data-testid="lyrics-line"
+        dir="auto"
+        type="button"
       >
         <span
-          class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
-          style="background-size: 0% 0.1em;"
+          class="block"
         >
-          Consectetur adipiscing
+          <span
+            class="from-primary to-primary bg-linear-to-r bg-left-bottom bg-no-repeat transition-[background-size] duration-300 rtl:bg-right-bottom ease-out"
+            style="background-size: 0% 0.1em;"
+          >
+            Consectetur adipiscing
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+    </div>
     <div
       class="h-8/10 shrink-0"
     />
@@ -77,56 +81,60 @@ exports[`SyncedLyrics > (Snapshot) renders word synced lyrics 1`] = `
     <div
       class="h-2/10 shrink-0"
     />
-    <button
-      class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
-      data-active="true"
-      data-testid="lyrics-line"
-      dir="auto"
-      type="button"
+    <div
+      class="flex shrink-0 flex-col"
     >
-      <span
-        class="block"
+      <button
+        class="font-lyrics rtl:font-lyrics-arabic hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal text-foreground"
+        data-active="true"
+        data-testid="lyrics-line"
+        dir="auto"
+        type="button"
       >
         <span
-          class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
-          data-active="true"
-          data-testid="lyrics-word"
-          style="--fill-width: calc((100% + 1px) * 1);"
+          class="block"
         >
-          Lorem 
+          <span
+            class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+            data-active="true"
+            data-testid="lyrics-word"
+            style="--fill-width: calc((100% + 1px) * 1);"
+          >
+            Lorem 
+          </span>
+          <span
+            class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+            data-active="true"
+            data-testid="lyrics-word"
+            style="--fill-width: calc((100% + 1px) * 0.5);"
+          >
+            ipsum 
+          </span>
+          <span
+            class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+            data-active="false"
+            data-testid="lyrics-word"
+            style="--fill-width: calc((100% + 1px) * 0);"
+          >
+            dolor
+          </span>
         </span>
-        <span
-          class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
-          data-active="true"
-          data-testid="lyrics-word"
-          style="--fill-width: calc((100% + 1px) * 0.5);"
-        >
-          ipsum 
-        </span>
-        <span
-          class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
-          data-active="false"
-          data-testid="lyrics-word"
-          style="--fill-width: calc((100% + 1px) * 0);"
-        >
-          dolor
-        </span>
-      </span>
-    </button>
-    <button
-      class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
-      data-active="false"
-      data-testid="lyrics-line"
-      dir="auto"
-      type="button"
-    >
-      <span
-        class="block"
+      </button>
+      <button
+        class="font-lyrics rtl:font-lyrics-arabic text-foreground/60 hover:text-foreground block w-full cursor-pointer py-1 text-start tracking-tight transition-colors duration-100 rtl:tracking-normal"
+        data-active="false"
+        data-testid="lyrics-line"
+        dir="auto"
+        type="button"
       >
-        Sit 
-        amet
-      </span>
-    </button>
+        <span
+          class="block"
+        >
+          Sit 
+          amet
+        </span>
+      </button>
+    </div>
     <div
       class="h-8/10 shrink-0"
     />

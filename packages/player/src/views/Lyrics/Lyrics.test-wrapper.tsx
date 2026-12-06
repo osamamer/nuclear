@@ -114,6 +114,17 @@ export const LyricsWrapper = {
     });
   },
 
+  scrollWithWheel(gestureCount: number) {
+    const now = vi.spyOn(performance, 'now');
+    for (let gesture = 0; gesture < gestureCount; gesture++) {
+      now.mockReturnValue(1000 + gesture * 1000);
+      act(() => {
+        getViewport().dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+      });
+    }
+    now.mockRestore();
+  },
+
   get scrollPosition() {
     return getViewport().scrollTop;
   },

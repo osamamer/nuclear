@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Search updates as you type, and the search box suggests top artists and songs.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "Scrolling the lyrics twice turns auto-scroll off, auto-scroll is smooth on slow songs, and the lyrics controls blend with the song colours.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Picking a different version of a downloaded song replaces the downloaded file, so your pick is what plays.",
     "type": "fix",
     "contributors": ["osamamer"]

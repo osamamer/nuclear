@@ -1,6 +1,6 @@
 import find from 'lodash-es/find';
 import head from 'lodash-es/head';
-import { FC, useRef, useState } from 'react';
+import { FC, useCallback, useRef, useState } from 'react';
 
 import type { QueueItem } from '@nuclearplayer/model';
 import { ScrollableArea } from '@nuclearplayer/ui';
@@ -9,6 +9,7 @@ import { useCoreSetting } from '../../../hooks/useCoreSetting';
 import { useLyricsOffset } from '../../../hooks/useLyricsOffset';
 import { useProviders } from '../../../hooks/useProviders';
 import { useLyrics } from '../hooks/useLyrics';
+import { useManualScrollStopsAutoScroll } from '../hooks/useManualScrollStopsAutoScroll';
 import { LyricsContent } from './LyricsContent';
 import { LyricsToolbar } from './LyricsToolbar';
 
@@ -31,6 +32,17 @@ export const LyricsForTrack: FC<LyricsForTrackProps> = ({ currentItem }) => {
     find(results, { providerId: selectedProviderId }) ?? head(results);
   const [textSize] = useCoreSetting<number>('lyrics.textSize');
   const { offsetMs, showEarlier, showLater } = useLyricsOffset();
+  const [autoScroll, setAutoScroll] =
+    useCoreSetting<boolean>('lyrics.autoScroll');
+  const stopAutoScroll = useCallback(
+    () => void setAutoScroll(false),
+    [setAutoScroll],
+  );
+  useManualScrollStopsAutoScroll(
+    viewportRef,
+    Boolean(autoScroll),
+    stopAutoScroll,
+  );
 
   return (
     <>

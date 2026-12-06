@@ -63,6 +63,18 @@ export const SearchWrapper = {
       return screen.queryByTestId('search-box-popover');
     },
 
+    async findSuggestedArtists() {
+      return (await screen.findAllByTestId('search-box-suggested-artist')).map(
+        (item) => item.textContent,
+      );
+    },
+
+    async findSuggestedTracks() {
+      return (await screen.findAllByTestId('search-box-suggested-track')).map(
+        (item) => item.textContent,
+      );
+    },
+
     get recentSearches() {
       return screen
         .queryAllByTestId('search-box-recent-search')

@@ -51,6 +51,7 @@ export const SyncedLyrics: FC<SyncedLyricsProps> = ({
     activeLineIndex,
     activeLineDirection,
     scrollToActiveLine,
+    linesRef,
   } = useSyncedLyrics({ lines, positionMs, viewportRef, autoScroll });
 
   return (
@@ -59,15 +60,17 @@ export const SyncedLyrics: FC<SyncedLyricsProps> = ({
       {...props}
     >
       <div className="h-2/10 shrink-0" />
-      <SyncedLyricsLines
-        lyricsType={lyrics.type}
-        lines={lines}
-        positionMs={positionMs}
-        activeLineIndex={activeLineIndex}
-        activeLineRef={activeLineRef}
-        nextLineRef={nextLineRef}
-        onLineClick={onSeek}
-      />
+      <div ref={linesRef} className="flex shrink-0 flex-col">
+        <SyncedLyricsLines
+          lyricsType={lyrics.type}
+          lines={lines}
+          positionMs={positionMs}
+          activeLineIndex={activeLineIndex}
+          activeLineRef={activeLineRef}
+          nextLineRef={nextLineRef}
+          onLineClick={onSeek}
+        />
+      </div>
       <div className="h-8/10 shrink-0" />
       {activeLineDirection && (
         <CurrentLinePill

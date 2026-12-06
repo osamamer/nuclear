@@ -521,6 +521,7 @@
     "playlistUnavailable": "This playlist could not be opened.",
     "clearRecentSearches": "Clear recent searches",
     "recentSearches": "Recent searches",
+    "topResults": "Top results",
     "results": {
       "tracks": "Tracks",
       "albums": "Albums",
