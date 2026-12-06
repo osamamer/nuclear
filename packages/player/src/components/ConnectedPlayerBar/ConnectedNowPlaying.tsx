@@ -23,7 +23,7 @@ export const ConnectedNowPlaying: FC = () => {
   const openVersionPicker = useVersionPickerStore((state) => state.open);
 
   const track = currentItem?.track;
-  const isFavorite = track ? isTrackFavorite(track.source) : false;
+  const isFavorite = track ? isTrackFavorite(track) : false;
 
   const artwork = pickArtwork(track?.artwork, 'thumbnail', 64);
   const title = track?.title ?? t('noTrackPlaying');

@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Liked Songs playlists synced from another device now add their songs to favorites, and synced favorites show as liked even when the same song has a different Spotify or YouTube source.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Daily mixes open on their own page, like any playlist, on desktop and Android.",
     "type": "improvement",
     "contributors": ["osamamer"]

@@ -106,7 +106,7 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
   const [isNaming, setIsNaming] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLiked, setIsLiked] = useState(() =>
-    useFavoritesStore.getState().isTrackFavorite(track.source),
+    useFavoritesStore.getState().isTrackFavorite(track),
   );
 
   useEffect(() => {
@@ -165,12 +165,12 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
 
   const saveLiked = async () => {
     const favorites = useFavoritesStore.getState();
-    const wasLiked = favorites.isTrackFavorite(track.source);
+    const wasLiked = favorites.isTrackFavorite(track);
     if (isLiked && !wasLiked) {
       await favorites.addTrack(track);
     }
     if (!isLiked && wasLiked) {
-      await favorites.removeTrack(track.source);
+      await favorites.removeTrack(track);
     }
   };
 

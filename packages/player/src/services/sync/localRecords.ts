@@ -18,6 +18,7 @@ import { useFavoritesStore } from '../../stores/favoritesStore';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useStreamVerificationStore } from '../../stores/streamVerificationStore';
+import { likeSongsOf } from '../likedSongsPlaylist';
 import { fingerprint } from './fingerprint';
 import { songId } from './recordIds';
 
@@ -248,13 +249,17 @@ const applyPlaylists = async (
     }
     const playlist = data as PlaylistData;
     const existing = await loadPlaylist(localId);
-    await putPlaylist({
+    const synced: Playlist = {
       parentId: existing?.parentId,
       ...playlist,
       id: localId,
       isReadOnly: false,
       lastModifiedIso: new Date().toISOString(),
-    });
+    };
+    await putPlaylist(synced);
+    if (!existing) {
+      await likeSongsOf(synced);
+    }
   }
 };
 

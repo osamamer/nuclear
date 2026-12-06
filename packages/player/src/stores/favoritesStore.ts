@@ -9,6 +9,8 @@ import type {
 } from '@nuclearplayer/model';
 import type { FavoriteEntry, FavoritesData } from '@nuclearplayer/plugin-sdk';
 
+import { songId } from '../services/sync/recordIds';
+
 export type { FavoriteEntry, FavoritesData };
 
 const FAVORITES_FILE = 'favorites.json';
@@ -24,8 +26,8 @@ type FavoritesState = FavoritesData & {
 
   addTrack: (track: Track) => Promise<void>;
   addTracks: (tracks: Track[]) => Promise<void>;
-  removeTrack: (source: ProviderRef) => Promise<void>;
-  isTrackFavorite: (source: ProviderRef) => boolean;
+  removeTrack: (track: Track | ProviderRef) => Promise<void>;
+  isTrackFavorite: (track: Track | ProviderRef) => boolean;
 
   addAlbum: (ref: AlbumRef) => Promise<void>;
   removeAlbum: (source: ProviderRef) => Promise<void>;
@@ -64,7 +66,9 @@ const saveToDisk = async (): Promise<void> => {
 
 type FavoritesKey = 'tracks' | 'albums' | 'artists';
 
-const getList = <T extends RefWithSource>(key: FavoritesKey) =>
+const getList = <T extends RefWithSource>(
+  key: FavoritesKey,
+): FavoriteEntry<T>[] =>
   useFavoritesStore.getState()[key] as unknown as FavoriteEntry<T>[];
 
 const createAddFavorite =
@@ -98,6 +102,17 @@ const createIsFavorite =
   <T extends RefWithSource>(key: FavoritesKey) =>
   (source: ProviderRef): boolean =>
     getSourceKeys(getList<T>(key)).has(sourceKey(source));
+
+const isTrack = (value: Track | ProviderRef): value is Track =>
+  'source' in value;
+
+const trackSongId = (track: Track): string =>
+  songId(track.artists[0]?.name ?? '', track.title);
+
+const matchesTrack = (favorite: Track, track: Track | ProviderRef): boolean =>
+  sourceKey(favorite.source) ===
+    sourceKey(isTrack(track) ? track.source : track) ||
+  (isTrack(track) && trackSongId(favorite) === trackSongId(track));
 
 export const useFavoritesStore = create<FavoritesState>(() => ({
   tracks: [],
@@ -140,8 +155,17 @@ export const useFavoritesStore = create<FavoritesState>(() => ({
     useFavoritesStore.setState({ tracks: [...list, ...added] });
     await saveToDisk();
   },
-  removeTrack: createRemoveFavorite<Track>('tracks'),
-  isTrackFavorite: createIsFavorite<Track>('tracks'),
+  removeTrack: async (track) => {
+    const list = getList<Track>('tracks');
+    const remaining = list.filter((entry) => !matchesTrack(entry.ref, track));
+    if (remaining.length === list.length) {
+      return;
+    }
+    useFavoritesStore.setState({ tracks: remaining });
+    await saveToDisk();
+  },
+  isTrackFavorite: (track): boolean =>
+    getList<Track>('tracks').some((entry) => matchesTrack(entry.ref, track)),
 
   addAlbum: createAddFavorite<AlbumRef>('albums'),
   removeAlbum: createRemoveFavorite<AlbumRef>('albums'),

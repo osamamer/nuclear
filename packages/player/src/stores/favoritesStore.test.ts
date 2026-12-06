@@ -112,6 +112,40 @@ describe('useFavoritesStore', () => {
     });
 
     describe('isTrackFavorite', () => {
+      it('recognizes the same song from a different provider', async () => {
+        await useFavoritesStore.getState().addTrack({
+          ...createTrack('youtube', 'video-1'),
+          title: 'Lucky',
+        });
+
+        expect(
+          useFavoritesStore.getState().isTrackFavorite({
+            ...createTrack('spotify', 'track-1'),
+            title: 'Lucky',
+          }),
+        ).toBe(true);
+        expect(
+          useFavoritesStore.getState().isTrackFavorite({
+            ...createTrack('spotify', 'track-1'),
+            title: 'Another song',
+          }),
+        ).toBe(false);
+      });
+
+      it('removes a liked song through another provider reference', async () => {
+        await useFavoritesStore.getState().addTrack({
+          ...createTrack('youtube', 'video-1'),
+          title: 'Lucky',
+        });
+
+        await useFavoritesStore.getState().removeTrack({
+          ...createTrack('spotify', 'track-1'),
+          title: 'Lucky',
+        });
+
+        expect(useFavoritesStore.getState().tracks).toEqual([]);
+      });
+
       it('returns true when track is favorite', async () => {
         const trackRef = createTrack('spotify', 'track-1');
         await useFavoritesStore.getState().addTrack(trackRef);

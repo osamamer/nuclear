@@ -106,6 +106,7 @@ describe('syncEngine against the real server', () => {
     (await phoneRecords()).find((record) => record.data?.name === name);
 
   beforeEach(async () => {
+    localStorage.clear();
     resetInMemoryTauriStore();
     usePlaylistStore.setState({
       index: [],
@@ -299,6 +300,53 @@ describe('syncEngine against the real server', () => {
     await sync();
     await sync();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('recognizes a phone favorite on a Spotify playlist track', async () => {
+    await phone.push({
+      records: [
+        phoneRecord(
+          'playlist',
+          'liked-songs',
+          phonePlaylist('Liked Songs', ['Lucky']),
+        ),
+        phoneRecord('favoriteTrack', 'radiohead::lucky', {
+          ...phoneItem('Lucky'),
+          addedAtIso: ADDED,
+        }),
+      ],
+    });
+
+    await sync();
+
+    expect(localTitles('liked-songs')).toEqual(['Lucky']);
+    expect(useFavoritesStore.getState().isTrackFavorite(song('Lucky'))).toBe(
+      true,
+    );
+  });
+
+  it('likes songs in a newly synced Liked Songs playlist only once', async () => {
+    await phone.push({
+      records: [
+        phoneRecord(
+          'playlist',
+          'liked-songs',
+          phonePlaylist('Liked Songs', ['Lucky']),
+        ),
+      ],
+    });
+
+    await sync();
+
+    expect(useFavoritesStore.getState().isTrackFavorite(song('Lucky'))).toBe(
+      true,
+    );
+    await useFavoritesStore.getState().removeTrack(song('Lucky'));
+    await sync();
+
+    expect(useFavoritesStore.getState().isTrackFavorite(song('Lucky'))).toBe(
+      false,
+    );
   });
 
   it('exchanges plays with the phone', async () => {

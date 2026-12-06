@@ -11,7 +11,7 @@ export const useHeartTrack = () => {
   return useCallback(
     (track: Track) => {
       const favorites = useFavoritesStore.getState();
-      if (!favorites.isTrackFavorite(track.source)) {
+      if (!favorites.isTrackFavorite(track)) {
         void favorites.addTrack(track);
       }
       openPicker(track);

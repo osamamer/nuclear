@@ -28,7 +28,10 @@ const markHandled = (playlistId: string) => {
 };
 
 export const likeSongsOf = async (playlist: Playlist) => {
-  if (!isLikedSongsPlaylist(playlist.name)) {
+  if (
+    !isLikedSongsPlaylist(playlist.name) ||
+    readHandled().includes(playlist.id)
+  ) {
     return;
   }
   await useFavoritesStore

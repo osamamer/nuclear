@@ -39,8 +39,8 @@ export const useTrackActions = () => {
 
   const toggleFavorite = useCallback(
     (track: Track) => {
-      if (isTrackFavorite(track.source)) {
-        removeTrack(track.source);
+      if (isTrackFavorite(track)) {
+        removeTrack(track);
       } else {
         addTrack(track);
       }
@@ -49,15 +49,8 @@ export const useTrackActions = () => {
   );
 
   const isFavorite = useMemo(() => {
-    const favoriteKeys = new Set(
-      favoriteTracks.map(
-        (favorite) =>
-          `${favorite.ref.source.provider}/${favorite.ref.source.id}`,
-      ),
-    );
-    return (track: Track) =>
-      favoriteKeys.has(`${track.source.provider}/${track.source.id}`);
-  }, [favoriteTracks]);
+    return (track: Track) => isTrackFavorite(track);
+  }, [favoriteTracks, isTrackFavorite]);
 
   return useMemo(
     () => ({
