@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Android shows Spotify play counts: the full count under each top song on artist pages, and a short count after the artist on album pages.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "The update button now waits for installation to succeed before asking for a restart, and a failed optional AppArmor profile load no longer leaves the Debian package half-configured.",
     "type": "fix",
     "contributors": ["osamamer"]

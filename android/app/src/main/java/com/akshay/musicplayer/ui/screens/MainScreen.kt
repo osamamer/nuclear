@@ -469,7 +469,15 @@ fun MainScreen(viewModel: PlayerViewModel) {
                         isLoadingTracks = false
                     }
 
+                    val albumPlayCounts by androidx.compose.runtime.produceState(emptyMap<String, Long>(), pl.id, playlistTracks.isNotEmpty()) {
+                        val artist = playlistTracks.firstOrNull()?.artist?.split(", ")?.firstOrNull()
+                        value = if (pl.id.startsWith("MPREb") && !artist.isNullOrBlank()) {
+                            com.akshay.musicplayer.data.remote.SpotifyPlayCounts.forAlbum(pl.title, artist)
+                        } else emptyMap()
+                    }
+
                     OnlinePlaylistDetailScreen(
+                        playCounts = albumPlayCounts,
                         title = pl.title,
                         subtitle = pl.subtitle,
                         description = pl.description,

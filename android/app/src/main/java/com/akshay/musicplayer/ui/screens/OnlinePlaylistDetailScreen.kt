@@ -19,6 +19,8 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.akshay.musicplayer.ui.viewmodel.DownloadProgress
@@ -101,7 +103,9 @@ fun OnlinePlaylistDetailScreen(
     /** trackId -> time added, used by the "Recently added" / "Oldest added" sorts. */
     addedDates: Map<Long, Long> = emptyMap(),
     /** Plays exactly the list shown (sorted / filtered) starting at an index. Preferred over onTrackClick. */
-    onPlayTracks: ((tracks: List<TrackEntity>, startIndex: Int) -> Unit)? = null
+    onPlayTracks: ((tracks: List<TrackEntity>, startIndex: Int) -> Unit)? = null,
+    /** Normalised title -> Spotify play count, from SpotifyPlayCounts. Shown after the artist. */
+    playCounts: Map<String, Long> = emptyMap()
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
@@ -733,6 +737,7 @@ fun OnlinePlaylistDetailScreen(
                             index = index + 1,
                             totalCount = filteredTracks.size,
                             track = track,
+                            playCount = com.akshay.musicplayer.data.remote.SpotifyPlayCounts.countFor(playCounts, track.title),
                             isCurrent = track.id == nowPlayingId,
                             isPlaying = nowPlayingActive,
                             isCustomUserPlaylist = isCustomUserPlaylist,
@@ -974,6 +979,7 @@ private fun OnlineTrackListItem(
     index: Int,
     totalCount: Int,
     track: TrackEntity,
+    playCount: Long? = null,
     isCustomUserPlaylist: Boolean,
     isDarkMode: Boolean,
     isCurrent: Boolean = false,
@@ -1040,13 +1046,39 @@ private fun OnlineTrackListItem(
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = track.artist,
-                color = textSub,
-                fontSize = 13.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = track.artist,
+                    color = textSub,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (playCount != null) {
+                    Text(
+                        text = "  ·  ",
+                        color = textSub,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = null,
+                        tint = textSub,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = com.akshay.musicplayer.data.remote.SpotifyPlayCounts.formatShort(playCount),
+                        color = textSub,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.semantics { contentDescription = "${com.akshay.musicplayer.data.remote.SpotifyPlayCounts.formatFull(playCount)} plays on Spotify" }
+                    )
+                }
+            }
         }
 
         // Download status icon / spinner / cancel

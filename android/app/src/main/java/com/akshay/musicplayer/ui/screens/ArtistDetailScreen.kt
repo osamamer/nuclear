@@ -63,6 +63,11 @@ fun ArtistDetailScreen(
     onNavigateToPlayer: () -> Unit
 ) {
     BackHandler(onBack = onBackClick)
+    val playCounts by androidx.compose.runtime.produceState(emptyMap<String, Long>(), artistPage?.id, artistPage?.topSongs?.size) {
+        val page = artistPage
+        value = if (page == null || page.topSongs.isEmpty()) emptyMap()
+        else com.akshay.musicplayer.data.remote.SpotifyPlayCounts.forArtist(page.name, page.topSongs.map { it.title })
+    }
 
     val textColor = if (isDarkMode) Color.White else Color(0xFF1D1D1F)
     val textSubColor = if (isDarkMode) TextMuted else Color(0xFF6E6E73)
@@ -292,6 +297,7 @@ fun ArtistDetailScreen(
                             ArtistTrackRow(
                                 index = index + 1,
                                 track = track,
+                                playCount = com.akshay.musicplayer.data.remote.SpotifyPlayCounts.countFor(playCounts, track.title),
                                 textColor = textColor,
                                 textSubColor = textSubColor,
                                 onClick = {
@@ -466,6 +472,7 @@ private fun SectionHeader(
 private fun ArtistTrackRow(
     index: Int,
     track: InnerTubeTrack,
+    playCount: Long?,
     textColor: Color,
     textSubColor: Color,
     onClick: () -> Unit
@@ -512,10 +519,11 @@ private fun ArtistTrackRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val subText = listOfNotNull(
-                track.artist.takeIf { it.isNotBlank() },
-                track.album?.takeIf { it.isNotBlank() }
-            ).joinToString(" • ")
+            val subText = playCount?.let { com.akshay.musicplayer.data.remote.SpotifyPlayCounts.formatFull(it) }
+                ?: listOfNotNull(
+                    track.artist.takeIf { it.isNotBlank() },
+                    track.album?.takeIf { it.isNotBlank() }
+                ).joinToString(" • ")
             if (subText.isNotBlank()) {
                 Text(
                     text = subText,
