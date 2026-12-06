@@ -154,7 +154,8 @@ internal fun WidePlayerContent(
                             lineHeight = 34.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clickable(onClick = onOpenAlbum)
                         )
                         Text(
                             track.artist,

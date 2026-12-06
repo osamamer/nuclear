@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -77,7 +78,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import com.akshay.musicplayer.ui.components.WavySeekBar
+import com.akshay.musicplayer.ui.components.PlayerSeekBar
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -165,7 +166,6 @@ fun ClassicPlayerScreen(
     val activeQueue by viewModel.activeQueue.collectAsState()
     val isPlaylistContext by viewModel.isPlaylistContext.collectAsState()
     val playlistTrackCount by viewModel.playlistTrackCount.collectAsState()
-    val activePlaylistInfo by viewModel.currentPlayingPlaylist.collectAsState()
 
     var showTrackMenuSheet by remember { mutableStateOf(false) }
     var showSignalPathDialog by remember { mutableStateOf(false) }
@@ -237,6 +237,13 @@ fun ClassicPlayerScreen(
             else -> null
         }
     }
+
+    val songColors = com.akshay.musicplayer.ui.utils.rememberPlaylistGradient(
+        tracks = listOf(track),
+        title = "${track.title}|${track.artist}",
+        fallbackGradient = listOf(accent, accent),
+        artworkUrl = albumArtUri
+    )
 
     val quickActions: @Composable (Boolean) -> Unit = { includeQueue ->
         Row(
@@ -374,20 +381,21 @@ fun ClassicPlayerScreen(
         } else {
         val viewportHeight = maxHeight
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         // How much of the lyrics card peeks above the bottom edge, hinting "scroll for more"
         val peekHeight = if (enableLyrics) 46.dp else 0.dp
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .nestedScroll(pullDownToCollapse)
                 .verticalScroll(pageScrollState)
         ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height((viewportHeight - peekHeight - navBarBottom).coerceAtLeast(360.dp))
-                .statusBarsPadding()
+                .height((viewportHeight - statusBarTop - peekHeight - navBarBottom).coerceAtLeast(360.dp))
                 .padding(horizontal = 24.dp)
         ) {
             // ─── 1. Top Navigation Bar ───
@@ -503,7 +511,9 @@ fun ClassicPlayerScreen(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            modifier = Modifier.basicMarquee()
+                            modifier = Modifier
+                                .clickable { viewModel.openAlbumForCurrentTrack(track, onNavigateAway) }
+                                .basicMarquee()
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
@@ -530,12 +540,11 @@ fun ClassicPlayerScreen(
                     )
                 }
 
-                WavySeekBar(
+                PlayerSeekBar(
                     positionMs = currentPosMs,
                     durationMs = durationMs,
                     accent = accent,
                     isDarkMode = isDarkMode,
-                    isPlaying = playbackState.isPlaying,
                     onSeek = { viewModel.seekTo(it) }
                 )
 
@@ -636,7 +645,7 @@ fun ClassicPlayerScreen(
                     positionMs = playbackState.currentPositionMs,
                     lyricsOffsetMs = lyricsOffsetMs,
                     status = trackLyricsStatus,
-                    accent = accent,
+                    songColor = songColors.first(),
                     isDarkMode = isDarkMode,
                     onExpand = { isLyricsVisible = true }
                 )
@@ -687,17 +696,6 @@ fun ClassicPlayerScreen(
         TrackMenuBottomSheet(
             track = track,
             isDarkMode = isDarkMode,
-            activePlaylistInfo = activePlaylistInfo,
-            isPlaylistContext = isPlaylistContext,
-            onGoToArtist = {
-                viewModel.openArtistForTrack(track)
-                onNavigateAway()
-            },
-            onGoToAlbum = {
-                viewModel.openAlbumForCurrentTrack(track, onNavigateAway)
-            },
-            onShowSignalPath = { showSignalPathDialog = true },
-            onShowEqualizer = { showEqualizerSheet = true },
             onAddToPlaylist = { showAddToPlaylistSheet = true },
             onChooseVersion = { viewModel.openVersionPicker(track) },
             onFixSongInfo = { viewModel.openSongInfoPicker(track) },

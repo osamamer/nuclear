@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-06T00:00",
+    "description": "The lyrics page takes its colour from the cover of the song that's playing.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-05T00:00",
     "description": "Songs that aren't downloaded start much faster. Nuclear tries at most four YouTube results per song instead of all of them, stops right away when YouTube asks for a bot check, and stops a stuck lookup after 40 seconds.",
     "type": "fix",

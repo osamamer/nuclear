@@ -65,12 +65,6 @@ import kotlinx.coroutines.launch
 fun TrackMenuBottomSheet(
     track: TrackEntity,
     isDarkMode: Boolean = true,
-    activePlaylistInfo: com.akshay.musicplayer.ui.screens.SelectedOnlinePlaylist? = null,
-    isPlaylistContext: Boolean = false,
-    onGoToArtist: () -> Unit = {},
-    onGoToAlbum: () -> Unit = {},
-    onShowSignalPath: () -> Unit = {},
-    onShowEqualizer: () -> Unit = {},
     onAddToPlaylist: () -> Unit = {},
     onChooseVersion: (() -> Unit)? = null,
     onFixSongInfo: (() -> Unit)? = null,
@@ -158,49 +152,6 @@ fun TrackMenuBottomSheet(
             HorizontalDivider(color = dividerColor, thickness = 1.dp)
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Action Items
-            TrackMenuItem(
-                icon = Icons.Default.Person,
-                title = "Go to Artist",
-                subtitle = track.artist,
-                tint = accent,
-                textPrimary = textPrimary,
-                textSecondary = textSecondary,
-                onClick = {
-                    onDismiss()
-                    onGoToArtist()
-                }
-            )
-
-            val hasValidAlbum = !track.album.isNullOrBlank() &&
-                    track.album != "<unknown>" &&
-                    track.album != "YouTube Music" &&
-                    track.album != "Music Video" &&
-                    track.album != "Curated Playlist"
-            val hasDirectAlbum = !track.albumBrowseId.isNullOrBlank()
-            val isPlayingFromAlbumOrPlaylist = activePlaylistInfo != null || isPlaylistContext
-            val showGoToAlbum = hasDirectAlbum || isPlayingFromAlbumOrPlaylist || hasValidAlbum
-
-            if (showGoToAlbum) {
-                val albumTitle = when {
-                    hasValidAlbum -> track.album
-                    activePlaylistInfo != null -> activePlaylistInfo.title
-                    else -> "Current Album"
-                }
-                TrackMenuItem(
-                    icon = Icons.Default.Album,
-                    title = "Go to Album",
-                    subtitle = albumTitle,
-                    tint = accent,
-                    textPrimary = textPrimary,
-                    textSecondary = textSecondary,
-                    onClick = {
-                        onDismiss()
-                        onGoToAlbum()
-                    }
-                )
-            }
-
             TrackMenuItem(
                 icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                 title = "Add to Playlist",
@@ -270,31 +221,6 @@ fun TrackMenuBottomSheet(
                 )
             }
 
-            TrackMenuItem(
-                icon = Icons.Default.GraphicEq,
-                title = "Equalizer & DSP",
-                subtitle = "Bass boost, frequency bands & studio clarity",
-                tint = accent,
-                textPrimary = textPrimary,
-                textSecondary = textSecondary,
-                onClick = {
-                    onDismiss()
-                    onShowEqualizer()
-                }
-            )
-
-            TrackMenuItem(
-                icon = Icons.Default.Info,
-                title = "Audio Signal Path",
-                subtitle = "Format, sample rate, bit depth & DAC routing",
-                tint = accent,
-                textPrimary = textPrimary,
-                textSecondary = textSecondary,
-                onClick = {
-                    onDismiss()
-                    onShowSignalPath()
-                }
-            )
         }
     }
 }

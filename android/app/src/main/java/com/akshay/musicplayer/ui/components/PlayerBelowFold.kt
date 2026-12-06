@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -45,9 +44,8 @@ import androidx.compose.ui.unit.sp
 import com.akshay.musicplayer.domain.models.TrackEntity
 import com.akshay.musicplayer.ui.viewmodel.LyricsFetchStatus
 
-/** Background colour for the Spotify-style lyrics card, derived from the accent. */
-fun lyricsCardColor(accent: Color, isDarkMode: Boolean): Color =
-    if (isDarkMode) lerp(accent, Color.Black, 0.45f) else lerp(accent, Color.Black, 0.15f)
+fun lyricsCardColor(songColor: Color, isDarkMode: Boolean): Color =
+    songColor.toned(if (isDarkMode) 0.42f else 0.5f, minSaturation = 0.35f)
 
 /**
  * Lyrics preview card shown below the player controls. Synced lyrics follow playback;
@@ -59,12 +57,12 @@ fun PlayerLyricsCard(
     positionMs: Long,
     lyricsOffsetMs: Long,
     status: LyricsFetchStatus,
-    accent: Color,
+    songColor: Color,
     isDarkMode: Boolean,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardColor = lyricsCardColor(accent, isDarkMode)
+    val cardColor by animateColorAsState(lyricsCardColor(songColor, isDarkMode), tween(500), label = "lyricsCard")
     val lyrics = track.lyrics
     val syncedLines = lyrics?.lines.orEmpty().filter { it.text.isNotBlank() }
     val plainLines = remember(lyrics) {

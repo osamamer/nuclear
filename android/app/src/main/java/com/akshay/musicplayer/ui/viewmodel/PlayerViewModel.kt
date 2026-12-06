@@ -881,14 +881,29 @@ class PlayerViewModel(
             activePlaylist != null
         }
 
-        if (albumName == null) {
-            if (!openActivePlaylist()) showAlbumNotFound()
-            return
-        }
-
         viewModelScope.launch {
             try {
                 val primaryArtist = track.artist.split(", ").firstOrNull().orEmpty()
+                if (albumName == null) {
+                    val found = onlineRepository.searchOnlineTracks("${track.title} $primaryArtist".trim(), "Songs")
+                        .firstOrNull {
+                            !it.albumBrowseId.isNullOrBlank() &&
+                                (it.title.contains(track.title, ignoreCase = true) || track.title.contains(it.title, ignoreCase = true)) &&
+                                it.artist.contains(primaryArtist, ignoreCase = true)
+                        }
+                    if (found != null) {
+                        _selectedOnlinePlaylist.value = SelectedOnlinePlaylist(
+                            id = found.albumBrowseId!!,
+                            title = found.album.takeIf { it.isNotBlank() && it !in PLACEHOLDER_ALBUMS } ?: "Album",
+                            subtitle = found.artist,
+                            artworkUrl = found.artworkUrl
+                        )
+                        onOpened()
+                    } else if (!openActivePlaylist()) {
+                        showAlbumNotFound()
+                    }
+                    return@launch
+                }
                 val albums = onlineRepository.searchAlbums("$albumName $primaryArtist".trim())
                 val matched = albums.firstOrNull { it.title.equals(albumName, ignoreCase = true) }
                     ?: albums.firstOrNull { it.title.contains(albumName, ignoreCase = true) || albumName.contains(it.title, ignoreCase = true) }

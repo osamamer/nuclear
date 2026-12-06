@@ -636,12 +636,11 @@ fun ClassicFullScreenLyricsView(
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
             ) {
-                WavySeekBar(
+                PlayerSeekBar(
                     positionMs = currentPosMs,
                     durationMs = durationMs,
                     accent = accent,
                     isDarkMode = isDarkMode,
-                    isPlaying = playbackState.isPlaying,
                     onSeek = { viewModel.seekTo(it) },
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
