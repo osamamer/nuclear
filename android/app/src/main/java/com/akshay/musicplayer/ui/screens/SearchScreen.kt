@@ -57,6 +57,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -125,7 +130,22 @@ fun SearchScreen(
         if (normalizedQuery.isEmpty()) emptyList()
         else nuclearPlaylists.filter { it.name.contains(normalizedQuery, ignoreCase = true) }
     }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val hideKeyboard: () -> Unit = {
+        keyboard?.hide()
+        focusManager.clearFocus()
+    }
+    val hideKeyboardOnScroll = remember(keyboard, focusManager) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) hideKeyboard()
+                return Offset.Zero
+            }
+        }
+    }
     val pick: (() -> Unit) -> Unit = { action ->
+        hideKeyboard()
         viewModel.rememberSearch()
         action()
     }
@@ -140,14 +160,20 @@ fun SearchScreen(
             query = query,
             colors = colors,
             onQueryChange = viewModel::setSearchQuery,
-            onSubmit = { viewModel.rememberSearch() },
+            onSubmit = {
+                hideKeyboard()
+                viewModel.rememberSearch()
+            },
             onClose = onClose
         )
         if (normalizedQuery.isEmpty()) {
             SearchHistory(
                 history = history,
                 colors = colors,
-                onPick = viewModel::setSearchQuery,
+                onPick = { entry ->
+                    hideKeyboard()
+                    viewModel.setSearchQuery(entry)
+                },
                 onForget = viewModel::forgetSearch,
                 onClear = viewModel::clearSearchHistory
             )
@@ -184,7 +210,7 @@ fun SearchScreen(
         val onCollection: (InnerTubePlaylist) -> Unit = { item -> pick { onOpenAlbumOrPlaylist(item) } }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().nestedScroll(hideKeyboardOnScroll),
             contentPadding = PaddingValues(bottom = 150.dp)
         ) {
             when (category) {
@@ -296,7 +322,6 @@ private fun SearchField(
     onClose: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Row(
         modifier = Modifier
@@ -326,10 +351,7 @@ private fun SearchField(
                 singleLine = true,
                 cursorBrush = SolidColor(colors.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = {
-                    onSubmit()
-                    focusManager.clearFocus()
-                }),
+                keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                 modifier = Modifier.weight(1f).focusRequester(focusRequester),
                 decorationBox = { inner ->
                     Box {

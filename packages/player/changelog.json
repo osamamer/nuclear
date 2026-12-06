@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "On Android, the keyboard closes when you press search, pick a past search, scroll the results or open one.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Android shows Spotify play counts: the full count under each top song on artist pages, and a short count after the artist on album pages.",
     "type": "feature",
     "contributors": ["osamamer"]
