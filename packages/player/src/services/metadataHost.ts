@@ -17,6 +17,8 @@ import {
   type MetadataProvider,
 } from '@nuclearplayer/plugin-sdk';
 
+import { errorMessage } from '../utils/errorMessage';
+import { Logger } from './logger';
 import { providersHost } from './providersHost';
 
 const ALL_CATEGORIES: SearchCategory[] = [
@@ -75,12 +77,35 @@ const executeMetadataSearch = async (
       ? provider.searchPlaylists({ query: params.query, limit: params.limit })
       : undefined;
 
-  const [artists, albums, tracks, playlists] = await Promise.all([
-    artistsPromise ?? Promise.resolve(undefined),
-    albumsPromise ?? Promise.resolve(undefined),
-    tracksPromise ?? Promise.resolve(undefined),
-    playlistsPromise ?? Promise.resolve(undefined),
-  ]);
+  const requested = [
+    artistsPromise,
+    albumsPromise,
+    tracksPromise,
+    playlistsPromise,
+  ];
+  const settled = await Promise.allSettled(
+    requested.map((promise) => promise ?? Promise.resolve(undefined)),
+  );
+  const failures = settled.flatMap((outcome) =>
+    outcome.status === 'rejected' ? [outcome.reason as unknown] : [],
+  );
+  failures.forEach((failure) =>
+    Logger.metadata.warn(`Search failed: ${errorMessage(failure)}`),
+  );
+  if (
+    failures.length > 0 &&
+    failures.length === requested.filter(Boolean).length
+  ) {
+    throw failures[0];
+  }
+  const [artists, albums, tracks, playlists] = settled.map((outcome) =>
+    outcome.status === 'fulfilled' ? outcome.value : undefined,
+  ) as [
+    Awaited<typeof artistsPromise>,
+    Awaited<typeof albumsPromise>,
+    Awaited<typeof tracksPromise>,
+    Awaited<typeof playlistsPromise>,
+  ];
 
   const result: SearchResults = {};
   if (artists) {

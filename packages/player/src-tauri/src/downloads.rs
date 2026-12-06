@@ -78,9 +78,6 @@ pub async fn download_track(
         .map_err(|error| format!("Failed to create downloads directory: {error}"))?;
 
     let destination = directory.join(&file_name);
-    if tokio::fs::metadata(&destination).await.is_ok() {
-        return Ok(file_name);
-    }
 
     let temporary = directory.join(format!("{file_name}.{}.part", uuid::Uuid::new_v4()));
     let client = reqwest::Client::builder()

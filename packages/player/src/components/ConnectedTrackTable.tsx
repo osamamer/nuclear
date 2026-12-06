@@ -8,6 +8,7 @@ import {
   TrackTableProps,
 } from '@nuclearplayer/ui';
 
+import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
 import { usePlaybackActivity } from '../hooks/usePlaybackActivity';
 import { useQueueActions } from '../hooks/useQueueActions';
 import { useSongNavigation } from '../hooks/useSongNavigation';
@@ -40,6 +41,12 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
   const { openSong, openArtist } = useSongNavigation();
   const labels = useTrackTableLabels();
   const { hasStartedPlayback, isPaused } = usePlaybackActivity();
+  const currentTrack = useCurrentQueueItem()?.track;
+  const playingTrackKey =
+    activeTrackKey ??
+    (currentTrack
+      ? `${currentTrack.source.provider}/${currentTrack.source.id}`
+      : undefined);
   const onRemove = externalActions?.onRemove;
   const onReorder = externalActions?.onReorder;
 
@@ -119,13 +126,13 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
     () => ({
       isTrackFavorite: trackActions.isFavorite,
       ContextMenuWrapper: TrackContextMenuWrapper,
-      activeTrackKey: hasStartedPlayback ? activeTrackKey : undefined,
+      activeTrackKey: hasStartedPlayback ? playingTrackKey : undefined,
       isActiveTrackPaused: isPaused,
     }),
     [
       trackActions.isFavorite,
       TrackContextMenuWrapper,
-      activeTrackKey,
+      playingTrackKey,
       hasStartedPlayback,
       isPaused,
     ],

@@ -1,6 +1,6 @@
 use crate::logging;
 
-const MAX_LOG_FILE_SIZE: u128 = 5_000_000; // 5MB
+const MAX_LOG_FILE_SIZE: u128 = 20_000_000;
 const MAX_LOG_FILES: usize = 7;
 
 pub fn log_plugin<R: tauri::Runtime>(use_stderr: bool) -> tauri::plugin::TauriPlugin<R> {

@@ -52,6 +52,12 @@ export const AlbumWrapper = {
   getHeader: (name: string) => screen.getByRole('heading', { name }),
   getTracksTable: () => screen.queryByRole('table'),
   getTracks: () => screen.queryAllByTestId('track-row'),
+  get nowPlayingTitle() {
+    const row = screen
+      .getAllByTestId('track-row')
+      .find((trackRow) => trackRow.getAttribute('aria-current') === 'true')!;
+    return within(row).getByTestId('track-title').textContent;
+  },
 
   headerSkeleton: {
     async find() {

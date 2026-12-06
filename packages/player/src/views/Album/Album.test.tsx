@@ -1,6 +1,9 @@
+import { act } from '@testing-library/react';
+
 import { providersHost } from '../../services/providersHost';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queueStore';
+import { useSoundStore } from '../../stores/soundStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { resetInMemoryTauriStore } from '../../test/utils/inMemoryTauriStore';
 import { AlbumWrapper } from './Album.test-wrapper';
@@ -157,6 +160,21 @@ describe('Album view', () => {
 
     expect(await AlbumWrapper.headerSkeleton.find()).toBeInTheDocument();
     expect(await AlbumWrapper.tracksSkeleton.find()).toBeInTheDocument();
+  });
+
+  it('marks the song that is playing', async () => {
+    await AlbumWrapper.mount('Prism');
+    const kingOfCalifornia = {
+      title: 'King of California',
+      artists: [{ name: 'John Butler', roles: [] }],
+      source: { provider: 'test-metadata-provider', id: 'track-2' },
+    };
+    act(() => {
+      useQueueStore.getState().addToQueue([kingOfCalifornia]);
+      useSoundStore.getState().play();
+    });
+
+    expect(AlbumWrapper.nowPlayingTitle).toBe('King of California');
   });
 
   it('adds album to favorites when clicking the heart button', async () => {

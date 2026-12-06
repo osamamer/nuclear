@@ -1,6 +1,24 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Picking a different version of a downloaded song replaces the downloaded file, so your pick is what plays.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "Album pages mark the song that is playing.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "Search shows results from the categories that worked when one fails, and shows why a search failed.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Your version pick plays again for songs that were played before, and picks made on Android work on desktop.",
     "type": "fix",
     "contributors": ["osamamer"]

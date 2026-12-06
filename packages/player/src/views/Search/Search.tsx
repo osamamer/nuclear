@@ -28,6 +28,7 @@ import { useNavigateToPlaylist } from '../../hooks/useNavigateToPlaylist';
 import { metadataHost } from '../../services/metadataHost';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
 import { usePlaylistStore } from '../../stores/playlistStore';
+import { errorMessage } from '../../utils/errorMessage';
 import { reportError } from '../../utils/logging';
 import { useAiBackend } from '../Discover/hooks/useDiscover';
 import { PlaylistCard } from '../Playlists/components/PlaylistCard';
@@ -67,10 +68,19 @@ const SearchContent: FC<{
   provider: MetadataProvider | undefined;
   isLoading: boolean;
   isError: boolean;
+  error: unknown;
   results: SearchResults | undefined;
   refetch: () => void;
   localPlaylists: PlaylistIndexEntry[];
-}> = ({ provider, isLoading, isError, results, refetch, localPlaylists }) => {
+}> = ({
+  provider,
+  isLoading,
+  isError,
+  error,
+  results,
+  refetch,
+  localPlaylists,
+}) => {
   const { t } = useTranslation(['search', 'common']);
   const navigate = useNavigate();
   const navigateToPlaylist = useNavigateToPlaylist();
@@ -163,6 +173,12 @@ const SearchContent: FC<{
     return (
       <div className="space-y-3">
         <div className="text-accent-red">{t('search:failedToLoad')}</div>
+        <p
+          data-testid="search-error-detail"
+          className="text-foreground/60 text-sm break-words"
+        >
+          {errorMessage(error)}
+        </p>
         <Button
           onClick={() => {
             void refetch();
@@ -328,6 +344,7 @@ export const Search: FC = () => {
     data: results,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery<SearchResults>({
     queryKey: ['metadata-search', provider?.id, q],
@@ -350,6 +367,7 @@ export const Search: FC = () => {
         provider={provider}
         isLoading={isLoading}
         isError={isError}
+        error={error}
         results={results}
         refetch={refetch}
         localPlaylists={localPlaylists}
