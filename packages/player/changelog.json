@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-07T00:00",
+    "description": "Pages and playlists open faster with large Liked Songs libraries.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-07T00:00",
+    "description": "Switching pages no longer rebuilds the player shell and large playlist sidebar.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-07T00:00",
+    "description": "Leaving live search no longer sends you back to search when you open another page.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-06T00:00",
     "description": "Search updates as you type, and the search box suggests top artists and songs.",
     "type": "feature",

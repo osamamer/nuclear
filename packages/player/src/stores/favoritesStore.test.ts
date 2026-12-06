@@ -112,6 +112,17 @@ describe('useFavoritesStore', () => {
     });
 
     describe('isTrackFavorite', () => {
+      it('updates liked status when a song is added and removed', async () => {
+        const track = createTrack('spotify', 'track-1');
+        const favorites = useFavoritesStore.getState();
+
+        expect(favorites.isTrackFavorite(track)).toBe(false);
+        await favorites.addTrack(track);
+        expect(favorites.isTrackFavorite(track)).toBe(true);
+        await favorites.removeTrack(track);
+        expect(favorites.isTrackFavorite(track)).toBe(false);
+      });
+
       it('recognizes the same song from a different provider', async () => {
         await useFavoritesStore.getState().addTrack({
           ...createTrack('youtube', 'video-1'),

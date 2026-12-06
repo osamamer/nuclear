@@ -120,6 +120,18 @@ const isTrack = (value: Track | ProviderRef): value is Track =>
 const trackSongId = (track: Track): string =>
   songId(track.artists[0]?.name ?? '', track.title);
 
+const songIdsByList = new WeakMap<FavoriteEntry<Track>[], Set<string>>();
+
+const getSongIds = (list: FavoriteEntry<Track>[]): Set<string> => {
+  const cached = songIdsByList.get(list);
+  if (cached) {
+    return cached;
+  }
+  const ids = new Set(list.map((entry) => trackSongId(entry.ref)));
+  songIdsByList.set(list, ids);
+  return ids;
+};
+
 const matchesTrack = (favorite: Track, track: Track | ProviderRef): boolean =>
   withEquivalentSources(isTrack(track) ? track.source : track).some(
     (candidate) => sourceKey(candidate) === sourceKey(favorite.source),
@@ -176,8 +188,14 @@ export const useFavoritesStore = create<FavoritesState>(() => ({
     useFavoritesStore.setState({ tracks: remaining });
     await saveToDisk();
   },
-  isTrackFavorite: (track): boolean =>
-    getList<Track>('tracks').some((entry) => matchesTrack(entry.ref, track)),
+  isTrackFavorite: (track): boolean => {
+    const list = getList<Track>('tracks');
+    const source = isTrack(track) ? track.source : track;
+    if (isInList(list, source)) {
+      return true;
+    }
+    return isTrack(track) && getSongIds(list).has(trackSongId(track));
+  },
 
   addAlbum: createAddFavorite<AlbumRef>('albums'),
   removeAlbum: createRemoveFavorite<AlbumRef>('albums'),

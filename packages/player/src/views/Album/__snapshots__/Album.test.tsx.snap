@@ -299,7 +299,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/dashboard"
@@ -356,7 +355,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/discover"
@@ -415,7 +413,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <div>
                         <button
@@ -505,7 +502,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/albums"
@@ -566,7 +562,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/tracks"
@@ -630,7 +625,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/artists"
@@ -689,7 +683,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/history"
@@ -749,7 +742,6 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/sources"

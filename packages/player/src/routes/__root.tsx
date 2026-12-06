@@ -17,7 +17,7 @@ import {
   SettingsIcon,
   UserIcon,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, type FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import {
@@ -64,7 +64,7 @@ import { useStartupStore } from '../stores/startupStore';
 
 const PERSISTENT_ROUTE_IDS = ['/playlists/$playlistId'];
 
-const useKeepLightProfileOnPlaylists = (isLight: boolean) => {
+const KeepLightProfileOnPlaylists: FC<{ isLight: boolean }> = ({ isLight }) => {
   const navigate = useNavigate();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -74,6 +74,7 @@ const useKeepLightProfileOnPlaylists = (isLight: boolean) => {
       void navigate({ to: '/playlists', replace: true });
     }
   }, [isLight, pathname, navigate]);
+  return null;
 };
 
 const RootComponent = () => {
@@ -97,7 +98,6 @@ const RootComponent = () => {
   const isStartingUp = useStartupStore((state) => state.isStartingUp);
   const isRefusalShaking = useSkipFeedback();
   const isLight = useIsLightProfile();
-  useKeepLightProfileOnPlaylists(isLight);
   const allSidebarItems = [
     {
       id: SIDEBAR_ITEM_IDS.playlists,
@@ -176,6 +176,7 @@ const RootComponent = () => {
       className={isRefusalShaking ? 'blacklist-refusal-shake' : undefined}
       onContextMenu={(e) => e.preventDefault()}
     >
+      <KeepLightProfileOnPlaylists isLight={isLight} />
       <GlobalShortcuts />
       <div>
         <ConnectedTitleBar />

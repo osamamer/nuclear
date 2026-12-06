@@ -194,6 +194,10 @@ export const SearchWrapper = {
     await router.navigate({ to: '/search', search: { q: query } });
   },
 
+  async navigateToPlaylists() {
+    await router.navigate({ to: '/playlists' });
+  },
+
   goBack() {
     router.history.back();
   },

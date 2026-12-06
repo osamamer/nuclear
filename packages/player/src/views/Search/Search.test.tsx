@@ -100,6 +100,18 @@ describe('Search view', () => {
     expect(await screen.findByText('Query: "radiohead"')).toBeVisible();
   });
 
+  it('keeps a page open after leaving a live search', async () => {
+    await SearchWrapper.mount();
+    await SearchWrapper.searchBox.type('radiohead');
+    expect(await SearchWrapper.findSearchQuery('radiohead')).toBeVisible();
+
+    await SearchWrapper.navigateToPlaylists();
+    await new Promise((resolve) => setTimeout(resolve, 550));
+
+    expect(screen.getByTestId('playlists-view')).toBeVisible();
+    expect(screen.queryByTestId('search-view')).not.toBeInTheDocument();
+  });
+
   it('suggests top artists and songs while you type', async () => {
     providersHost.register(
       MetadataProviderBuilder.bioStyleProvider()

@@ -299,7 +299,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/dashboard"
@@ -356,7 +355,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/discover"
@@ -415,7 +413,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <div>
                         <button
@@ -505,7 +502,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/albums"
@@ -566,7 +562,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/tracks"
@@ -630,7 +625,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/artists"
@@ -689,7 +683,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/history"
@@ -749,7 +742,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/sources"
@@ -2381,7 +2373,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-background text-foreground placeholder:text-foreground/60 rounded-md border-(length:--border-width) h-8 px-8"
               data-headlessui-state=""
               data-testid="search-box"
-              id="input-:rgu:"
+              id="input-:rj:"
               placeholder="Search"
               type="text"
               value="test artist"
@@ -2426,7 +2418,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               aria-expanded="false"
               class="cursor-pointer"
               data-headlessui-state=""
-              id="headlessui-popover-button-:rh2:"
+              id="headlessui-popover-button-:rn:"
             >
               <span
                 class="text-foreground/70 hover:bg-foreground/10 relative flex size-8 items-center justify-center rounded-full transition-colors"
@@ -2472,7 +2464,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
             data-headlessui-state=""
             data-state="closed"
             data-testid="header-menu-button"
-            id="radix-:rh4:"
+            id="radix-:rp:"
             title="More options"
             type="button"
           >
@@ -2509,12 +2501,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
         </div>
       </header>
     </div>
-    <audio
-      crossorigin=""
-      hidden=""
-      preload="auto"
-      src="http://127.0.0.1:9100/stream/aHR0cHM6Ly9leGFtcGxlLmNvbS9zdHJlYW0ubXAz"
-    />
     <div
       class="surface-muted relative grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)_auto]"
     >
@@ -2581,7 +2567,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/dashboard"
@@ -2624,7 +2609,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Dashboard"
                         aria-roledescription="sortable"
@@ -2638,7 +2623,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/discover"
@@ -2683,7 +2667,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Discover"
                         aria-roledescription="sortable"
@@ -2697,7 +2681,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <div>
                         <button
@@ -2773,7 +2756,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         />
                       </div>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Playlists"
                         aria-roledescription="sortable"
@@ -2787,7 +2770,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/albums"
@@ -2834,7 +2816,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Favorite albums"
                         aria-roledescription="sortable"
@@ -2848,7 +2830,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/tracks"
@@ -2898,7 +2879,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Favorite tracks"
                         aria-roledescription="sortable"
@@ -2912,7 +2893,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/favorites/artists"
@@ -2957,7 +2937,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Favorite artists"
                         aria-roledescription="sortable"
@@ -2971,7 +2951,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/history"
@@ -3017,7 +2996,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder History"
                         aria-roledescription="sortable"
@@ -3031,7 +3010,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     <div
                       class="relative shrink-0"
                       data-testid="sidebar-sortable-item"
-                      style="transition: transform 0ms linear;"
                     >
                       <a
                         href="/sources"
@@ -3089,7 +3067,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                         </div>
                       </a>
                       <button
-                        aria-describedby="DndDescribedBy-20"
+                        aria-describedby="DndDescribedBy-1"
                         aria-disabled="false"
                         aria-label="Reorder Sources"
                         aria-roledescription="sortable"
@@ -3102,7 +3080,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                     </div>
                   </div>
                   <div
-                    id="DndDescribedBy-20"
+                    id="DndDescribedBy-1"
                     style="display: none;"
                   >
                     Press Enter to pick up a page, use the up and down arrow keys to move it, and press Enter again to drop it. Press Escape to cancel.
@@ -3110,7 +3088,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                   <div
                     aria-atomic="true"
                     aria-live="assertive"
-                    id="DndLiveRegion-20"
+                    id="DndLiveRegion-1"
                     role="status"
                     style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip-path: inset(100%); white-space: nowrap;"
                   />
@@ -3216,7 +3194,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                       aria-expanded="false"
                       class="cursor-pointer"
                       data-headlessui-state=""
-                      id="headlessui-popover-button-:rh8:"
+                      id="headlessui-popover-button-:rt:"
                     >
                       <button
                         aria-label="Customize sidebar"
@@ -3664,7 +3642,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                                             data-state="closed"
                                             data-testid="track-context-menu-button"
                                             data-track-context-trigger=""
-                                            id=":rhb:"
+                                            id=":r10:"
                                             type="button"
                                           >
                                             <svg
@@ -4142,12 +4120,12 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               <button
                 class="data-selected:bg-primary/10 data-selected:text-primary inline-flex cursor-pointer items-center whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 border-border hover:bg-primary/10 border-(length:--border-width) size-10 justify-center surface-primary rounded-full"
                 data-headlessui-state=""
-                data-testid="player-pause-button"
+                data-testid="player-play-button"
                 type="button"
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-pause"
+                  class="lucide lucide-play"
                   fill="none"
                   height="16"
                   stroke="currentColor"
@@ -4158,19 +4136,8 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                   width="16"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <rect
-                    height="18"
-                    rx="1"
-                    width="5"
-                    x="14"
-                    y="3"
-                  />
-                  <rect
-                    height="18"
-                    rx="1"
-                    width="5"
-                    x="5"
-                    y="3"
+                  <path
+                    d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
                   />
                 </svg>
               </button>
@@ -4386,13 +4353,13 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                       </div>
                     </div>
                     <input
-                      aria-labelledby=":rha:-label"
+                      aria-labelledby=":rv:-label"
                       aria-valuemax="100"
                       aria-valuemin="0"
                       aria-valuenow="100"
                       aria-valuetext="100"
                       class="absolute inset-0 z-[1] w-full cursor-pointer appearance-none opacity-0 h-4"
-                      id=":rha:"
+                      id=":rv:"
                       max="100"
                       min="0"
                       step="1"

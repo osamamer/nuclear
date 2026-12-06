@@ -17,10 +17,12 @@ const LIVE_SEARCH_DELAY_MS = 450;
 
 export const useSearchBox = () => {
   const { query, setQuery, urlQuery, liveQueryRef } = useSearchQuery();
-  const isOnSearchPage = useRouterState({
-    select: (state) => state.location.pathname === '/search',
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
   });
+  const isOnSearchPage = pathname === '/search';
   const isTypingRef = useRef(false);
+  const previousPathnameRef = useRef(pathname);
   const { playNow } = useTrackActions();
   const addRecentSearch = useRecentSearches((state) => state.addRecentSearch);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,7 +34,17 @@ export const useSearchBox = () => {
     setSuggestionQuery('');
     setIsPopoverOpen(true);
   };
-  const closePopover = () => setIsPopoverOpen(false);
+  const closePopover = () => {
+    isTypingRef.current = false;
+    setIsPopoverOpen(false);
+  };
+
+  useEffect(() => {
+    if (previousPathnameRef.current !== pathname && pathname !== '/search') {
+      isTypingRef.current = false;
+    }
+    previousPathnameRef.current = pathname;
+  }, [pathname]);
 
   const goToSearch = (searchQuery: string) => {
     isTypingRef.current = false;
