@@ -157,6 +157,37 @@ describe('useFavoritesStore', () => {
         expect(result).toBe(true);
       });
 
+      it('treats a legacy Nuclear copy of a liked Spotify song as liked', async () => {
+        await useFavoritesStore
+          .getState()
+          .addTrack(
+            createTrack('spotify', 'spotify:track:6d67Xv8ms2noA8wWFLiPDN'),
+          );
+
+        expect(
+          useFavoritesStore
+            .getState()
+            .isTrackFavorite(
+              createProviderRef('nuclear-legacy', '6d67Xv8ms2noA8wWFLiPDN'),
+            ),
+        ).toBe(true);
+      });
+
+      it('unlikes the Spotify song when its legacy Nuclear copy is unliked', async () => {
+        await useFavoritesStore
+          .getState()
+          .addTrack(
+            createTrack('spotify', 'spotify:track:6d67Xv8ms2noA8wWFLiPDN'),
+          );
+        await useFavoritesStore
+          .getState()
+          .removeTrack(
+            createProviderRef('nuclear-legacy', '6d67Xv8ms2noA8wWFLiPDN'),
+          );
+
+        expect(useFavoritesStore.getState().tracks).toEqual([]);
+      });
+
       it('returns false when track is not favorite', () => {
         const result = useFavoritesStore
           .getState()

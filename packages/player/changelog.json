@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-06T00:00",
+    "description": "Your version pick plays again for songs that were played before, and picks made on Android work on desktop.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
+    "description": "Liked songs show as liked in playlists that hold their legacy Nuclear copies.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-06T00:00",
     "description": "Syncing a new device combines its playlists with your account instead of replacing them. When both copies have a song, the one with more details is kept, and a playlist cover is never lost to a copy without one.",
     "type": "fix",
     "contributors": ["osamamer"]

@@ -3,7 +3,10 @@ import type { StreamVerificationStatus, Track } from '@nuclearplayer/model';
 import type { TopStream } from '../apis/streamVerificationApi';
 import { streamVerificationApi } from '../apis/streamVerificationApi';
 import { getSetting } from '../stores/settingsStore';
-import { useStreamVerificationStore } from '../stores/streamVerificationStore';
+import {
+  findVerification,
+  useStreamVerificationStore,
+} from '../stores/streamVerificationStore';
 import { Logger } from './logger';
 import { hasActiveStreamingProvider } from './streamingHost';
 
@@ -14,9 +17,10 @@ export type VerifiedStream = {
 
 export const getLocalStreamId = (track: Track): string | undefined =>
   hasActiveStreamingProvider()
-    ? useStreamVerificationStore.getState().verifications[
-        streamVerificationApi.verificationKey(track)
-      ]
+    ? findVerification(
+        useStreamVerificationStore.getState().verifications,
+        streamVerificationApi.verificationKey(track),
+      )
     : undefined;
 
 export const rememberedStreamId = (track: Track): string | undefined =>

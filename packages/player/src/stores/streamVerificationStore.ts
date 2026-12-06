@@ -8,6 +8,18 @@ import { streamVerificationApi } from '../apis/streamVerificationApi';
 
 const store = new LazyStore('stream-verifications.json');
 
+const sameKey = (first: string, second: string): boolean =>
+  first.toLocaleLowerCase() === second.toLocaleLowerCase();
+
+export const findVerification = (
+  verifications: Record<string, string>,
+  key: string,
+): string | undefined =>
+  verifications[key] ??
+  Object.entries(verifications).find(([candidate]) =>
+    sameKey(candidate, key),
+  )?.[1];
+
 type StreamVerificationState = {
   verifications: Record<string, string>;
   loaded: boolean;
@@ -44,13 +56,17 @@ export const useStreamVerificationStore = create<StreamVerificationState>(
           [streamVerificationApi.verificationKey(track)]: streamId,
         }),
 
-      removeVerification: (track) =>
-        write(
+      removeVerification: (track) => {
+        const key = streamVerificationApi.verificationKey(track);
+        return write(
           omit(
             get().verifications,
-            streamVerificationApi.verificationKey(track),
+            Object.keys(get().verifications).filter((candidate) =>
+              sameKey(candidate, key),
+            ),
           ),
-        ),
+        );
+      },
     };
   },
 );

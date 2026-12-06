@@ -10,6 +10,7 @@ import type {
 import type { FavoriteEntry, FavoritesData } from '@nuclearplayer/plugin-sdk';
 
 import { songId } from '../services/sync/recordIds';
+import { withEquivalentSources } from '../utils/equivalentSources';
 
 export type { FavoriteEntry, FavoritesData };
 
@@ -56,6 +57,16 @@ const getSourceKeys = (list: FavoriteEntry<RefWithSource>[]): Set<string> => {
   return keys;
 };
 
+const isInList = (
+  list: FavoriteEntry<RefWithSource>[],
+  source: ProviderRef,
+): boolean => {
+  const keys = getSourceKeys(list);
+  return withEquivalentSources(source).some((candidate) =>
+    keys.has(sourceKey(candidate)),
+  );
+};
+
 const saveToDisk = async (): Promise<void> => {
   const state = useFavoritesStore.getState();
   await store.set('favorites.tracks', state.tracks);
@@ -75,7 +86,7 @@ const createAddFavorite =
   <T extends RefWithSource>(key: FavoritesKey) =>
   async (ref: T): Promise<void> => {
     const list = getList<T>(key);
-    if (getSourceKeys(list).has(sourceKey(ref.source))) {
+    if (isInList(list, ref.source)) {
       return;
     }
     const entry: FavoriteEntry<T> = {
@@ -89,10 +100,10 @@ const createAddFavorite =
 const createRemoveFavorite =
   <T extends RefWithSource>(key: FavoritesKey) =>
   async (source: ProviderRef): Promise<void> => {
-    const keyToRemove = sourceKey(source);
+    const keysToRemove = new Set(withEquivalentSources(source).map(sourceKey));
     useFavoritesStore.setState({
       [key]: getList<T>(key).filter(
-        (entry) => sourceKey(entry.ref.source) !== keyToRemove,
+        (entry) => !keysToRemove.has(sourceKey(entry.ref.source)),
       ),
     });
     await saveToDisk();
@@ -101,7 +112,7 @@ const createRemoveFavorite =
 const createIsFavorite =
   <T extends RefWithSource>(key: FavoritesKey) =>
   (source: ProviderRef): boolean =>
-    getSourceKeys(getList<T>(key)).has(sourceKey(source));
+    isInList(getList<T>(key), source);
 
 const isTrack = (value: Track | ProviderRef): value is Track =>
   'source' in value;
@@ -110,8 +121,9 @@ const trackSongId = (track: Track): string =>
   songId(track.artists[0]?.name ?? '', track.title);
 
 const matchesTrack = (favorite: Track, track: Track | ProviderRef): boolean =>
-  sourceKey(favorite.source) ===
-    sourceKey(isTrack(track) ? track.source : track) ||
+  withEquivalentSources(isTrack(track) ? track.source : track).some(
+    (candidate) => sourceKey(candidate) === sourceKey(favorite.source),
+  ) ||
   (isTrack(track) && trackSongId(favorite) === trackSongId(track));
 
 export const useFavoritesStore = create<FavoritesState>(() => ({

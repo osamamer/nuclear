@@ -255,6 +255,48 @@ describe('Stream verification', () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
+    it('plays the picked version even when the song already has streams from an earlier play', async () => {
+      FetchMock.get('/mappings/top', { stream_id: 'yt-b', score: 10 });
+      await useStreamVerificationStore
+        .getState()
+        .saveVerification(TRACK_WITH_CANDIDATES.track, 'yt-c');
+      QueueWrapper.initQueue([
+        {
+          ...TRACK_WITH_CANDIDATES,
+          track: {
+            ...TRACK_WITH_CANDIDATES.track,
+            streamCandidates: CANDIDATES,
+          },
+        },
+      ]);
+      await QueueWrapper.mount();
+
+      await StreamResolutionWrapper.waitForPlayback();
+
+      expect(StreamResolutionWrapper.playingStreamUrl).toBe(
+        'https://example.com/yt-c.mp3',
+      );
+    });
+
+    it('plays a version picked on the phone, where the song name was saved in lowercase', async () => {
+      FetchMock.get('/mappings/top', { stream_id: 'yt-b', score: 10 });
+      useStreamVerificationStore.setState({
+        verifications: {
+          [streamVerificationApi
+            .verificationKey(TRACK_WITH_CANDIDATES.track)
+            .toLowerCase()]: 'yt-c',
+        },
+      });
+      QueueWrapper.initQueue([TRACK_WITH_CANDIDATES]);
+      await QueueWrapper.mount();
+
+      await StreamResolutionWrapper.waitForPlayback();
+
+      expect(StreamResolutionWrapper.playingStreamUrl).toBe(
+        'https://example.com/yt-c.mp3',
+      );
+    });
+
     it('ignores local verifications when stream verification is off', async () => {
       useSettingsStore
         .getState()

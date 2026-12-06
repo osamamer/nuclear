@@ -4,14 +4,24 @@ import type { StreamCandidate, Track } from '@nuclearplayer/model';
 
 import { providersHost } from '../providersHost';
 import { isStreamExpired, streamingHost } from '../streamingHost';
-import { streamVerification } from '../streamVerification';
+import { rememberedStreamId, streamVerification } from '../streamVerification';
 
 export const candidatesForTrack = async (
   track: Track,
 ): Promise<StreamCandidate[] | undefined> => {
   const cached = track.streamCandidates;
-  if (cached?.length && !cached.some(isStreamExpired)) {
-    return cached;
+  const pickedId = rememberedStreamId(track);
+  const isCacheUsable =
+    cached?.length &&
+    !cached.some(isStreamExpired) &&
+    (cached[0].userSelected ||
+      !pickedId ||
+      cached.some((candidate) => candidate.id === pickedId));
+  if (cached && isCacheUsable) {
+    const picked = cached.find((candidate) => candidate.id === pickedId);
+    return picked && !cached[0].userSelected
+      ? [picked, ...without(cached, picked)]
+      : cached;
   }
 
   const [result, verifiedStream] = await Promise.all([
