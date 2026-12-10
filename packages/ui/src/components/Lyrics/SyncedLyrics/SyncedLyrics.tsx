@@ -60,7 +60,10 @@ export const SyncedLyrics: FC<SyncedLyricsProps> = ({
       {...props}
     >
       <div className="h-2/10 shrink-0" />
-      <div ref={linesRef} className="flex shrink-0 flex-col">
+      <div
+        ref={linesRef}
+        className="flex shrink-0 flex-col will-change-transform"
+      >
         <SyncedLyricsLines
           lyricsType={lyrics.type}
           lines={lines}

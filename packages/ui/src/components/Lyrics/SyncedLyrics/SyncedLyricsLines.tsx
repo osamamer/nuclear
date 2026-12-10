@@ -1,4 +1,4 @@
-import { FC, Fragment, RefObject } from 'react';
+import { FC, Fragment, memo, RefObject, useCallback, useRef } from 'react';
 
 import type {
   LyricsSegment,
@@ -26,6 +26,25 @@ type SyncedLyricsLinesProps = {
   onLineClick: (startMs: number) => void;
 };
 
+const PAST = Number.MAX_SAFE_INTEGER;
+const FUTURE = -1;
+
+const settledPosition = (
+  line: { startMs: number; endMs: number },
+  positionMs: number,
+) => {
+  if (positionMs >= line.endMs) {
+    return PAST;
+  }
+  if (positionMs < line.startMs) {
+    return FUTURE;
+  }
+  return positionMs;
+};
+
+const MemoWordLine = memo(WordSyncedLyricsLine);
+const MemoLine = memo(LineSyncedLyricsLine);
+
 export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
   lyricsType,
   lines,
@@ -35,6 +54,19 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
   nextLineRef,
   onLineClick,
 }) => {
+  const onLineClickRef = useRef(onLineClick);
+  onLineClickRef.current = onLineClick;
+  const clickHandlers = useRef(new Map<number, () => void>());
+  const clickFor = useCallback((startMs: number) => {
+    const existing = clickHandlers.current.get(startMs);
+    if (existing) {
+      return existing;
+    }
+    const handler = () => onLineClickRef.current(startMs);
+    clickHandlers.current.set(startMs, handler);
+    return handler;
+  }, []);
+
   const refFor = (index: number) =>
     index === activeLineIndex
       ? activeLineRef
@@ -56,11 +88,11 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
       (line, index) => (
         <Fragment key={index}>
           {breakBefore(index)}
-          <WordSyncedLyricsLine
+          <MemoWordLine
             ref={refFor(index)}
             line={line}
-            positionMs={positionMs}
-            onClick={() => onLineClick(line.startMs)}
+            positionMs={settledPosition(line, positionMs)}
+            onClick={clickFor(line.startMs)}
           />
         </Fragment>
       ),
@@ -71,11 +103,11 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
     (line, index) => (
       <Fragment key={index}>
         {breakBefore(index)}
-        <LineSyncedLyricsLine
+        <MemoLine
           ref={refFor(index)}
           line={line}
-          positionMs={positionMs}
-          onClick={() => onLineClick(line.startMs)}
+          positionMs={settledPosition(line, positionMs)}
+          onClick={clickFor(line.startMs)}
         />
       </Fragment>
     ),

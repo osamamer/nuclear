@@ -23,11 +23,11 @@ const ANCHOR_POOL_SIZE = 16;
 const SONGS_PER_MIX = 28;
 const NEW_PER_MIX = SONGS_PER_MIX / 2;
 const OWN_PER_MIX = SONGS_PER_MIX - NEW_PER_MIX;
-const MIN_OWN_PER_MIX = 6;
 const NEW_ARTISTS_PER_MIX = 10;
 const TRACKS_PER_NEW_ARTIST = 2;
 const TOP_TRACK_DEPTH = 10;
 const OWN_BETWEEN_NEW = 1;
+const BUILD_TIMEOUT_MS = 20_000;
 
 export type DailyMix = {
   id: string;
@@ -98,7 +98,7 @@ const pickAnchors = (
   return weightedSample(
     pool,
     ({ weight }) => Math.sqrt(Math.max(weight, 0.01)),
-    MIX_COUNT,
+    pool.length,
     random,
   );
 };
@@ -182,7 +182,16 @@ const ownTracksFor = (
     OWN_PER_MIX - chosenAnchor.length,
     random,
   );
-  return shuffle([...chosenAnchor, ...chosenOthers]);
+  const remainingAnchor = anchorTracks.filter(
+    (track) => !chosenAnchor.includes(track),
+  );
+  const extraAnchor = weightedSample(
+    remainingAnchor,
+    () => 1,
+    OWN_PER_MIX - chosenAnchor.length - chosenOthers.length,
+    random,
+  );
+  return shuffle([...chosenAnchor, ...chosenOthers, ...extraAnchor]);
 };
 
 const newTracksFromProvider = async (
@@ -217,43 +226,66 @@ export const buildDailyMixes = async ({
   const hasDiscoveryProvider = Boolean(
     providersHost.get(providersHost.getActive('discovery'), 'discovery'),
   );
-  const plans: MixPlan[] =
-    canUseRelated && metadataProvider
-      ? await planWithRelated(anchors, metadataProvider.id, profile, owned)
-      : anchors.map((anchor) => ({
-          anchor,
-          artistKeys: new Set([normalizeName(anchor.name)]),
-          artistNames: [anchor.name],
-          newArtists: [],
-        }));
-
+  const deadline = Date.now() + BUILD_TIMEOUT_MS;
   const shown: string[] = [];
   const mixes: DailyMix[] = [];
-  for (const plan of plans) {
+  for (const anchor of anchors) {
+    if (mixes.length === MIX_COUNT || Date.now() >= deadline) {
+      break;
+    }
+    const plans: MixPlan[] =
+      canUseRelated && metadataProvider
+        ? await withTimeout(
+            planWithRelated([anchor], metadataProvider.id, profile, owned),
+            [],
+            Math.max(1, deadline - Date.now()),
+          )
+        : [
+            {
+              anchor,
+              artistKeys: new Set([normalizeName(anchor.name)]),
+              artistNames: [anchor.name],
+              newArtists: [],
+            },
+          ];
+    const [plan] = plans;
+    if (!plan || Date.now() >= deadline) {
+      break;
+    }
     const own = ownTracksFor(plan, owned, random);
     const isFresh = createFreshnessCheck(profile, new Set(shown));
     const found =
       canUseRelated && metadataProvider
         ? (
-            await mapWithConcurrency(plan.newArtists, (artist) =>
-              freshTopTracks(artist, metadataProvider.id, isFresh, random),
+            await withTimeout(
+              mapWithConcurrency(plan.newArtists, (artist) =>
+                freshTopTracks(artist, metadataProvider.id, isFresh, random),
+              ),
+              [],
+              Math.max(1, deadline - Date.now()),
             )
           ).flat()
         : hasDiscoveryProvider
-          ? await newTracksFromProvider(own, isFresh)
+          ? await withTimeout(
+              newTracksFromProvider(own, isFresh),
+              [],
+              Math.max(1, deadline - Date.now()),
+            )
           : [];
     const recommended = uniqueSongs(shuffle(found)).slice(0, NEW_PER_MIX);
-    shown.push(...recommended.flatMap(songKeysOfTrack));
-    const balancedOwn = own.slice(
-      0,
-      Math.max(recommended.length, MIN_OWN_PER_MIX),
-    );
+    const count = Math.min(own.length, recommended.length);
+    if (count === 0) {
+      continue;
+    }
+    const balancedOwn = own.slice(0, count);
+    const balancedNew = recommended.slice(0, count);
+    shown.push(...balancedNew.flatMap(songKeysOfTrack));
     mixes.push({
       id: mixId(plan.anchor),
       artists: plan.artistNames.slice(0, 3),
-      tracks: weaveTracks(balancedOwn, recommended, OWN_BETWEEN_NEW),
-      newCount: recommended.length,
+      tracks: weaveTracks(balancedOwn, balancedNew, OWN_BETWEEN_NEW),
+      newCount: count,
     });
   }
-  return mixes.filter((mix) => mix.tracks.length > 0);
+  return mixes;
 };

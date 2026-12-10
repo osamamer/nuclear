@@ -1,28 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { PlaybackClock } from '../utils/playbackClock';
 import { secondsToMs } from '../utils/time';
 
 export const usePlaybackPositionMs = (
   seekSeconds: number,
   isAdvancing: boolean,
 ) => {
-  const [elapsed, setElapsed] = useState({ seekSeconds, ms: 0 });
+  const clockRef = useRef<PlaybackClock | null>(null);
+  clockRef.current ??= new PlaybackClock();
+  const [, setFrame] = useState(0);
 
   useEffect(() => {
     if (!isAdvancing) {
       return;
     }
-    const startedAt = performance.now();
     const tick = () => {
-      setElapsed({ seekSeconds, ms: performance.now() - startedAt });
+      setFrame((frame) => frame + 1);
       frame = requestAnimationFrame(tick);
     };
     let frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [seekSeconds, isAdvancing]);
+  }, [isAdvancing]);
 
-  const elapsedMs =
-    isAdvancing && elapsed.seekSeconds === seekSeconds ? elapsed.ms : 0;
-
-  return secondsToMs(seekSeconds) + elapsedMs;
+  const now = performance.now();
+  clockRef.current.report(secondsToMs(seekSeconds), now, isAdvancing);
+  return clockRef.current.read(now);
 };

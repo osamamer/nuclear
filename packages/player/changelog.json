@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10T12:00",
+    "description": "Daily mixes now keep liked and new songs evenly balanced and replace mixes that cannot find new songs.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
     "description": "Playlists are ordered by how much you listen to them, so a playlist climbs as you use it instead of jumping to the top after one song.",
     "type": "improvement",
     "contributors": ["osamamer"]

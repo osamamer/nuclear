@@ -8,24 +8,41 @@ import { SyncedLyrics } from '.';
 const LABELS = { currentLine: 'Current line' };
 
 describe('SyncedLyrics', () => {
-  it('scrolls partway to the next line before that line starts', () => {
+  const twoLineLyrics: LineSyncedLyrics = {
+    type: 'lineSynced',
+    metadata: {},
+    sections: [
+      {
+        lines: [
+          { startMs: 0, endMs: 4000, segments: [{ text: 'First line' }] },
+          { startMs: 4000, endMs: 8000, segments: [{ text: 'Next line' }] },
+        ],
+      },
+    ],
+  };
+
+  const mountScrolling = () => {
     const viewportRef = createRef<HTMLDivElement>();
-    const lyrics: LineSyncedLyrics = {
-      type: 'lineSynced',
-      metadata: {},
-      sections: [
-        {
-          lines: [
-            { startMs: 0, endMs: 4000, segments: [{ text: 'First line' }] },
-            { startMs: 4000, endMs: 8000, segments: [{ text: 'Next line' }] },
-          ],
-        },
-      ],
-    };
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        const viewport = viewportRef.current;
+        const scrollTop = viewport?.scrollTop ?? 0;
+        if (this.textContent === 'First line') {
+          return new DOMRect(0, 60 - scrollTop);
+        }
+        if (this.textContent === 'Next line') {
+          return new DOMRect(0, 140 - scrollTop);
+        }
+        return new DOMRect(0, 0);
+      },
+    );
     const renderAt = (positionMs: number) => (
       <div ref={viewportRef} data-testid="lyrics-viewport">
         <SyncedLyrics
-          lyrics={lyrics}
+          lyrics={twoLineLyrics}
           positionMs={positionMs}
           onSeek={() => {}}
           labels={LABELS}
@@ -35,22 +52,36 @@ describe('SyncedLyrics', () => {
       </div>
     );
     const { rerender } = render(renderAt(0));
-    const viewport = screen.getByTestId('lyrics-viewport');
-    vi.spyOn(viewport, 'clientHeight', 'get').mockReturnValue(100);
-    vi.spyOn(
-      screen.getByRole('button', { name: 'First line' }),
-      'getBoundingClientRect',
-    ).mockImplementation(() => new DOMRect(0, 60 - viewport.scrollTop));
-    vi.spyOn(
-      screen.getByRole('button', { name: 'Next line' }),
-      'getBoundingClientRect',
-    ).mockImplementation(() => new DOMRect(0, 140 - viewport.scrollTop));
+    return {
+      viewport: screen.getByTestId('lyrics-viewport'),
+      playTo(positionMs: number, atMs: number) {
+        now = atMs;
+        rerender(renderAt(positionMs));
+      },
+    };
+  };
 
-    rerender(renderAt(1000));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('starts partway to the next line before that line starts', () => {
+    const { viewport, playTo } = mountScrolling();
+    playTo(1000, 0);
     expect(viewport.scrollTop).toBe(50);
+  });
 
-    rerender(renderAt(2000));
-    expect(viewport.scrollTop).toBe(70);
+  it('eases towards the next line instead of jumping', () => {
+    const { viewport, playTo } = mountScrolling();
+    playTo(1000, 0);
+
+    playTo(2000, 16);
+    expect(viewport.scrollTop).toBeGreaterThanOrEqual(50);
+    expect(viewport.scrollTop).toBeLessThan(55);
+
+    for (let frame = 2; frame <= 90; frame++) {
+      playTo(2000 + frame, frame * 16);
+    }
+    expect(viewport.scrollTop).toBeGreaterThanOrEqual(69);
+    expect(viewport.scrollTop).toBeLessThanOrEqual(72);
   });
 
   it('(Snapshot) renders line synced lyrics', () => {

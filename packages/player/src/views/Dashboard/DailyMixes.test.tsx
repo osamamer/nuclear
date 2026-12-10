@@ -1,5 +1,7 @@
+import { waitFor } from '@testing-library/react';
 import { DateTime } from 'luxon';
 
+import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { useQueueStore } from '../../stores/queueStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
@@ -70,14 +72,10 @@ describe('Dashboard daily mixes', () => {
     expect(await DashboardWrapper.dailyMixes.findPageTitle()).toBe(
       'Daily Mix 1',
     );
-    expect((await DashboardWrapper.dailyMixes.findOpenTitles()).sort()).toEqual(
-      [
-        'Army of Me',
-        'Hyperballad',
-        'Karma Police',
-        'No Surprises',
-        'Starlight',
-      ],
+    const titles = await DashboardWrapper.dailyMixes.findOpenTitles();
+    expect(titles).toHaveLength(4);
+    expect(titles).toEqual(
+      expect.arrayContaining(['Karma Police', 'No Surprises']),
     );
   });
 
@@ -93,18 +91,126 @@ describe('Dashboard daily mixes', () => {
     await DashboardWrapper.dailyMixes.findNames();
     await DashboardWrapper.dailyMixes.play('Daily Mix 1');
 
-    expect(
-      useQueueStore
-        .getState()
-        .items.map((item) => item.track.title)
-        .sort(),
-    ).toEqual([
-      'Army of Me',
-      'Hyperballad',
-      'Karma Police',
-      'No Surprises',
-      'Starlight',
-    ]);
+    const titles = useQueueStore
+      .getState()
+      .items.map((item) => item.track.title);
+    expect(titles).toHaveLength(4);
+    expect(titles).toEqual(
+      expect.arrayContaining(['Karma Police', 'No Surprises']),
+    );
+  });
+
+  it('keeps equal liked and new songs when recommendations are scarce', async () => {
+    Discover.seedRelatedMetadataProvider({
+      Radiohead: { related: ['Björk'], topTracks: [] },
+      Björk: { related: [], topTracks: ['Army of Me'] },
+    });
+    Discover.mockHistory({
+      recentArtists: [topArtist('Radiohead', 4_000_000)],
+      allTimeTracks: [],
+    });
+    Discover.seedPlaylist(
+      new PlaylistBuilder()
+        .withName('Mine')
+        .withItems(
+          Array.from({ length: 10 }, (_, index) =>
+            radioheadSong(`Liked ${index}`),
+          ),
+        ),
+    );
+
+    await DashboardWrapper.mount();
+    await DashboardWrapper.dailyMixes.findNames();
+
+    const [mix] = useDailyMixesStore.getState().cached!.mixes;
+    expect(mix.tracks).toHaveLength(2);
+    expect(mix.newCount).toBe(1);
+  });
+
+  it('fills the liked half from the anchor artist when no other owned artist is related', async () => {
+    const newArtists = ['Björk', 'Muse', 'Portishead', 'Massive Attack', 'Air'];
+    Discover.seedRelatedMetadataProvider({
+      Radiohead: { related: newArtists, topTracks: [] },
+      ...Object.fromEntries(
+        newArtists.map((artist) => [
+          artist,
+          { related: [], topTracks: [`${artist} One`, `${artist} Two`] },
+        ]),
+      ),
+    });
+    Discover.mockHistory({
+      recentArtists: [topArtist('Radiohead', 4_000_000)],
+      allTimeTracks: [],
+    });
+    Discover.seedPlaylist(
+      new PlaylistBuilder()
+        .withName('Mine')
+        .withItems(
+          Array.from({ length: 10 }, (_, index) =>
+            radioheadSong(`Liked ${index}`),
+          ),
+        ),
+    );
+
+    await DashboardWrapper.mount();
+    await DashboardWrapper.dailyMixes.findNames();
+
+    const [mix] = useDailyMixesStore.getState().cached!.mixes;
+    expect(mix.tracks).toHaveLength(20);
+    expect(mix.newCount).toBe(10);
+  });
+
+  it('hides mixes when no new songs can be found', async () => {
+    Discover.seedRelatedMetadataProvider({
+      Radiohead: { related: [], topTracks: [] },
+    });
+    Discover.mockHistory({
+      recentArtists: [topArtist('Radiohead', 4_000_000)],
+      allTimeTracks: [],
+    });
+    seedLibrary();
+
+    await DashboardWrapper.mount();
+
+    await waitFor(() =>
+      expect(useDailyMixesStore.getState().cached).not.toBeNull(),
+    );
+    expect(useDailyMixesStore.getState().cached?.mixes).toEqual([]);
+  });
+
+  it('tries another anchor when one cannot produce a mix', async () => {
+    Discover.seedRelatedMetadataProvider({
+      Radiohead: { related: [], topTracks: [] },
+      Portishead: { related: ['Björk'], topTracks: [] },
+      Björk: { related: [], topTracks: ['Army of Me'] },
+    });
+    Discover.mockHistory({
+      recentArtists: [
+        topArtist('Radiohead', 4_000_000),
+        topArtist('Portishead', 2_000_000),
+      ],
+      allTimeTracks: [],
+    });
+    Discover.seedPlaylist(
+      new PlaylistBuilder().withName('Mine').withItems([
+        radioheadSong('Karma Police'),
+        {
+          ...radioheadSong('Glory Box'),
+          track: {
+            ...radioheadSong('Glory Box').track,
+            artists: [{ name: 'Portishead', roles: [] }],
+          },
+        },
+      ]),
+    );
+
+    await DashboardWrapper.mount();
+    await DashboardWrapper.dailyMixes.findNames();
+
+    const mixes = useDailyMixesStore.getState().cached!.mixes;
+    expect(mixes).toHaveLength(1);
+    expect(mixes[0].id).toBe('mix-portishead');
+    expect(mixes[0].tracks).toHaveLength(2);
   });
 
   it("shows today's mixes right away after a restart", async () => {
