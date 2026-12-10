@@ -18,6 +18,7 @@ type PluginItemProps = {
   description: string;
   version?: string;
   updateAvailable?: boolean;
+  builtIn?: boolean;
   icon?: ReactNode;
   onViewDetails?: () => void;
   className?: string;
@@ -34,6 +35,7 @@ type PluginItemProps = {
   labels?: {
     by?: string;
     updateAvailable?: string;
+    builtIn?: string;
   };
 };
 
@@ -43,6 +45,7 @@ export const PluginItem: FC<PluginItemProps> = ({
   description,
   version,
   updateAvailable = false,
+  builtIn = false,
   icon,
   onViewDetails,
   className,
@@ -113,6 +116,15 @@ export const PluginItem: FC<PluginItemProps> = ({
               {loadTimeMs && (
                 <Badge color="purple" variant="pill">
                   {loadTimeMs}ms
+                </Badge>
+              )}
+              {builtIn && (
+                <Badge
+                  data-testid="plugin-built-in"
+                  color="cyan"
+                  variant="pill"
+                >
+                  {labels.builtIn ?? 'Built-in'}
                 </Badge>
               )}
               {version && (

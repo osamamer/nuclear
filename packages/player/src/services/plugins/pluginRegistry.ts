@@ -6,7 +6,7 @@ const REGISTRY_FILE = 'plugins.json';
 const PREFIX = 'plugins.';
 const store = new LazyStore(REGISTRY_FILE);
 
-export type PluginInstallationMethod = 'dev' | 'store';
+export type PluginInstallationMethod = 'dev' | 'store' | 'builtin';
 
 export type PluginRegistryEntry = {
   id: string;
@@ -90,4 +90,36 @@ export const removeRegistryEntry = async (id: string): Promise<void> => {
   Logger.plugins.debug(`Removing registry entry for ${id}`);
   await store.delete(keyFor(id));
   await store.save();
+};
+
+export const adoptBuiltinRegistryEntry = async (
+  id: string,
+  version: string,
+  path: string,
+): Promise<PluginRegistryEntry> => {
+  const existing = await getRegistryEntry(id);
+  if (
+    existing?.installationMethod === 'builtin' &&
+    existing.version === version &&
+    existing.path === path
+  ) {
+    return existing;
+  }
+  if (existing && existing.installationMethod !== 'builtin') {
+    Logger.plugins.info(
+      `Replacing installed copy of ${id}@${existing.version} with the built-in ${version}`,
+    );
+  }
+  const now = new Date().toISOString();
+  const entry: PluginRegistryEntry = {
+    id,
+    version,
+    path,
+    installationMethod: 'builtin',
+    enabled: existing?.enabled ?? true,
+    installedAt: existing?.installedAt ?? now,
+    lastUpdatedAt: now,
+  };
+  await upsertRegistryEntry(entry);
+  return entry;
 };

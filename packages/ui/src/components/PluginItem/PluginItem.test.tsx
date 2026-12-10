@@ -79,6 +79,20 @@ describe('PluginItem', () => {
     );
   });
 
+  it('marks a built-in plugin', () => {
+    const { getByTestId } = render(
+      <PluginItem
+        name="YouTube"
+        author="nukeop"
+        description="Stream music from YouTube."
+        builtIn
+        labels={{ builtIn: 'Bundled' }}
+      />,
+    );
+
+    expect(getByTestId('plugin-built-in')).toHaveTextContent('Bundled');
+  });
+
   it.each([
     {
       title: 'reloads the plugin when reload button is clicked',

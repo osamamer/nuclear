@@ -70,10 +70,11 @@ const getRankedLyricsFromAllProviders = async (
       }),
     ),
   );
-  return sortBy(
-    results.flat(),
+  const activeProviderId = providersHost.getActive('lyrics');
+  return sortBy(results.flat(), [
+    (result) => (result.providerId === activeProviderId ? 0 : 1),
     (result) => LYRICS_TYPE_RANK[result.lyrics.type],
-  );
+  ]);
 };
 
 export const createLyricsHost = (): LyricsHost => ({

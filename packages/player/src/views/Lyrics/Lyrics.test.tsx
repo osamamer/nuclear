@@ -865,6 +865,18 @@ describe('Lyrics view', () => {
         new LineSyncedLyricsBuilder().withLine(0, 4000, 'Sit amet').build(),
         { id: 'beta', name: 'Beta Lyrics' },
       );
+      LyricsWrapper.setActiveLyricsProvider('beta');
+    });
+
+    it('puts the active lyrics provider first, ahead of better timed lyrics', async () => {
+      LyricsWrapper.setActiveLyricsProvider('alpha');
+      await LyricsWrapper.mountLyrics();
+
+      expect(LyricsWrapper.sourcePicker.selected()).toBe('Alpha Lyrics');
+      expect(await LyricsWrapper.sourcePicker.availableOptions()).toEqual([
+        'Alpha Lyrics',
+        'Beta Lyrics',
+      ]);
     });
 
     it('shows the top lyrics by default', async () => {

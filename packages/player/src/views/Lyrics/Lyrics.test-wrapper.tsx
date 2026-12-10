@@ -156,6 +156,10 @@ export const LyricsWrapper = {
     providersHost.register(builder.build());
   },
 
+  setActiveLyricsProvider(providerId: string) {
+    providersHost.setActive('lyrics', providerId);
+  },
+
   async mount(): Promise<RenderResult> {
     const history = createMemoryHistory({ initialEntries: ['/lyrics'] });
     const router = createRouter({ routeTree, history });

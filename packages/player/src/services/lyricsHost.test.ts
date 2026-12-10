@@ -84,6 +84,7 @@ describe('lyricsHost', () => {
         .withLyrics(LINE_SYNCED_LYRICS)
         .build(),
     );
+    providersHost.setActive('lyrics', 'word-synced-provider');
 
     const results = await createLyricsHost().getLyricsForTrack(track);
 
@@ -141,6 +142,57 @@ describe('lyricsHost', () => {
         lyrics: { type: 'instrumental', metadata: {} },
       },
     ]);
+  });
+
+  it('puts the active provider first and ranks the backups by type', async () => {
+    providersHost.register(
+      new LyricsProviderBuilder()
+        .withId('lrclib')
+        .withName('LRCLIB')
+        .withLyrics(LINE_SYNCED_LYRICS)
+        .build(),
+    );
+    providersHost.register(
+      new LyricsProviderBuilder()
+        .withId('plain-provider')
+        .withName('Plain Provider')
+        .withLyrics(PLAIN_LYRICS)
+        .build(),
+    );
+    providersHost.register(
+      new LyricsProviderBuilder()
+        .withId('kugou')
+        .withName('Kugou')
+        .withLyrics(WORD_SYNCED_LYRICS)
+        .build(),
+    );
+    providersHost.setActive('lyrics', 'lrclib');
+
+    const results = await createLyricsHost().getLyricsForTrack(track);
+
+    expect(results.map((result) => result.providerId)).toEqual([
+      'lrclib',
+      'kugou',
+      'plain-provider',
+    ]);
+  });
+
+  it('falls back to the backups when the active provider has no lyrics', async () => {
+    providersHost.register(
+      new LyricsProviderBuilder().withId('lrclib').withName('LRCLIB').build(),
+    );
+    providersHost.register(
+      new LyricsProviderBuilder()
+        .withId('kugou')
+        .withName('Kugou')
+        .withLyrics(WORD_SYNCED_LYRICS)
+        .build(),
+    );
+    providersHost.setActive('lyrics', 'lrclib');
+
+    const results = await createLyricsHost().getLyricsForTrack(track);
+
+    expect(results.map((result) => result.providerId)).toEqual(['kugou']);
   });
 
   it('keeps registration order for results of the same type', async () => {

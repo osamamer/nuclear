@@ -28,6 +28,8 @@ export const ConnectedPluginItem: FC<ConnectedPluginItemProps> = ({
     await store.removePlugin(plugin.metadata.id);
   };
 
+  const isBuiltin = plugin.installationMethod === 'builtin';
+
   const handleToggle = (checked: boolean) =>
     checked
       ? store.enablePlugin(plugin.metadata.id)
@@ -40,12 +42,13 @@ export const ConnectedPluginItem: FC<ConnectedPluginItemProps> = ({
       author={plugin.metadata.author}
       description={plugin.metadata.description}
       version={plugin.metadata.version}
+      builtIn={isBuiltin}
       disabled={!plugin.enabled}
       warning={plugin.warning}
       warningText={plugin.warnings.length > 0 ? plugin.warnings[0] : undefined}
       isLoading={plugin.isLoading}
-      onReload={handleReload}
-      onRemove={handleRemove}
+      onReload={isBuiltin ? undefined : handleReload}
+      onRemove={isBuiltin ? undefined : handleRemove}
       rightAccessory={
         <Toggle
           data-testid={`toggle-enable-plugin-${plugin.metadata.id}`}
@@ -58,6 +61,7 @@ export const ConnectedPluginItem: FC<ConnectedPluginItemProps> = ({
       loadTimeMs={startupStore.pluginDurations[plugin.metadata.id]}
       labels={{
         by: t('installed.by'),
+        builtIn: t('installed.built-in'),
         updateAvailable: t('installed.update-available'),
       }}
     />

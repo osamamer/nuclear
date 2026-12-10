@@ -668,7 +668,8 @@
       "empty-state-description": "Browse the plugin store to find streaming, metadata, and other plugins.",
       "empty-state-action": "Go to store",
       "update-available": "Update available",
-      "by": "by"
+      "by": "by",
+      "built-in": "Built-in"
     },
     "store": {
       "searchPlaceholder": "Search plugins...",

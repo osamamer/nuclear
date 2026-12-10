@@ -84,6 +84,18 @@ class PluginItemWrapper {
     );
   }
 
+  get isBuiltIn() {
+    return within(this.element).queryAllByTestId('plugin-built-in').length > 0;
+  }
+
+  get isRemovable() {
+    return (
+      within(this.element.parentElement!).queryAllByTestId(
+        'plugin-action-remove',
+      ).length > 0
+    );
+  }
+
   toggle = async () => {
     await userEvent.click(within(this.element).getByRole('switch'));
   };

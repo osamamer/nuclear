@@ -390,6 +390,10 @@ export const usePluginStore = create<PluginStore>((set, get) => ({
       Logger.plugins.error(`Cannot remove plugin ${id}: not found`);
       throw new Error(`Plugin ${id} not found`);
     }
+    if ((plugin ?? fallbackEntry)!.installationMethod === 'builtin') {
+      Logger.plugins.error(`Cannot remove plugin ${id}: it is built in`);
+      throw new Error(`Plugin ${id} is built in and cannot be removed`);
+    }
     const managedPath = plugin ? plugin.path : fallbackEntry!.path;
     try {
       if (plugin) {

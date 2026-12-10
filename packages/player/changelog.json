@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-10T00:00",
+    "description": "Spotify metadata, YouTube streaming, and LRCLIB lyrics with Kugou as a backup now come built in and switched on, with no plugin installs needed. Installed copies are replaced by the built-in ones and keep their on or off state.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-07T00:00",
     "description": "Pages and playlists open faster with large Liked Songs libraries.",
     "type": "fix",

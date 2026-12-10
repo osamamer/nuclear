@@ -1,6 +1,8 @@
 import './test/mocks/plugin-fs';
 
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
+import { getRegistryEntry } from './services/plugins/pluginRegistry';
+import { providersHost } from './services/providersHost';
 import { usePluginStore } from './stores/pluginStore';
 import { useStartupStore } from './stores/startupStore';
 import { PluginFsMock } from './test/mocks/plugin-fs';
@@ -25,7 +27,7 @@ describe('App plugin hydration', () => {
 
     await seedRegistryEntry({ id: 'plain', version: '1.0.0', enabled: false });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
     await PluginsWrapper.mount();
 
     const plugins = PluginsWrapper.getPlugins();
@@ -40,7 +42,7 @@ describe('App plugin hydration', () => {
     );
     await seedRegistryEntry({ id: 'enabled', enabled: true });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
     await PluginsWrapper.mount();
 
     const plugins = PluginsWrapper.getPlugins();
@@ -77,7 +79,7 @@ describe('App plugin hydration', () => {
       lastUpdatedAt: '2025-01-01T00:00:00.000Z',
     });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
     await PluginsWrapper.mount();
 
     const plugins = PluginsWrapper.getPlugins();
@@ -113,7 +115,7 @@ describe('App plugin hydration', () => {
       path: '/opt/nuclear/plugins/bundled/1.0.0',
     });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
     await PluginsWrapper.mount();
 
     const plugins = PluginsWrapper.getPlugins();
@@ -136,15 +138,13 @@ describe('App plugin hydration', () => {
     // Seed a broken plugin (no files created under managed dir)
     await seedRegistryEntry({ id: 'broken', version: '1.0.0', enabled: false });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
 
     // Should not appear in UI
     await PluginsWrapper.mount();
     expect(PluginsWrapper.getPlugins()).toHaveLength(0);
 
     // But the registry entry remains and contains warnings
-    const { getRegistryEntry } =
-      await import('./services/plugins/pluginRegistry');
     const entry = await getRegistryEntry('broken');
     expect(entry).toBeDefined();
     expect(entry?.warnings && entry.warnings.length).toBeGreaterThan(0);
@@ -175,7 +175,7 @@ describe('App plugin hydration', () => {
       pluginDurations: {},
     });
 
-    await hydratePluginsFromRegistry();
+    await hydratePluginsFromRegistry([]);
 
     const startupStoreState = useStartupStore.getState();
     expect(startupStoreState.isStartingUp).toBe(false);
@@ -190,4 +190,123 @@ describe('App plugin hydration', () => {
   it.todo(
     '(Hydration) toggling enable/disable persists to registry and is respected on next startup',
   );
+});
+
+describe('App built-in plugins', () => {
+  beforeEach(() => {
+    resetInMemoryTauriStore();
+    usePluginStore.setState({ plugins: {} });
+    providersHost.clear();
+    PluginFsMock.reset();
+  });
+
+  it('(Hydration) loads and enables the built-in plugins on a fresh profile', async () => {
+    await hydratePluginsFromRegistry();
+    await PluginsWrapper.mount();
+
+    expect(
+      PluginsWrapper.getPlugins().map((plugin) => ({
+        name: plugin.name,
+        enabled: plugin.enabled,
+        builtIn: plugin.isBuiltIn,
+        removable: plugin.isRemovable,
+      })),
+    ).toEqual([
+      { name: 'Spotify', enabled: true, builtIn: true, removable: false },
+      { name: 'YouTube', enabled: true, builtIn: true, removable: false },
+      { name: 'LRCLIB', enabled: true, builtIn: true, removable: false },
+      { name: 'Kugou', enabled: true, builtIn: true, removable: false },
+    ]);
+  });
+
+  it('(Hydration) makes the built-in providers active on a fresh profile', async () => {
+    await hydratePluginsFromRegistry();
+
+    expect({
+      metadata: providersHost.getActive('metadata'),
+      playlists: providersHost.getActive('playlists'),
+      streaming: providersHost.getActive('streaming'),
+      lyrics: providersHost.getActive('lyrics'),
+    }).toEqual({
+      metadata: 'spotify',
+      playlists: 'spotify-playlists',
+      streaming: 'youtube',
+      lyrics: 'lrclib',
+    });
+    expect(providersHost.list('lyrics').map((provider) => provider.id)).toEqual(
+      ['lrclib', 'kugou'],
+    );
+  });
+
+  it('(Hydration) replaces an installed copy of a built-in plugin and keeps its state', async () => {
+    createPluginFolder(
+      '/home/user/.local/share/com.nuclearplayer/plugins/nuclear-plugin-youtube/0.1.3',
+      {
+        id: 'nuclear-plugin-youtube',
+        displayName: 'Installed YouTube',
+        version: '0.1.3',
+      },
+    );
+    await seedRegistryEntry({
+      id: 'nuclear-plugin-youtube',
+      version: '0.1.3',
+      enabled: false,
+      installedAt: '2025-03-01T00:00:00.000Z',
+    });
+
+    await hydratePluginsFromRegistry();
+    await PluginsWrapper.mount();
+
+    const youtubeItems = PluginsWrapper.getPlugins().filter((plugin) =>
+      plugin.name?.includes('YouTube'),
+    );
+    expect(
+      youtubeItems.map((plugin) => ({
+        name: plugin.name,
+        enabled: plugin.enabled,
+        builtIn: plugin.isBuiltIn,
+      })),
+    ).toEqual([{ name: 'YouTube', enabled: false, builtIn: true }]);
+    expect(providersHost.list('streaming')).toEqual([]);
+    expect(await getRegistryEntry('nuclear-plugin-youtube')).toMatchObject({
+      installationMethod: 'builtin',
+      enabled: false,
+      installedAt: '2025-03-01T00:00:00.000Z',
+    });
+  });
+
+  it('(Hydration) keeps a built-in plugin disabled across restarts', async () => {
+    await hydratePluginsFromRegistry();
+    await usePluginStore.getState().disablePlugin('nuclear-plugin-kugou');
+
+    usePluginStore.setState({ plugins: {} });
+    providersHost.clear();
+    await hydratePluginsFromRegistry();
+
+    expect(
+      usePluginStore.getState().plugins['nuclear-plugin-kugou'].enabled,
+    ).toBe(false);
+    expect(providersHost.list('lyrics').map((provider) => provider.id)).toEqual(
+      ['lrclib'],
+    );
+  });
+
+  it('(Hydration) still loads other installed plugins next to the built-ins', async () => {
+    createPluginFolder(
+      '/home/user/.local/share/com.nuclearplayer/plugins/extra/1.0.0',
+      { id: 'extra', version: '1.0.0' },
+    );
+    await seedRegistryEntry({ id: 'extra', enabled: true });
+
+    await hydratePluginsFromRegistry();
+    await PluginsWrapper.mount();
+
+    expect(PluginsWrapper.getPlugins().map((plugin) => plugin.name)).toEqual([
+      'Spotify',
+      'YouTube',
+      'LRCLIB',
+      'Kugou',
+      'extra',
+    ]);
+  });
 });

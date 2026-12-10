@@ -7,6 +7,7 @@ import type { QueueItem } from '@nuclearplayer/model';
 import type { ProviderDescriptor } from '@nuclearplayer/plugin-sdk';
 
 import { lyricsHost } from '../../../services/lyricsHost';
+import { useProvidersStore } from '../../../stores/providersStore';
 
 const fetchLyricsFor = (
   item: QueueItem | undefined,
@@ -21,8 +22,10 @@ const fetchLyricsFor = (
 export const useLyrics = (
   item: QueueItem | undefined,
   providers: ProviderDescriptor<'lyrics'>[],
-) =>
-  useQuery({
-    queryKey: ['lyrics', item?.id, map(providers, 'id')],
+) => {
+  const activeProviderId = useProvidersStore((state) => state.active.lyrics);
+  return useQuery({
+    queryKey: ['lyrics', item?.id, map(providers, 'id'), activeProviderId],
     queryFn: fetchLyricsFor(item, providers),
   });
+};
