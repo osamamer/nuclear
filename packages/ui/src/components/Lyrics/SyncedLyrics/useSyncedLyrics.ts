@@ -1,11 +1,5 @@
 import findLastIndex from 'lodash-es/findLastIndex';
-import {
-  RefObject,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { RefObject, useCallback, useEffect, useRef } from 'react';
 
 import type {
   LyricsSegment,
@@ -226,7 +220,7 @@ export const useSyncedLyrics = ({
     hasFollowedRef.current = false;
   }, [lines]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!autoScroll || isPlaying !== false) {
       return;
     }
@@ -250,7 +244,7 @@ export const useSyncedLyrics = ({
     hasFollowedRef.current = true;
   }, [autoScroll, isPlaying, lines, positionMs, viewportRef]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!autoScroll || isPlaying === false) {
       return;
     }

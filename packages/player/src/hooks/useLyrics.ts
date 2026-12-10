@@ -6,8 +6,8 @@ import map from 'lodash-es/map';
 import type { QueueItem } from '@nuclearplayer/model';
 import type { ProviderDescriptor } from '@nuclearplayer/plugin-sdk';
 
-import { lyricsHost } from '../../../services/lyricsHost';
-import { useProvidersStore } from '../../../stores/providersStore';
+import { lyricsHost } from '../services/lyricsHost';
+import { useProvidersStore } from '../stores/providersStore';
 
 const fetchLyricsFor = (
   item: QueueItem | undefined,
@@ -27,5 +27,6 @@ export const useLyrics = (
   return useQuery({
     queryKey: ['lyrics', item?.id, map(providers, 'id'), activeProviderId],
     queryFn: fetchLyricsFor(item, providers),
+    staleTime: Infinity,
   });
 };

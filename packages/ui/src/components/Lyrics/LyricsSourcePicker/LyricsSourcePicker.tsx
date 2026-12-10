@@ -33,14 +33,36 @@ export const LyricsSourcePicker: FC<LyricsSourcePickerProps> = ({
   }));
 
   return (
-    <div className={cn('w-56', className)} {...props}>
-      <Select
+    <div className={cn('w-auto max-w-48', className)} {...props}>
+      <Select.Root
         options={options}
         value={value}
         onValueChange={onValueChange}
         variant="muted"
         size="sm"
-      />
+        className="gap-2 px-2 text-xs font-bold"
+      >
+        <Select.Button />
+        <Select.Options
+          portal={false}
+          variant="primary"
+          className="min-w-40 p-1 shadow-lg"
+        >
+          {options.map((option) => (
+            <Select.Option
+              key={option.id}
+              id={option.id}
+              label={option.label}
+              icon={option.icon}
+              as="li"
+              classes={{
+                root: 'rounded-sm px-2 py-1.5 text-xs font-medium transition-colors hover:bg-foreground/10 in-data-focus:bg-foreground/10 outline-none',
+                selectedCheckmark: 'ml-3 text-primary text-xs font-bold',
+              }}
+            />
+          ))}
+        </Select.Options>
+      </Select.Root>
     </div>
   );
 };

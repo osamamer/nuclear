@@ -6,9 +6,9 @@ import type { QueueItem } from '@nuclearplayer/model';
 import { ScrollableArea } from '@nuclearplayer/ui';
 
 import { useCoreSetting } from '../../../hooks/useCoreSetting';
+import { useLyrics } from '../../../hooks/useLyrics';
 import { useLyricsOffset } from '../../../hooks/useLyricsOffset';
 import { useProviders } from '../../../hooks/useProviders';
-import { useLyrics } from '../hooks/useLyrics';
 import { useManualScrollStopsAutoScroll } from '../hooks/useManualScrollStopsAutoScroll';
 import { LyricsContent } from './LyricsContent';
 import { LyricsToolbar } from './LyricsToolbar';

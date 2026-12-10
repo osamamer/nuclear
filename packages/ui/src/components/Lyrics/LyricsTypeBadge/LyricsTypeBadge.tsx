@@ -18,11 +18,11 @@ const lyricsTypeBadgeVariants = cva(
     variants: {
       variant: {
         expanded: 'h-6 gap-1 rounded-full pr-2 pl-1.5 text-xs',
-        icon: 'size-5.5 rounded-md',
+        icon: 'size-5 rounded-sm',
       },
       type: {
         wordSynced: 'bg-primary text-primary-foreground',
-        lineSynced: 'bg-background text-foreground',
+        lineSynced: 'bg-foreground/15 text-foreground',
         plain: 'bg-muted text-muted-foreground',
       },
     },

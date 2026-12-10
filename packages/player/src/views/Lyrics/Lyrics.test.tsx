@@ -1,4 +1,4 @@
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 
 import { ConnectedPlayerBarWrapper } from '../../components/ConnectedPlayerBar/ConnectedPlayerBar.test-wrapper';
 import { QueueWrapper } from '../../integration-tests/Queue.test-wrapper';
@@ -44,6 +44,82 @@ describe('Lyrics view', () => {
     expect(LyricsWrapper.sections).toEqual([
       { label: 'Verse 1', lines: ['Lyrics of Consectetur'] },
     ]);
+  });
+
+  describe('preloading', () => {
+    beforeEach(() => {
+      LyricsWrapper.finishStartup();
+    });
+
+    it('preloads lyrics when a song starts before the lyrics tab is opened', async () => {
+      const getLyrics = vi.fn(async (track: { title: string }) => ({
+        type: 'plain' as const,
+        metadata: {},
+        sections: [
+          {
+            label: 'Verse 1',
+            lines: [{ segments: [{ text: `Lyrics of ${track.title}` }] }],
+          },
+        ],
+      }));
+      QueueWrapper.initQueue([createQueueItem('Lorem Ipsum')]);
+      LyricsWrapper.registerProvider(
+        new LyricsProviderBuilder().withGetLyrics(getLyrics),
+      );
+
+      await ConnectedPlayerBarWrapper.mount();
+
+      await waitFor(() => {
+        expect(getLyrics).toHaveBeenCalledTimes(1);
+      });
+
+      await ConnectedPlayerBarWrapper.toggleLyrics();
+
+      expect(await LyricsWrapper.findLyrics()).toBeInTheDocument();
+      expect(LyricsWrapper.sections).toEqual([
+        { label: 'Verse 1', lines: ['Lyrics of Lorem Ipsum'] },
+      ]);
+      expect(getLyrics).toHaveBeenCalledTimes(1);
+    });
+
+    it('preloads lyrics for the next track when the song changes away from the lyrics tab', async () => {
+      const getLyrics = vi.fn(async (track: { title: string }) => ({
+        type: 'plain' as const,
+        metadata: {},
+        sections: [
+          {
+            label: 'Verse 1',
+            lines: [{ segments: [{ text: `Lyrics of ${track.title}` }] }],
+          },
+        ],
+      }));
+      QueueWrapper.initQueue([
+        createQueueItem('Lorem Ipsum'),
+        createQueueItem('Consectetur'),
+      ]);
+      LyricsWrapper.registerProvider(
+        new LyricsProviderBuilder().withGetLyrics(getLyrics),
+      );
+
+      await ConnectedPlayerBarWrapper.mount();
+      await waitFor(() => {
+        expect(getLyrics).toHaveBeenCalledTimes(1);
+      });
+
+      await ConnectedPlayerBarWrapper.controls.nextButton.click();
+
+      await waitFor(() => {
+        expect(getLyrics).toHaveBeenCalledTimes(2);
+      });
+
+      await ConnectedPlayerBarWrapper.toggleLyrics();
+
+      expect(await LyricsWrapper.findLyrics()).toBeInTheDocument();
+      expect(LyricsWrapper.sections).toEqual([
+        { label: 'Verse 1', lines: ['Lyrics of Consectetur'] },
+      ]);
+      expect(getLyrics).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('states', () => {

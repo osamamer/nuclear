@@ -15,15 +15,16 @@ export const CurrentLinePill: FC<CurrentLinePillProps> = ({
   label,
   onClick,
 }) => (
-  <div className="pointer-events-none sticky bottom-4 flex shrink-0 justify-center font-sans tracking-normal font-stretch-normal">
+  <div className="pointer-events-none sticky bottom-6 z-10 flex shrink-0 justify-center font-sans tracking-normal font-stretch-normal">
     <Button
-      size="sm"
+      variant="text"
+      size="xs"
       onClick={onClick}
       data-direction={direction}
-      className="pointer-events-auto gap-2 text-sm font-bold"
+      className="surface-popover border-border hover:bg-primary hover:text-primary-foreground pointer-events-auto h-8 gap-1.5 rounded-full border-(length:--border-width) px-3.5 text-xs font-bold shadow-lg backdrop-blur-xl transition-colors"
     >
-      {direction === 'up' && <ArrowUp className="size-4" />}
-      {direction === 'down' && <ArrowDown className="size-4" />}
+      {direction === 'up' && <ArrowUp className="size-3.5" />}
+      {direction === 'down' && <ArrowDown className="size-3.5" />}
       {label}
     </Button>
   </div>

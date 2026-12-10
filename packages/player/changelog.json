@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-10T20:45",
+    "description": "Lyrics are now preloaded as soon as a song starts playing so opening the Lyrics view shows them right away.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T20:00",
+    "description": "Synced lyrics now scroll continuously on the GPU without fighting smooth scroll or stepping whole pixels, keeping long and slow lines completely smooth.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-10T12:00",
     "description": "Playing a song from a Daily Mix now queues the rest of the mix while keeping your playback history and manually queued songs.",
     "type": "fix",

@@ -48,6 +48,7 @@ import { ConnectedVersionPicker } from '../components/ConnectedVersionPicker';
 import { CustomViewSidebarEntries } from '../components/CustomViewSidebarEntries';
 import { DevTools } from '../components/DevTools';
 import { FlatpakWarningBanner } from '../components/FlatpakWarningBanner';
+import { LyricsPreloader } from '../components/LyricsPreloader';
 import { PlaylistSidebarEntries } from '../components/PlaylistSidebarEntries';
 import { SIDEBAR_ITEM_IDS } from '../components/sidebarItemIds';
 import { SidebarNavigationVisibilityMenu } from '../components/SidebarNavigationVisibilityMenu';
@@ -184,6 +185,7 @@ const RootComponent = () => {
         <ConnectedTopBar />
       </div>
       {!isStartingUp && <StreamResolver />}
+      {!isStartingUp && !isLight && <LyricsPreloader />}
       <SoundProvider>
         <PlayerWorkspace>
           <PlayerWorkspace.LeftSidebar

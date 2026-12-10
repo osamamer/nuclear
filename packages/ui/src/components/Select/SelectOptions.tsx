@@ -22,11 +22,15 @@ const selectOptionsVariants = cva(
 
 type SelectOptionsProps = {
   className?: string;
+  portal?: boolean;
+  variant?: 'primary' | 'muted';
 };
 
 export const SelectOptions: FC<PropsWithChildren<SelectOptionsProps>> = ({
   children,
   className,
+  portal = true,
+  variant: variantOverride,
 }) => {
   const {
     ids: { listboxId, labelId },
@@ -38,10 +42,15 @@ export const SelectOptions: FC<PropsWithChildren<SelectOptionsProps>> = ({
       as="ul"
       id={listboxId}
       aria-labelledby={labelId}
-      anchor={{ to: 'bottom', gap: 8 }}
-      portal
+      anchor={{ to: 'bottom start', gap: 6 }}
+      portal={portal}
       transition
-      className={cn(selectOptionsVariants({ variant, className }))}
+      className={cn(
+        selectOptionsVariants({
+          variant: variantOverride ?? variant,
+          className,
+        }),
+      )}
     >
       {children}
     </ListboxOptions>

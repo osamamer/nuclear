@@ -17,6 +17,7 @@ import { routeTree } from '../../routeTree.gen';
 import { registerBuiltInCoreSettings } from '../../services/coreSettings';
 import { providersHost } from '../../services/providersHost';
 import { getSetting, useSettingsStore } from '../../stores/settingsStore';
+import { useStartupStore } from '../../stores/startupStore';
 import { LyricsProviderBuilder } from '../../test/builders/LyricsProviderBuilder';
 
 const user = userEvent.setup();
@@ -32,7 +33,12 @@ export const LyricsWrapper = {
   reset() {
     providersHost.clear();
     useSettingsStore.setState({ values: {} });
+    useStartupStore.setState({ isStartingUp: true });
     registerBuiltInCoreSettings();
+  },
+
+  finishStartup() {
+    useStartupStore.setState({ isStartingUp: false });
   },
 
   setTextSize(size: number) {
@@ -126,7 +132,14 @@ export const LyricsWrapper = {
   },
 
   get scrollPosition() {
-    return getViewport().scrollTop;
+    const viewport = getViewport();
+    const linesContainer = screen.queryAllByTestId('lyrics-line')[0]
+      ?.parentElement as HTMLElement | undefined;
+    const match = linesContainer?.style.transform.match(
+      /translate3d\(0(?:px)?,\s*(-?[\d.]+)px,\s*0(?:px)?\)/,
+    );
+    const shift = match ? Number(match[1]) : 0;
+    return viewport.scrollTop - shift;
   },
 
   currentLineButton: {

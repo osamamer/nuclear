@@ -13,26 +13,26 @@ exports[`WordSyncedLyricsLine > (Snapshot) renders a line halfway through its se
       class="block"
     >
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="true"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 1);"
+        style="--fill-scale: 1;"
       >
         Lorem 
       </span>
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="true"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 0.5);"
+        style="--fill-scale: 0.5;"
       >
         ipsum 
       </span>
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="false"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 0);"
+        style="--fill-scale: 0;"
       >
         dolor
       </span>
@@ -94,10 +94,10 @@ exports[`WordSyncedLyricsLine > (Snapshot) renders ruby, background vocals, and 
       class="block"
     >
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="true"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 1);"
+        style="--fill-scale: 1;"
       >
         <ruby
           data-testid="lyrics-ruby"
@@ -116,18 +116,18 @@ exports[`WordSyncedLyricsLine > (Snapshot) renders ruby, background vocals, and 
         </ruby>
       </span>
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="true"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 0.5);"
+        style="--fill-scale: 0.5;"
       >
         に
       </span>
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="false"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 0);"
+        style="--fill-scale: 0;"
       >
         <ruby
           data-testid="lyrics-ruby"
@@ -146,10 +146,10 @@ exports[`WordSyncedLyricsLine > (Snapshot) renders ruby, background vocals, and 
         </ruby>
       </span>
       <span
-        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-(--fill-width)"
+        class="before:bg-primary relative isolate before:absolute before:-start-px before:bottom-0 before:-z-10 before:h-[0.1em] before:w-[calc(100%+1px)] before:origin-left before:scale-x-(--fill-scale) rtl:before:origin-right"
         data-active="false"
         data-testid="lyrics-word"
-        style="--fill-width: calc((100% + 1px) * 0);"
+        style="--fill-scale: 0;"
       >
         ける
       </span>
