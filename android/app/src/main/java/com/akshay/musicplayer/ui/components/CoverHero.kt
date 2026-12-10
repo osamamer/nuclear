@@ -1,8 +1,7 @@
 package com.akshay.musicplayer.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -118,25 +118,28 @@ fun CoverHero(
                             .shadow(28.dp, COVER_SHAPE, ambientColor = primary, spotColor = primary)
                             .clip(COVER_SHAPE)
                     )
-                    Box(
+                    Surface(
+                        onClick = onPlay,
+                        enabled = playEnabled,
+                        shape = CircleShape,
+                        color = playColor,
+                        contentColor = Color.White,
+                        border = BorderStroke(4.dp, background.copy(alpha = 0.9f)),
+                        shadowElevation = 10.dp,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 16.dp, y = 16.dp)
                             .size(64.dp)
-                            .shadow(10.dp, CircleShape, spotColor = playColor)
-                            .clip(CircleShape)
-                            .background(playColor)
-                            .border(4.dp, background.copy(alpha = 0.9f), CircleShape)
-                            .clickable(enabled = playEnabled, onClick = onPlay)
-                            .alpha(if (playEnabled) 1f else 0.5f),
-                        contentAlignment = Alignment.Center
+                            .alpha(if (playEnabled) 1f else 0.5f)
                     ) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = "Play",
-                            tint = Color.White,
-                            modifier = Modifier.size(34.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.PlayArrow,
+                                contentDescription = "Play",
+                                tint = Color.White,
+                                modifier = Modifier.size(34.dp)
+                            )
+                        }
                     }
                 }
             }
