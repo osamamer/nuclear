@@ -8,19 +8,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
     role="grid"
   >
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -41,19 +37,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -74,19 +66,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -107,19 +95,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -140,19 +124,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -173,19 +153,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -206,19 +182,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"
@@ -239,19 +211,15 @@ exports[`CardGridSkeleton > (Snapshot) Renders correctly 1`] = `
       </div>
     </div>
     <div
-      class="surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2"
+      class="flex w-42 flex-col items-stretch gap-2.5 p-2"
       data-testid="card-skeleton"
     >
       <div
-        class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card aspect-square w-full overflow-hidden p-0"
-      >
-        <div
-          class="bg-muted border-border animate-pulse h-full w-full rounded-none border-0"
-          data-testid="skeleton"
-        />
-      </div>
+        class="bg-muted border-border animate-pulse aspect-square w-full rounded-lg border-0"
+        data-testid="skeleton"
+      />
       <div
-        class="flex min-w-0 flex-col"
+        class="flex min-w-0 flex-col px-0.5"
       >
         <div
           class="flex h-5 items-center"

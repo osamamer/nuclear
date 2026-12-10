@@ -1,7 +1,6 @@
 import { FC } from 'react';
 
 import { cn } from '../../utils';
-import { Box } from '../Box';
 import { Skeleton } from '../Skeleton';
 
 type CardSkeletonProps = {
@@ -11,20 +10,11 @@ type CardSkeletonProps = {
 export const CardSkeleton: FC<CardSkeletonProps> = ({ className }) => (
   <div
     data-testid="card-skeleton"
-    className={cn(
-      'surface-card border-border shadow-shadow flex w-42 flex-col items-stretch gap-2 rounded-md border-(length:--border-width) p-2',
-      className,
-    )}
+    className={cn('flex w-42 flex-col items-stretch gap-2.5 p-2', className)}
   >
-    <Box
-      variant="primary"
-      shadow="none"
-      className="surface-card aspect-square w-full overflow-hidden p-0"
-    >
-      <Skeleton className="h-full w-full rounded-none border-0" />
-    </Box>
+    <Skeleton className="aspect-square w-full rounded-lg border-0" />
 
-    <div className="flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-col px-0.5">
       <div className="flex h-5 items-center">
         <Skeleton className="h-3.5 w-3/4" />
       </div>

@@ -26,7 +26,7 @@ export const CardMenu: FC<CardMenuProps> = ({
         variant="text"
         size="icon-sm"
         aria-label={label}
-        className="surface-background hover:surface-muted rounded-none bg-clip-padding"
+        className="size-8 rounded-full border-0 bg-black/45 text-white shadow-none backdrop-blur-md hover:bg-black/65"
       >
         <EllipsisVerticalIcon size={16} />
       </Button>

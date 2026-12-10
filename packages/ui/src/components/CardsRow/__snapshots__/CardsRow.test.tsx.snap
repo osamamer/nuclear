@@ -127,78 +127,84 @@ exports[`CardsRow > (Snapshot) renders correctly with items 1`] = `
       data-testid="card-container"
     >
       <button
-        class="data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 border-border hover:bg-primary/10 border-(length:--border-width) h-auto surface-card group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y flex w-full flex-col items-stretch gap-2 p-2 text-left group-hover:shadow-none"
-        data-headlessui-state=""
+        class="focus-visible:ring-primary group-hover:bg-foreground/6 flex w-full cursor-pointer flex-col items-stretch gap-2.5 rounded-xl p-2 text-left transition-colors duration-200 outline-none focus-visible:ring-2"
         data-testid="card"
         type="button"
       >
         <div
-          class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card relative aspect-square w-full items-center justify-center overflow-hidden p-0"
+          class="bg-muted relative aspect-square w-full overflow-hidden rounded-lg shadow-[0_6px_18px_-8px_rgb(0_0_0/0.55)] ring-1 ring-black/5 transition-[translate,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_16px_32px_-12px_rgb(0_0_0/0.6)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 dark:ring-white/8"
         >
           <div
-            class="overflow-hidden absolute inset-0"
+            class="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
-            <img
-              alt="Midnight Drive"
-              class="h-full w-full object-cover"
-              decoding="async"
-              loading="lazy"
-              src="https://picsum.photos/300?random=1"
-            />
             <div
-              class="pointer-events-none absolute inset-0 flex items-center justify-center"
+              class="overflow-hidden absolute inset-0 flex items-center justify-center"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-cassette-tape opacity-20"
-                fill="none"
-                height="96"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="0.5"
-                viewBox="0 0 24 24"
-                width="96"
-                xmlns="http://www.w3.org/2000/svg"
+              <img
+                alt="Midnight Drive"
+                class="h-full w-full object-cover"
+                decoding="async"
+                loading="lazy"
+                src="https://picsum.photos/300?random=1"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 flex items-center justify-center"
               >
-                <rect
-                  height="16"
-                  rx="2"
-                  width="20"
-                  x="2"
-                  y="4"
-                />
-                <circle
-                  cx="8"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="M8 12h8"
-                />
-                <circle
-                  cx="16"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
-                />
-              </svg>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-cassette-tape opacity-20"
+                  fill="none"
+                  height="72"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="0.6666666666666666"
+                  viewBox="0 0 24 24"
+                  width="72"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    height="16"
+                    rx="2"
+                    width="20"
+                    x="2"
+                    y="4"
+                  />
+                  <circle
+                    cx="8"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="M8 12h8"
+                  />
+                  <circle
+                    cx="16"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
+          <div
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
         </div>
         <div
-          class="min-w-0"
+          class="min-w-0 px-0.5"
         >
           <div
-            class="text-card-foreground truncate text-sm font-bold"
+            class="text-foreground truncate text-sm leading-snug font-semibold"
             data-testid="card-title"
           >
             Midnight Drive
           </div>
           <div
-            class="text-card-foreground truncate text-xs opacity-60"
+            class="text-foreground/60 mt-0.5 truncate text-xs"
             data-testid="card-subtitle"
           >
             Neon City
@@ -211,78 +217,84 @@ exports[`CardsRow > (Snapshot) renders correctly with items 1`] = `
       data-testid="card-container"
     >
       <button
-        class="data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 border-border hover:bg-primary/10 border-(length:--border-width) h-auto surface-card group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y flex w-full flex-col items-stretch gap-2 p-2 text-left group-hover:shadow-none"
-        data-headlessui-state=""
+        class="focus-visible:ring-primary group-hover:bg-foreground/6 flex w-full cursor-pointer flex-col items-stretch gap-2.5 rounded-xl p-2 text-left transition-colors duration-200 outline-none focus-visible:ring-2"
         data-testid="card"
         type="button"
       >
         <div
-          class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card relative aspect-square w-full items-center justify-center overflow-hidden p-0"
+          class="bg-muted relative aspect-square w-full overflow-hidden rounded-lg shadow-[0_6px_18px_-8px_rgb(0_0_0/0.55)] ring-1 ring-black/5 transition-[translate,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_16px_32px_-12px_rgb(0_0_0/0.6)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 dark:ring-white/8"
         >
           <div
-            class="overflow-hidden absolute inset-0"
+            class="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
-            <img
-              alt="Northern Lights"
-              class="h-full w-full object-cover"
-              decoding="async"
-              loading="lazy"
-              src="https://picsum.photos/300?random=2"
-            />
             <div
-              class="pointer-events-none absolute inset-0 flex items-center justify-center"
+              class="overflow-hidden absolute inset-0 flex items-center justify-center"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-cassette-tape opacity-20"
-                fill="none"
-                height="96"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="0.5"
-                viewBox="0 0 24 24"
-                width="96"
-                xmlns="http://www.w3.org/2000/svg"
+              <img
+                alt="Northern Lights"
+                class="h-full w-full object-cover"
+                decoding="async"
+                loading="lazy"
+                src="https://picsum.photos/300?random=2"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 flex items-center justify-center"
               >
-                <rect
-                  height="16"
-                  rx="2"
-                  width="20"
-                  x="2"
-                  y="4"
-                />
-                <circle
-                  cx="8"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="M8 12h8"
-                />
-                <circle
-                  cx="16"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
-                />
-              </svg>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-cassette-tape opacity-20"
+                  fill="none"
+                  height="72"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="0.6666666666666666"
+                  viewBox="0 0 24 24"
+                  width="72"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    height="16"
+                    rx="2"
+                    width="20"
+                    x="2"
+                    y="4"
+                  />
+                  <circle
+                    cx="8"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="M8 12h8"
+                  />
+                  <circle
+                    cx="16"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
+          <div
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
         </div>
         <div
-          class="min-w-0"
+          class="min-w-0 px-0.5"
         >
           <div
-            class="text-card-foreground truncate text-sm font-bold"
+            class="text-foreground truncate text-sm leading-snug font-semibold"
             data-testid="card-title"
           >
             Northern Lights
           </div>
           <div
-            class="text-card-foreground truncate text-xs opacity-60"
+            class="text-foreground/60 mt-0.5 truncate text-xs"
             data-testid="card-subtitle"
           >
             Aurora
@@ -295,78 +307,84 @@ exports[`CardsRow > (Snapshot) renders correctly with items 1`] = `
       data-testid="card-container"
     >
       <button
-        class="data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-md whitespace-nowrap transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 border-border hover:bg-primary/10 border-(length:--border-width) h-auto surface-card group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y flex w-full flex-col items-stretch gap-2 p-2 text-left group-hover:shadow-none"
-        data-headlessui-state=""
+        class="focus-visible:ring-primary group-hover:bg-foreground/6 flex w-full cursor-pointer flex-col items-stretch gap-2.5 rounded-xl p-2 text-left transition-colors duration-200 outline-none focus-visible:ring-2"
         data-testid="card"
         type="button"
       >
         <div
-          class="border-border flex h-full rounded-md border-(length:--border-width) shadow-none surface-card relative aspect-square w-full items-center justify-center overflow-hidden p-0"
+          class="bg-muted relative aspect-square w-full overflow-hidden rounded-lg shadow-[0_6px_18px_-8px_rgb(0_0_0/0.55)] ring-1 ring-black/5 transition-[translate,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_16px_32px_-12px_rgb(0_0_0/0.6)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 dark:ring-white/8"
         >
           <div
-            class="overflow-hidden absolute inset-0"
+            class="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
-            <img
-              alt="Echoes of Silence"
-              class="h-full w-full object-cover"
-              decoding="async"
-              loading="lazy"
-              src="https://picsum.photos/300?random=3"
-            />
             <div
-              class="pointer-events-none absolute inset-0 flex items-center justify-center"
+              class="overflow-hidden absolute inset-0 flex items-center justify-center"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-cassette-tape opacity-20"
-                fill="none"
-                height="96"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="0.5"
-                viewBox="0 0 24 24"
-                width="96"
-                xmlns="http://www.w3.org/2000/svg"
+              <img
+                alt="Echoes of Silence"
+                class="h-full w-full object-cover"
+                decoding="async"
+                loading="lazy"
+                src="https://picsum.photos/300?random=3"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 flex items-center justify-center"
               >
-                <rect
-                  height="16"
-                  rx="2"
-                  width="20"
-                  x="2"
-                  y="4"
-                />
-                <circle
-                  cx="8"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="M8 12h8"
-                />
-                <circle
-                  cx="16"
-                  cy="10"
-                  r="2"
-                />
-                <path
-                  d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
-                />
-              </svg>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-cassette-tape opacity-20"
+                  fill="none"
+                  height="72"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="0.6666666666666666"
+                  viewBox="0 0 24 24"
+                  width="72"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    height="16"
+                    rx="2"
+                    width="20"
+                    x="2"
+                    y="4"
+                  />
+                  <circle
+                    cx="8"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="M8 12h8"
+                  />
+                  <circle
+                    cx="16"
+                    cy="10"
+                    r="2"
+                  />
+                  <path
+                    d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
+          <div
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
         </div>
         <div
-          class="min-w-0"
+          class="min-w-0 px-0.5"
         >
           <div
-            class="text-card-foreground truncate text-sm font-bold"
+            class="text-foreground truncate text-sm leading-snug font-semibold"
             data-testid="card-title"
           >
             Echoes of Silence
           </div>
           <div
-            class="text-card-foreground truncate text-xs opacity-60"
+            class="text-foreground/60 mt-0.5 truncate text-xs"
             data-testid="card-subtitle"
           >
             The Wanderers

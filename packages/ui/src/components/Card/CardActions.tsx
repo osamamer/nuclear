@@ -1,8 +1,7 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { FC, ReactNode, Ref } from 'react';
 
 import { cn } from '../../utils';
-import { buttonVariants, shapeVariants } from './cardActionsAnimation';
 import { CardLoadingBar } from './CardLoadingBar';
 import { CardMenu } from './CardMenu';
 import { CardPlayButton } from './CardPlayButton';
@@ -29,42 +28,32 @@ export const CardActions: FC<CardActionsProps> = ({
   menuButtonRef,
   revealOnHover = false,
 }) => (
-  <div
-    className={cn(
-      'group-hover:translate-x-shadow-x group-hover:translate-y-shadow-y pointer-events-none absolute inset-0 border-(length:--border-width) border-transparent p-2 transition-all',
-      {
-        'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100':
-          revealOnHover && !isLoading,
-      },
-    )}
-  >
-    <div className="relative aspect-square">
-      <div className="absolute inset-(--border-width) overflow-hidden rounded-[calc(var(--radius-md)-var(--border-width))]">
-        <motion.div
-          variants={shapeVariants}
-          initial={false}
-          animate={isLoading ? 'loading' : 'idle'}
+  <div className="pointer-events-none absolute inset-x-0 top-0 p-2">
+    <div className="relative aspect-square transition-[translate] duration-300 ease-out group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0">
+      {menuItems && !isLoading && (
+        <div
           className={cn(
-            'surface-background border-border divide-border absolute right-0 bottom-0 flex justify-end divide-x-(--border-width) overflow-hidden border-t-(length:--border-width) border-l-(length:--border-width) bg-clip-padding',
-            { 'pointer-events-auto': !isLoading },
+            'pointer-events-auto absolute top-2 right-2 transition-opacity duration-200',
+            {
+              'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100':
+                revealOnHover,
+            },
           )}
         >
-          {menuItems && (
-            <motion.div variants={buttonVariants}>
-              <CardMenu label={labels?.menu} triggerRef={menuButtonRef}>
-                {menuItems}
-              </CardMenu>
-            </motion.div>
-          )}
-          {onPlay && (
-            <motion.div variants={buttonVariants}>
-              <CardPlayButton onClick={onPlay} label={labels?.play} />
-            </motion.div>
-          )}
-          <AnimatePresence initial={false}>
-            {isLoading && <CardLoadingBar key="loading" />}
-          </AnimatePresence>
-        </motion.div>
+          <CardMenu label={labels?.menu} triggerRef={menuButtonRef}>
+            {menuItems}
+          </CardMenu>
+        </div>
+      )}
+      {onPlay && !isLoading && (
+        <div className="pointer-events-auto absolute right-2.5 bottom-2.5 translate-y-2 opacity-0 transition-[opacity,translate] duration-250 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100">
+          <CardPlayButton onClick={onPlay} label={labels?.play} />
+        </div>
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-1.5 overflow-hidden rounded-b-lg">
+        <AnimatePresence initial={false}>
+          {isLoading && <CardLoadingBar key="loading" />}
+        </AnimatePresence>
       </div>
     </div>
   </div>
