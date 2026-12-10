@@ -10,6 +10,7 @@ export * from './CopyButton';
 export * from './CountdownBubble';
 export * from './DetailHero';
 export * from './Dialog';
+export * from './ImageViewer';
 export * from './FavoriteButton';
 export * from './CardGrid';
 export * from './EmptyState';

@@ -362,6 +362,7 @@ fun MainScreen(viewModel: PlayerViewModel) {
                     isCustomUserPlaylist = true,
                     isDarkMode = isDarkMode,
                     viewModel = viewModel,
+                    addSheetPinKey = "online:${playlist.id}",
                     spotifyUrl = playlist.spotifyUrl,
                     artworkUrl = playlist.artworkUrl,
                     onDownloadTrack = { track -> viewModel.downloadOnlineTrack(context, track) },

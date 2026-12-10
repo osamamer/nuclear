@@ -1,4 +1,5 @@
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
+import { invoke } from '@tauri-apps/api/core';
 import { check, Update } from '@tauri-apps/plugin-updater';
 import { render, RenderResult, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,6 +10,27 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useUpdaterStore } from '../stores/updaterStore';
 
 const user = userEvent.setup();
+
+const mockInstall = (outcome: 'installed' | 'pending' | { error: string }) => {
+  const fallback = vi.mocked(invoke).getMockImplementation();
+  vi.mocked(invoke).mockImplementation(async (command, ...rest) => {
+    if (command !== 'install_update') {
+      return fallback?.(command, ...rest);
+    }
+    if (outcome === 'pending') {
+      return new Promise(() => {});
+    }
+    if (outcome !== 'installed') {
+      throw outcome.error;
+    }
+    return {
+      installed: true,
+      version: '2.0.0',
+      downloadedBytes: 1000,
+      packageBytes: 1000,
+    };
+  });
+};
 
 export const UpdateWrapper = {
   async mount(): Promise<RenderResult> {
@@ -54,16 +76,8 @@ export const UpdateWrapper = {
   },
 
   createUpdate(version: string, installError?: string) {
-    const downloadAndInstall = vi.fn(
-      async (callback?: (event: unknown) => void) => {
-        callback?.({ event: 'Started', data: { contentLength: 10 } });
-        callback?.({ event: 'Finished', data: {} });
-        if (installError) {
-          throw new Error(installError);
-        }
-      },
-    );
-    return { version, downloadAndInstall } as unknown as Update;
+    mockInstall(installError ? { error: installError } : 'installed');
+    return { version } as unknown as Update;
   },
 
   setChecksEnabled(enabled: boolean) {
@@ -87,23 +101,14 @@ export const UpdateWrapper = {
   seedUpdateAvailable(options?: {
     downloadBehavior?: 'immediate' | 'pending';
   }) {
-    const downloadAndInstall = vi.fn(
-      async (callback?: (event: unknown) => void) => {
-        if (options?.downloadBehavior !== 'pending') {
-          callback?.({ event: 'Started', data: { contentLength: 1000 } });
-          callback?.({ event: 'Progress', data: { chunkLength: 500 } });
-          callback?.({ event: 'Progress', data: { chunkLength: 500 } });
-          callback?.({ event: 'Finished', data: {} });
-        }
-      },
+    mockInstall(
+      options?.downloadBehavior === 'pending' ? 'pending' : 'installed',
     );
 
     useUpdaterStore.setState({
       isUpdateAvailable: true,
-      updateInfo: { downloadAndInstall } as unknown as Update,
+      updateInfo: { version: '2.0.0' } as unknown as Update,
     });
-
-    return { downloadAndInstall };
   },
 
   seedDownloading(progress: number) {

@@ -784,6 +784,26 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   },
 }));
 
+let lastCreditedItemId: string | null = null;
+let lastCreditedPlaylistId: string | undefined;
+
+const creditPlaylistListening = (
+  item: { id: string; playlistId?: string },
+  previousPlaylistId: string | undefined,
+) => {
+  if (!item.playlistId || item.id === lastCreditedItemId) {
+    return;
+  }
+  lastCreditedItemId = item.id;
+  const preferences = usePlaylistPreferencesStore.getState();
+  if (item.playlistId !== previousPlaylistId) {
+    preferences.recordPlayed(item.playlistId);
+  } else {
+    preferences.recordSongPlayed(item.playlistId);
+  }
+  lastCreditedPlaylistId = item.playlistId;
+};
+
 useQueueStore.subscribe((state, previousState) => {
   const currentItemId = state.items[state.currentIndex]?.id ?? null;
   if (currentItemId === null) {
@@ -798,14 +818,12 @@ useQueueStore.subscribe((state, previousState) => {
   if (currentItemId !== previousItemId) {
     skipAttemptGate.onCurrentTrackChanged(currentItemId);
     rewindGate.onCurrentTrackChanged(currentItemId);
-    const playlistId = state.getCurrentItem()?.playlistId;
-    if (
-      playlistId &&
-      playlistId !==
-        previousState.items[previousState.currentIndex]?.playlistId &&
-      useSoundStore.getState().status === 'playing'
-    ) {
-      usePlaylistPreferencesStore.getState().recordPlayed(playlistId);
+    const currentItem = state.getCurrentItem();
+    if (currentItem && useSoundStore.getState().status === 'playing') {
+      creditPlaylistListening(
+        currentItem,
+        previousState.items[previousState.currentIndex]?.playlistId,
+      );
     }
   }
 });
@@ -817,10 +835,8 @@ useSoundStore.subscribe((state, previousState) => {
   }
   if (state.status === 'playing') {
     skipAttemptGate.onTrackPlaying(currentItem.id);
-    if (previousState.status !== 'playing' && currentItem.playlistId) {
-      usePlaylistPreferencesStore
-        .getState()
-        .recordPlayed(currentItem.playlistId);
+    if (previousState.status !== 'playing') {
+      creditPlaylistListening(currentItem, lastCreditedPlaylistId);
     }
   } else {
     skipAttemptGate.onTrackPaused(currentItem.id);

@@ -19,6 +19,6 @@ export const useDailyMixesStore = create<DailyMixesState>()(
       cached: null,
       save: (day, mixes) => set({ cached: { day, mixes } }),
     }),
-    { name: 'nuclear-daily-mixes' },
+    { name: 'nuclear-daily-mixes-v2' },
   ),
 );

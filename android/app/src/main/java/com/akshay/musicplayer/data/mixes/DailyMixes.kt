@@ -59,7 +59,7 @@ data class CachedMixes(val day: String, val mixes: List<DailyMix>)
  * artists YouTube Music plays alongside them, and mixes in songs from that radio you don't have yet.
  */
 class DailyMixes(private val context: Context, private val online: OnlineMusicRepository) {
-    private val file = File(context.filesDir, "daily-mixes-v2.json")
+    private val file = File(context.filesDir, "daily-mixes-v3.json")
     private val adapter by lazy {
         Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
         .adapter(CachedMixes::class.java)
@@ -97,11 +97,12 @@ class DailyMixes(private val context: Context, private val online: OnlineMusicRe
             }.orEmpty()
             val radioArtists = radio.map(MixEngine::primaryArtistKey).toSet() - anchor
             val ownOthers = radioArtists.flatMap { byArtist[it].orEmpty() }
-            val own = (anchorSongs.shuffled(random).take(OWN_PER_MIX / 2) +
-                ownOthers.shuffled(random).take(OWN_PER_MIX / 2)).shuffled(random)
             val fresh = MixEngine.freshOnly(radio, known, blockedArtists).take(NEW_PER_MIX)
             known += fresh.map(TrackVersionStore::keyOf)
-            val woven = MixEngine.weave(own, fresh, MixEngine.OWN_BETWEEN_NEW)
+            val ownCount = maxOf(fresh.size, MIN_OWN_PER_MIX).coerceAtMost(OWN_PER_MIX)
+            val own = (anchorSongs.shuffled(random).take((ownCount + 1) / 2) +
+                ownOthers.shuffled(random).take(ownCount / 2)).shuffled(random)
+            val woven = MixEngine.weave(own, fresh, 1)
             if (woven.isEmpty()) return@mapNotNull null
             val artistNames = (listOf(seed.artist) + ownOthers.map { it.artist })
                 .map { it.split(",").first().trim() }
@@ -116,8 +117,9 @@ class DailyMixes(private val context: Context, private val online: OnlineMusicRe
 
     companion object {
         const val MIX_COUNT = 4
-        private const val OWN_PER_MIX = 18
-        private const val NEW_PER_MIX = 9
+        private const val OWN_PER_MIX = 14
+        private const val NEW_PER_MIX = 14
+        private const val MIN_OWN_PER_MIX = 6
         private const val RADIO_TIMEOUT_MS = 20_000L
     }
 }

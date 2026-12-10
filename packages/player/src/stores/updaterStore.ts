@@ -1,11 +1,22 @@
+import { listen } from '@tauri-apps/api/event';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { check, type Update } from '@tauri-apps/plugin-updater';
 import { create } from 'zustand';
 
 import { Logger } from '../services/logger';
+import { commands } from '../services/tauri/bindings';
+import { unwrapResult } from '../services/tauri/results';
 import { errorMessage } from '../utils/errorMessage';
 import { reportError } from '../utils/logging';
 import { getSetting } from './settingsStore';
+
+const UPDATE_PROGRESS_EVENT = 'updater:progress';
+
+type UpdateProgress = {
+  downloadedBytes: number;
+  totalBytes: number | null;
+  isDifferential: boolean;
+};
 
 export type UpdateCheckResult = 'available' | 'upToDate' | 'failed' | 'skipped';
 
@@ -98,30 +109,29 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       downloadProgress: 0,
       error: null,
     });
-    let totalSize = 0;
-    let downloadedSize = 0;
+    const stopListening = await listen<UpdateProgress>(
+      UPDATE_PROGRESS_EVENT,
+      ({ payload }) => {
+        const percentage = payload.totalBytes
+          ? Math.min(
+              100,
+              Math.round((payload.downloadedBytes / payload.totalBytes) * 100),
+            )
+          : 0;
+        set({ downloadProgress: percentage });
+      },
+    );
     try {
-      await updateInfo.downloadAndInstall((event) => {
-        if (event.event === 'Started' && event.data.contentLength) {
-          totalSize = event.data.contentLength;
-          set({ downloadProgress: 0 });
-        } else if (event.event === 'Progress') {
-          downloadedSize += event.data.chunkLength;
-          const percentage =
-            totalSize > 0 ? Math.round((downloadedSize / totalSize) * 100) : 0;
-          set({ downloadProgress: percentage });
-        } else if (event.event === 'Finished') {
-          set({
-            isDownloading: false,
-            isInstalling: true,
-            downloadProgress: 100,
-          });
-        }
-      });
+      const outcome = unwrapResult(await commands.installUpdate());
+      if (outcome.installed) {
+        Logger.updates.info(
+          `Installed ${outcome.version} after downloading ${Math.round((outcome.downloadedBytes ?? 0) / 1024)} KB of ${Math.round((outcome.packageBytes ?? 0) / 1024)} KB`,
+        );
+      }
       set({
         isDownloading: false,
         isInstalling: false,
-        isReadyToRestart: true,
+        isReadyToRestart: outcome.installed,
         downloadProgress: 100,
       });
     } catch (error) {
@@ -133,6 +143,8 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         isReadyToRestart: false,
         error: message,
       });
+    } finally {
+      stopListening();
     }
   },
 

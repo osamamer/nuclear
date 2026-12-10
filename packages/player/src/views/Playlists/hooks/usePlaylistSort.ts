@@ -6,7 +6,10 @@ import type {
   PlaylistIndexNode,
 } from '@nuclearplayer/model';
 
-import { usePlaylistPreferencesStore } from '../../../stores/playlistPreferencesStore';
+import {
+  rankPlaylists,
+  usePlaylistRanking,
+} from '../../../stores/playlistPreferencesStore';
 
 export type PlaylistSortBy =
   | 'custom'
@@ -58,9 +61,8 @@ const compareNames = (left: PlaylistFolder, right: PlaylistFolder) =>
 export const usePlaylistSort = (entries: PlaylistIndexNode[]) => {
   const [selectedSortBy, setSortBy] = useState<PlaylistSortBy>();
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const lastPlayed = usePlaylistPreferencesStore(
-    (state) => state.lastPlayedByPlaylist,
-  );
+  const { usageByPlaylist, lastPlayedByPlaylist: lastPlayed } =
+    usePlaylistRanking();
   const sortBy =
     selectedSortBy ??
     (entries.some(
@@ -94,13 +96,13 @@ export const usePlaylistSort = (entries: PlaylistIndexNode[]) => {
     const folders = entries.filter((entry) => entry.kind === 'folder');
     const playlists = entries.filter((entry) => entry.kind === 'playlist');
     if (sortBy === 'recentlyPlayed') {
-      playlists.sort(
-        (left, right) =>
-          (lastPlayed[right.id] ?? 0) - (lastPlayed[left.id] ?? 0),
-      );
+      const ranked = rankPlaylists(playlists, {
+        usageByPlaylist,
+        lastPlayedByPlaylist: lastPlayed,
+      });
       let playlistIndex = 0;
       return entries.map((entry) =>
-        entry.kind === 'folder' ? entry : playlists[playlistIndex++],
+        entry.kind === 'folder' ? entry : ranked[playlistIndex++],
       );
     }
 
@@ -112,7 +114,7 @@ export const usePlaylistSort = (entries: PlaylistIndexNode[]) => {
         sortDirection,
       ),
     ];
-  }, [entries, sortBy, sortDirection, lastPlayed]);
+  }, [entries, sortBy, sortDirection, lastPlayed, usageByPlaylist]);
 
   return {
     sortBy,

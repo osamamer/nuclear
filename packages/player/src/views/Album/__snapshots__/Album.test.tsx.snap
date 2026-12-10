@@ -1022,11 +1022,18 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
                     <div
                       class="border-border bg-muted flex size-48 shrink-0 items-center justify-center overflow-hidden border-(length:--border-width) shadow-2xl lg:size-60 rounded-md"
                     >
-                      <img
-                        alt="Prism"
-                        class="size-full object-cover select-none"
-                        src="https://img/album-cover.jpg"
-                      />
+                      <button
+                        aria-label="View image"
+                        class="group/artwork relative size-full cursor-zoom-in"
+                        data-testid="detail-hero-artwork-button"
+                        type="button"
+                      >
+                        <img
+                          alt="Prism"
+                          class="size-full object-cover transition-[filter] duration-200 select-none group-hover/artwork:brightness-110"
+                          src="https://img/album-cover.jpg"
+                        />
+                      </button>
                     </div>
                     <div
                       class="flex min-w-0 flex-1 flex-col gap-3"

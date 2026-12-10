@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-10T12:00",
+    "description": "Playlists are ordered by how much you listen to them, so a playlist climbs as you use it instead of jumping to the top after one song.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Pin playlists to the top of Add to playlist from the playlist menu or the picker.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Daily mixes are now half new songs.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Song pages show the album, release date, length, streams, your plays and genres.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Click album, artist, song and playlist covers to view them full screen and zoom in.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Linux updates download only the parts of the package that changed.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-10T12:00",
+    "description": "Playlists and songs you delete on one device stay deleted after syncing.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-10T00:00",
     "description": "Spotify metadata, YouTube streaming, and LRCLIB lyrics with Kugou as a backup now come built in and switched on, with no plugin installs needed. Installed copies are replaced by the built-in ones and keep their on or off state.",
     "type": "feature",

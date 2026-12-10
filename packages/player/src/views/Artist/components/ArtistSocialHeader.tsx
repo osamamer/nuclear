@@ -6,6 +6,7 @@ import { pickArtwork } from '@nuclearplayer/model';
 import { DetailHero } from '@nuclearplayer/ui';
 
 import { ConnectedFavoriteButton } from '../../../components/ConnectedFavoriteButton';
+import { useImageViewerLabels } from '../../../hooks/useImageViewerLabels';
 import { useArtistCapabilities } from '../hooks/useArtistCapabilities';
 import { useArtistSocialStats } from '../hooks/useArtistSocialStats';
 import { ArtistPlayActions } from './ArtistPlayActions';
@@ -20,6 +21,7 @@ export const ArtistSocialHeader: FC<ArtistSocialHeaderProps> = ({
   providerId,
   artistId,
 }) => {
+  const imageViewerLabels = useImageViewerLabels();
   const { t } = useTranslation('artist');
   const capabilities = useArtistCapabilities(providerId);
   const {
@@ -56,6 +58,8 @@ export const ArtistSocialHeader: FC<ArtistSocialHeaderProps> = ({
       eyebrow={t('title')}
       title={stats.name}
       artworkUrl={pickArtwork(stats.artwork, 'avatar', 600)?.url}
+      fullArtworkUrl={pickArtwork(stats.artwork, 'avatar', 1600)?.url}
+      imageViewerLabels={imageViewerLabels}
       artworkAlt={`${stats.name} avatar`}
       placeholder={<UserRound size={72} className="text-foreground/30" />}
       meta={<ArtistSocialStats providerId={providerId} artistId={artistId} />}

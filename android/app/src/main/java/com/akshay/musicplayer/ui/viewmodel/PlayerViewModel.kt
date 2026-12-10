@@ -1,5 +1,6 @@
 package com.akshay.musicplayer.ui.viewmodel
 
+import com.akshay.musicplayer.data.PlaylistUsage
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -2608,7 +2609,30 @@ class PlayerViewModel(
                     }
                 }
         }
+        viewModelScope.launch {
+            var lastCreditedKey: String? = null
+            combine(
+                _activePlaylistKey,
+                _playbackState.map { it.isPlaying }.distinctUntilChanged(),
+                _playbackState.map { it.currentTrackId }.distinctUntilChanged()
+            ) { key, playing, trackId -> if (playing && key != null && trackId != null) key to trackId else null }
+                .distinctUntilChanged()
+                .collectLatest { playing ->
+                    val (key, trackId) = playing ?: return@collectLatest
+                    if (trackId == lastCreditedTrackId) return@collectLatest
+                    delay(RECENT_PLAY_MIN_MS)
+                    lastCreditedTrackId = trackId
+                    val credit = if (key == lastCreditedKey) PlaylistUsage.SONG_CREDIT else PlaylistUsage.START_CREDIT
+                    lastCreditedKey = key
+                    playlistManager.creditPlaylistKey(key, credit)
+                }
+        }
     }
+
+    private var lastCreditedTrackId: Long? = null
+
+    val addSheetPins = playlistManager.addSheetPins
+    fun toggleAddSheetPin(key: String) = playlistManager.toggleAddSheetPin(key)
 
     private var lastUserSkipTime: Long = 0
     private fun canManuallyChangeTrack(targetTrackId: Long?): Boolean {

@@ -241,6 +241,13 @@ fun PlaylistDetailScreen(
                                     containerColor = dropdownBg,
                                     shadowElevation = 16.dp
                                 ) {
+                                    com.akshay.musicplayer.ui.components.AddSheetPinMenuItem(
+                                        pinKey = "local:${playlist.id}",
+                                        viewModel = viewModel,
+                                        textPrimary = textPrimary,
+                                        textSecondary = textSecondary,
+                                        onDone = { showMenu = false }
+                                    )
                                     DropdownMenuItem(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

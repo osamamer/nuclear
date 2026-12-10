@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -153,11 +154,15 @@ fun AddToPlaylistBottomSheet(
         pinnedKeys = pinnedKeys.orEmpty() + onDevice.map { it.key }.filter { saved[it] == true }
     }
 
-    val allItems = remember(everyItem, searchText, pinnedKeys) {
+    val userPins by viewModel.addSheetPins.collectAsState()
+    val allItems = remember(everyItem, searchText, pinnedKeys, userPins) {
         val query = searchText.trim()
         everyItem
             .filter { it.name.contains(query, ignoreCase = true) }
-            .sortedByDescending { it.key in pinnedKeys.orEmpty() }
+            .sortedWith(
+                compareByDescending<PlaylistItemWrapper> { it.key in userPins }
+                    .thenByDescending { it.key in pinnedKeys.orEmpty() }
+            )
     }
 
     fun saveChanges() {
@@ -330,6 +335,8 @@ fun AddToPlaylistBottomSheet(
                             checked = changes[item.key] ?: saved[item.key] ?: false,
                             enabled = item.key in saved || item.key in changes,
                             onCheckedChange = { changes[item.key] = it },
+                            isPinned = item.key in userPins,
+                            onTogglePin = { viewModel.toggleAddSheetPin(item.key) },
                             viewModel = viewModel,
                             cardBg = cardBg,
                             textPrimary = textPrimary,
@@ -401,6 +408,8 @@ private fun PlaylistChoiceRow(
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    isPinned: Boolean,
+    onTogglePin: () -> Unit,
     viewModel: PlayerViewModel,
     cardBg: Color,
     textPrimary: Color,
@@ -460,6 +469,15 @@ private fun PlaylistChoiceRow(
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        IconButton(onClick = onTogglePin, modifier = Modifier.size(36.dp)) {
+            Icon(
+                imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                contentDescription = if (isPinned) "Unpin ${item.name}" else "Pin ${item.name} to the top",
+                tint = if (isPinned) AccentOrange else textSecondary.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp)
             )
         }
 

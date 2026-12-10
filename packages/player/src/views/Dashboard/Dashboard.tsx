@@ -11,7 +11,10 @@ import { formatTimeMillis, ViewShell } from '@nuclearplayer/ui';
 import { PlaylistContextMenu } from '../../components/PlaylistContextMenu';
 import { useProviders } from '../../hooks/useProviders';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
-import { usePlaylistPreferencesStore } from '../../stores/playlistPreferencesStore';
+import {
+  rankPlaylists,
+  usePlaylistRanking,
+} from '../../stores/playlistPreferencesStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistArtwork } from '../Playlists/components/PlaylistArtwork';
@@ -125,22 +128,20 @@ const YourPlaylists: FC<{ playlists: PlaylistIndexEntry[] }> = ({
 export const Dashboard: FC = () => {
   const { t } = useTranslation('dashboard');
   const index = usePlaylistStore((state) => state.index);
-  const lastPlayed = usePlaylistPreferencesStore(
-    (state) => state.lastPlayedByPlaylist,
-  );
+  const { usageByPlaylist, lastPlayedByPlaylist } = usePlaylistRanking();
   const isStartingUp = useStartupStore((state) => state.isStartingUp);
   const providers = useProviders('dashboard') as DashboardProvider[];
   const playlists = useMemo(
     () =>
-      new PlaylistIndexTree(index)
-        .playlists()
-        .sort(
-          (first, second) =>
-            (lastPlayed[second.id] ?? 0) - (lastPlayed[first.id] ?? 0) ||
+      rankPlaylists(
+        new PlaylistIndexTree(index)
+          .playlists()
+          .sort((first, second) =>
             second.lastModifiedIso.localeCompare(first.lastModifiedIso),
-        )
-        .slice(0, 8),
-    [index, lastPlayed],
+          ),
+        { usageByPlaylist, lastPlayedByPlaylist },
+      ).slice(0, 8),
+    [index, usageByPlaylist, lastPlayedByPlaylist],
   );
 
   const activeWidgets = useMemo(() => {

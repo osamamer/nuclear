@@ -2,6 +2,7 @@ package com.akshay.musicplayer.ui.viewmodel.managers
 
 import android.content.SharedPreferences
 import android.util.Log
+import com.akshay.musicplayer.data.PlaylistUsage
 import com.akshay.musicplayer.data.db.OnlinePlaylistDao
 import com.akshay.musicplayer.data.db.OnlinePlaylistEntity
 import com.akshay.musicplayer.data.db.OnlinePlaylistTrackEntity
@@ -39,6 +40,55 @@ class PlaylistManager(
     private val _onlinePlaylists = MutableStateFlow<List<OnlinePlaylistEntity>>(emptyList())
     val onlinePlaylists: StateFlow<List<OnlinePlaylistEntity>> = _onlinePlaylists.asStateFlow()
 
+    private val _usage = MutableStateFlow(readUsage())
+
+    private val _addSheetPins = MutableStateFlow(
+        sharedPreferences.getStringSet(ADD_SHEET_PINS_KEY, emptySet()).orEmpty().toSet()
+    )
+    /** Keys ("online:<id>", "local:<id>", "youtube:<id>") kept at the top of Add to playlist. */
+    val addSheetPins: StateFlow<Set<String>> = _addSheetPins.asStateFlow()
+
+    fun toggleAddSheetPin(key: String) {
+        val next = if (key in _addSheetPins.value) _addSheetPins.value - key else _addSheetPins.value + key
+        _addSheetPins.value = next
+        sharedPreferences.edit().putStringSet(ADD_SHEET_PINS_KEY, next).apply()
+    }
+
+    private fun readUsage(): Map<String, PlaylistUsage> = runCatching {
+        val json = JSONObject(sharedPreferences.getString(USAGE_KEY, null) ?: return emptyMap())
+        json.keys().asSequence().associateWith { key ->
+            val entry = json.getJSONObject(key)
+            PlaylistUsage(entry.getDouble("score"), entry.getLong("updatedAt"))
+        }
+    }.getOrDefault(emptyMap())
+
+    /** Adds listening credit to a key from [findPlaylistKeyForQueue]. */
+    fun creditPlaylistKey(key: String, credit: Double, now: Long = System.currentTimeMillis()) {
+        val current = _usage.value
+        val next = current + (key to (current[key] ?: PlaylistUsage(0.0, now)).credited(credit, now))
+        _usage.value = next
+        val json = JSONObject()
+        next.forEach { (usageKey, usage) ->
+            json.put(usageKey, JSONObject().put("score", usage.score).put("updatedAt", usage.updatedAt))
+        }
+        sharedPreferences.edit().putString(USAGE_KEY, json.toString()).apply()
+    }
+
+    private fun <T> List<T>.rankedByUsage(
+        prefix: String,
+        id: (T) -> Long,
+        isPinned: (T) -> Boolean,
+        recentActivity: (T) -> Long,
+        usage: Map<String, PlaylistUsage>
+    ): List<T> {
+        val now = System.currentTimeMillis()
+        val (pinned, rest) = partition(isPinned)
+        return pinned + rest.sortedWith(
+            compareByDescending<T> { PlaylistUsage.scoreOf(usage, "${prefix}_${id(it)}", now) }
+                .thenByDescending(recentActivity)
+        )
+    }
+
     init {
         // One-time migration to clear legacy corrupted curated cache entries if any
         val isMigrated = sharedPreferences.getBoolean("curated_cache_v2_migrated", false)
@@ -59,7 +109,9 @@ class PlaylistManager(
 
     private fun loadPlaylists() {
         coroutineScope.launch {
-            playlistDao.getAllPlaylists().collect { list ->
+            combine(playlistDao.getAllPlaylists(), _usage) { list, usage ->
+                list.rankedByUsage("local", { it.id }, { it.isPinned }, { it.recentActivityAt }, usage)
+            }.collect { list ->
                 _playlists.value = list
             }
         }
@@ -67,7 +119,9 @@ class PlaylistManager(
 
     private fun loadOnlinePlaylists() {
         coroutineScope.launch {
-            onlinePlaylistDao.getAllOnlinePlaylists().collect { list ->
+            combine(onlinePlaylistDao.getAllOnlinePlaylists(), _usage) { list, usage ->
+                list.rankedByUsage("nuclear", { it.id }, { it.isPinned }, { it.recentActivityAt }, usage)
+            }.collect { list ->
                 _onlinePlaylists.value = list
             }
         }
@@ -622,5 +676,10 @@ class PlaylistManager(
             Log.e("NUCLEAR_IMPORT", "Failed to import playlists JSON", e)
             false
         }
+    }
+
+    private companion object {
+        const val USAGE_KEY = "playlist_usage_v1"
+        const val ADD_SHEET_PINS_KEY = "add_sheet_pinned_playlists"
     }
 }

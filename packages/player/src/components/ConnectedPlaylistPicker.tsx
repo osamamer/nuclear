@@ -1,4 +1,4 @@
-import { Heart, Plus } from 'lucide-react';
+import { Heart, Pin, PinOff, Plus } from 'lucide-react';
 import { FC, FormEvent, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -20,25 +20,26 @@ import {
 import { useFavoritesStore } from '../stores/favoritesStore';
 import { PlaylistIndexTree } from '../stores/PlaylistIndexTree';
 import { usePlaylistPickerStore } from '../stores/playlistPickerStore';
-import { usePlaylistPreferencesStore } from '../stores/playlistPreferencesStore';
+import {
+  rankPlaylists,
+  usePlaylistPreferencesStore,
+  usePlaylistRanking,
+} from '../stores/playlistPreferencesStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { reportError } from '../utils/logging';
 
 const useEditablePlaylists = () => {
   const index = usePlaylistStore((state) => state.index);
-  const lastPlayed = usePlaylistPreferencesStore(
-    (state) => state.lastPlayedByPlaylist,
-  );
+  const ranking = usePlaylistRanking();
   return useMemo(
     () =>
-      new PlaylistIndexTree(index)
-        .playlists()
-        .filter((playlist) => !playlist.isReadOnly)
-        .sort(
-          (left, right) =>
-            (lastPlayed[right.id] ?? 0) - (lastPlayed[left.id] ?? 0),
-        ),
-    [index, lastPlayed],
+      rankPlaylists(
+        new PlaylistIndexTree(index)
+          .playlists()
+          .filter((playlist) => !playlist.isReadOnly),
+        ranking,
+      ),
+    [index, ranking],
   );
 };
 
@@ -132,17 +133,29 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
     };
   }, [track, onClose, t]);
 
+  const pinnedPlaylistIds = usePlaylistPreferencesStore(
+    (state) => state.pinnedPlaylistIds,
+  );
+  const togglePinned = usePlaylistPreferencesStore(
+    (state) => state.togglePinned,
+  );
   const query = searchText.trim().toLowerCase();
   const visiblePlaylists = useMemo(() => {
-    const pinned = new Set([...created, ...(savedIn ?? [])]);
+    const userPinned = new Set(pinnedPlaylistIds);
+    const raised = new Set([...created, ...(savedIn ?? [])]);
     const matching = playlists.filter((playlist) =>
       playlist.name.toLowerCase().includes(query),
     );
     return [
-      ...matching.filter((playlist) => pinned.has(playlist.id)),
-      ...matching.filter((playlist) => !pinned.has(playlist.id)),
+      ...matching.filter((playlist) => userPinned.has(playlist.id)),
+      ...matching.filter(
+        (playlist) => !userPinned.has(playlist.id) && raised.has(playlist.id),
+      ),
+      ...matching.filter(
+        (playlist) => !userPinned.has(playlist.id) && !raised.has(playlist.id),
+      ),
     ];
-  }, [playlists, savedIn, created, query]);
+  }, [playlists, savedIn, created, query, pinnedPlaylistIds]);
 
   const toggle = (playlistId: string, isSelected: boolean) =>
     setSelected((current) =>
@@ -266,25 +279,58 @@ const PlaylistPickerBody: FC<PlaylistPickerBodyProps> = ({
           </p>
         )}
         {savedIn !== null &&
-          visiblePlaylists.map((playlist) => (
-            <Checkbox
-              key={playlist.id}
-              checked={selected.includes(playlist.id)}
-              onChange={(isSelected) => toggle(playlist.id, isSelected)}
-              disabled={isSaving}
-              aria-label={playlist.name}
-              className="hover:bg-foreground/10 w-full shrink-0 px-3 py-2"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
-                  {playlist.name}
-                </span>
-                <span className="text-foreground/60 block text-xs">
-                  {t('picker.songCount', { count: playlist.itemCount })}
-                </span>
-              </span>
-            </Checkbox>
-          ))}
+          visiblePlaylists.map((playlist) => {
+            const isPinned = pinnedPlaylistIds.includes(playlist.id);
+            return (
+              <div
+                key={playlist.id}
+                data-testid="playlist-picker-row"
+                className="group hover:bg-foreground/10 flex w-full shrink-0 items-center pr-2"
+              >
+                <Checkbox
+                  checked={selected.includes(playlist.id)}
+                  onChange={(isSelected) => toggle(playlist.id, isSelected)}
+                  disabled={isSaving}
+                  aria-label={playlist.name}
+                  className="min-w-0 flex-1 px-3 py-2"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
+                      {isPinned && (
+                        <Pin
+                          size={12}
+                          className="text-primary shrink-0"
+                          fill="currentColor"
+                          aria-label={t('picker.pinned')}
+                        />
+                      )}
+                      <span className="truncate">{playlist.name}</span>
+                    </span>
+                    <span className="text-foreground/60 block text-xs">
+                      {t('picker.songCount', { count: playlist.itemCount })}
+                    </span>
+                  </span>
+                </Checkbox>
+                <Button
+                  size="icon"
+                  variant="text"
+                  className={
+                    isPinned
+                      ? 'shrink-0 rounded-full'
+                      : 'shrink-0 rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                  }
+                  aria-label={t(isPinned ? 'picker.unpin' : 'picker.pin', {
+                    name: playlist.name,
+                  })}
+                  aria-pressed={isPinned}
+                  data-testid="playlist-picker-pin"
+                  onClick={() => togglePinned(playlist.id)}
+                >
+                  {isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+                </Button>
+              </div>
+            );
+          })}
       </ScrollableArea>
       <Dialog.Actions>
         <Button variant="text" onClick={onClose}>

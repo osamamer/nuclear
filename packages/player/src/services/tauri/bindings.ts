@@ -16,6 +16,7 @@ export const commands = {
 	ytdlpSearch: (query: string, maxResults: number | null) => typedError<YtdlpSearchResult[], string>(__TAURI_INVOKE("ytdlp_search", { query, maxResults })),
 	ytdlpGetStream: (url: string | null, videoId: string | null) => typedError<YtdlpStreamInfo, string>(__TAURI_INVOKE("ytdlp_get_stream", { url, videoId })),
 	ytdlpGetPlaylist: (url: string) => typedError<YtdlpPlaylistInfo, string>(__TAURI_INVOKE("ytdlp_get_playlist", { url })),
+	installUpdate: () => typedError<UpdateOutcome, string>(__TAURI_INVOKE("install_update")),
 	getStartupLogs: () => __TAURI_INVOKE<StartupLogEntry[]>("get_startup_logs"),
 	mcpStart: () => typedError<number, string>(__TAURI_INVOKE("mcp_start")),
 	mcpStop: () => typedError<null, string>(__TAURI_INVOKE("mcp_stop")),
@@ -264,6 +265,13 @@ export type TrackSnapshot = {
 	artworkUrl: string | null,
 	provider: string,
 	providerId: string,
+};
+
+export type UpdateOutcome = {
+	installed: boolean,
+	version: string | null,
+	downloadedBytes: number | null,
+	packageBytes: number | null,
 };
 
 export type YtdlpPlaylistEntry = {

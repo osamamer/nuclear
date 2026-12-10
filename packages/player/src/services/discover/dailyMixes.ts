@@ -20,12 +20,14 @@ import { normalizeName } from './trackKeys';
 
 export const MIX_COUNT = 4;
 const ANCHOR_POOL_SIZE = 16;
-const OWN_PER_MIX = 18;
-const NEW_PER_MIX = 9;
-const NEW_ARTISTS_PER_MIX = 6;
+const SONGS_PER_MIX = 28;
+const NEW_PER_MIX = SONGS_PER_MIX / 2;
+const OWN_PER_MIX = SONGS_PER_MIX - NEW_PER_MIX;
+const MIN_OWN_PER_MIX = 6;
+const NEW_ARTISTS_PER_MIX = 10;
 const TRACKS_PER_NEW_ARTIST = 2;
-const TOP_TRACK_DEPTH = 8;
-const OWN_BETWEEN_NEW = 2;
+const TOP_TRACK_DEPTH = 10;
+const OWN_BETWEEN_NEW = 1;
 
 export type DailyMix = {
   id: string;
@@ -190,7 +192,7 @@ const newTracksFromProvider = async (
   const recommendations = await withTimeout(
     discoveryHost.getRecommendations(own.slice(0, 10), {
       variety: 0.5,
-      limit: NEW_PER_MIX * 2,
+      limit: NEW_PER_MIX * 3,
     }),
     [],
     20_000,
@@ -242,10 +244,14 @@ export const buildDailyMixes = async ({
           : [];
     const recommended = uniqueSongs(shuffle(found)).slice(0, NEW_PER_MIX);
     shown.push(...recommended.flatMap(songKeysOfTrack));
+    const balancedOwn = own.slice(
+      0,
+      Math.max(recommended.length, MIN_OWN_PER_MIX),
+    );
     mixes.push({
       id: mixId(plan.anchor),
       artists: plan.artistNames.slice(0, 3),
-      tracks: weaveTracks(own, recommended, OWN_BETWEEN_NEW),
+      tracks: weaveTracks(balancedOwn, recommended, OWN_BETWEEN_NEW),
       newCount: recommended.length,
     });
   }

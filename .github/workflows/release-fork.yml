@@ -107,7 +107,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-libav libasound2 libgbm1 libnss3 libxss1
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-libav libasound2 libgbm1 libnss3 libxss1 zstd
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -120,6 +120,7 @@ jobs:
           scripts/build-chromium-deb.sh \
             "packages/player/src-tauri/target/release/bundle/deb/Nuclear_${VERSION}_amd64.deb" \
             "release-assets/Nuclear_${VERSION}_amd64.deb"
+          node scripts/deb-differential.mjs "release-assets/Nuclear_${VERSION}_amd64.deb"
 
       - name: Build Windows NSIS installer
         if: runner.os == 'Windows'
@@ -138,7 +139,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          $asset = @(Get-ChildItem -LiteralPath release-assets -File)
+          $asset = @(Get-ChildItem -LiteralPath release-assets -File | Where-Object { $_.Extension -ne '.blockmap' })
           if ($asset.Count -ne 1) { throw 'Expected exactly one installer to sign' }
           pnpm --filter @nuclearplayer/player exec tauri signer sign $asset[0].FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -174,6 +175,7 @@ jobs:
           nsis="Nuclear_${VERSION}_x64-setup.exe"
           base_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION"
           test -s "release-assets/$deb"
+          test -s "release-assets/$deb.blockmap"
           test -s "release-assets/$nsis"
           jq -n --arg version "$VERSION" \
             --arg deb_url "$base_url/$deb" --rawfile deb_sig "release-assets/$deb.sig" \

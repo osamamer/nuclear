@@ -22,7 +22,7 @@ import type {
 import { RECORD_SCHEMAS } from './schemas.ts';
 import { normalizeName, splitArtists } from './text.ts';
 
-const KEPT_VERSIONS = 10;
+const KEPT_VERSIONS = 50;
 const MASS_DELETE_MINIMUM = 10;
 const PAGE_ROWS = 500;
 const PAGE_BYTES = 4 * 1024 * 1024;
@@ -43,7 +43,7 @@ type PlayRow = {
   data: string | null;
 };
 
-type PushStatus = 'applied' | 'unchanged' | 'merged' | 'kept';
+type PushStatus = 'applied' | 'unchanged' | 'merged' | 'kept' | 'deleted';
 
 export type PushResult = {
   collection: Collection;
@@ -296,17 +296,12 @@ export class SyncStore {
       if (!row || !current) {
         return { collection, id, rev: row?.rev ?? 0, status: 'unchanged' };
       }
-      if (isStale) {
-        return {
-          collection,
-          id,
-          rev: row.rev,
-          status: 'kept',
-          data: view(current),
-        };
-      }
       const rev = this.#write(session, collection, id, null, current, row.rev);
       return { collection, id, rev, status: 'applied' };
+    }
+
+    if (row && current === null && baseRev > 0) {
+      return { collection, id, rev: row.rev, status: 'deleted' };
     }
 
     const base = isStale

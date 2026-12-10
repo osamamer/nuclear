@@ -5,6 +5,7 @@ pub mod bridge;
 mod chromium_host;
 pub mod commands;
 pub mod db;
+pub mod differential_update;
 pub mod discord;
 pub mod downloads;
 pub mod history;
@@ -78,6 +79,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         ytdlp::ytdlp_search,
         ytdlp::ytdlp_get_stream,
         ytdlp::ytdlp_get_playlist,
+        differential_update::install_update,
         logging::get_startup_logs,
         mcp::mcp_start,
         mcp::mcp_stop,

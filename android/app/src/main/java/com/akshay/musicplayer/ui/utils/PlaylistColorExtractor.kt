@@ -8,7 +8,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.util.Size
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
@@ -18,6 +18,8 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.akshay.musicplayer.domain.models.TrackEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -221,6 +223,32 @@ object PlaylistColorExtractor {
     }
 }
 
+/** Gradients already worked out, so reopening a playlist starts in its real colours. */
+private object PlaylistGradientCache {
+    private const val PREFS = "playlist_gradients"
+    private const val MAX_ENTRIES = 300
+    private val memory = object : LinkedHashMap<String, List<Color>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Color>>?) = size > MAX_ENTRIES
+    }
+
+    fun get(context: Context, key: String): List<Color>? = synchronized(memory) {
+        memory[key] ?: context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, null)
+            ?.split(',')
+            ?.mapNotNull { it.toLongOrNull()?.let { argb -> Color(argb.toInt()) } }
+            ?.takeIf { it.size >= 2 }
+            ?.also { memory[key] = it }
+    }
+
+    fun put(context: Context, key: String, gradient: List<Color>) = synchronized(memory) {
+        memory[key] = gradient
+        val encoded = gradient.joinToString(",") { (it.value shr 32).toLong().and(0xFFFFFFFFL).toString() }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, encoded).apply()
+    }
+}
+
+private val NeutralGradient = listOf(Color(0xFF3A3A3C), Color(0xFF1C1C1E))
+private const val SNAP_WITHIN_MS = 450L
+
 @Composable
 fun rememberPlaylistGradient(
     tracks: List<TrackEntity>,
@@ -229,39 +257,42 @@ fun rememberPlaylistGradient(
     artworkUrl: String? = null
 ): List<Color> {
     val context = LocalContext.current
-    val initial = remember(title, fallbackGradient) {
-        fallbackGradient ?: PlaylistColorExtractor.getDeterministicGradient(title)
+    val cacheKey = "$title|${artworkUrl.orEmpty()}"
+    val initial = remember(cacheKey, fallbackGradient) {
+        PlaylistGradientCache.get(context, cacheKey) ?: fallbackGradient ?: NeutralGradient
     }
-    var currentGradient by remember(title) { mutableStateOf(initial) }
+    val first = remember(cacheKey) { Animatable(initial[0]) }
+    val second = remember(cacheKey) { Animatable(initial[1]) }
+    val shownAt = remember(cacheKey) { System.currentTimeMillis() }
 
-    LaunchedEffect(tracks, title, artworkUrl) {
+    suspend fun show(gradient: List<Color>) {
+        if (gradient.size < 2) return
+        PlaylistGradientCache.put(context, cacheKey, gradient)
+        if (System.currentTimeMillis() - shownAt < SNAP_WITHIN_MS) {
+            first.snapTo(gradient[0])
+            second.snapTo(gradient[1])
+        } else {
+            coroutineScope {
+                launch { first.animateTo(gradient[0], tween(400)) }
+                launch { second.animateTo(gradient[1], tween(400)) }
+            }
+        }
+    }
+
+    LaunchedEffect(tracks, cacheKey) {
         val fromCover = artworkUrl?.takeIf { it.startsWith("http") }?.let {
             PlaylistColorExtractor.extractGradientFromUrl(context, it)
         }
         if (fromCover != null && fromCover.size >= 2) {
-            currentGradient = fromCover
+            show(fromCover)
             return@LaunchedEffect
         }
-        if (tracks.isEmpty()) {
-            currentGradient = fallbackGradient ?: PlaylistColorExtractor.getDeterministicGradient(title)
-            return@LaunchedEffect
-        }
+        if (tracks.isEmpty()) return@LaunchedEffect
         val extracted = PlaylistColorExtractor.extractGradientColors(context, tracks)
-        if (extracted != null && extracted.size >= 2) {
-            currentGradient = extracted
-        }
+            ?: fallbackGradient
+            ?: PlaylistColorExtractor.getDeterministicGradient(title)
+        show(extracted)
     }
 
-    val animatedColor1 by animateColorAsState(
-        targetValue = currentGradient.getOrElse(0) { initial[0] },
-        animationSpec = tween(durationMillis = 400),
-        label = "grad1"
-    )
-    val animatedColor2 by animateColorAsState(
-        targetValue = currentGradient.getOrElse(1) { initial[1] },
-        animationSpec = tween(durationMillis = 400),
-        label = "grad2"
-    )
-
-    return listOf(animatedColor1, animatedColor2)
+    return listOf(first.value, second.value)
 }

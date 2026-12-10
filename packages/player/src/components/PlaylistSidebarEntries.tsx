@@ -7,7 +7,10 @@ import { SidebarNavigationItem } from '@nuclearplayer/ui';
 import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
 import { usePlaybackActivity } from '../hooks/usePlaybackActivity';
 import { PlaylistIndexTree } from '../stores/PlaylistIndexTree';
-import { usePlaylistPreferencesStore } from '../stores/playlistPreferencesStore';
+import {
+  rankPlaylists,
+  usePlaylistRanking,
+} from '../stores/playlistPreferencesStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { PlaylistArtwork } from '../views/Playlists/components/PlaylistArtwork';
 import { PlaylistContextMenu } from './PlaylistContextMenu';
@@ -23,21 +26,19 @@ export const PlaylistSidebarEntries: FC<PlaylistSidebarEntriesProps> = ({
 }) => {
   const { t } = useTranslation('playlists');
   const index = usePlaylistStore((state) => state.index);
-  const lastPlayed = usePlaylistPreferencesStore(
-    (state) => state.lastPlayedByPlaylist,
-  );
+  const { usageByPlaylist, lastPlayedByPlaylist } = usePlaylistRanking();
   const currentPlaylistId = useCurrentQueueItem()?.playlistId;
   const { hasStartedPlayback, isPaused } = usePlaybackActivity();
-  const playlists = new PlaylistIndexTree(index)
-    .playlists()
-    .filter(
-      (playlist) =>
-        !activeOnly ||
-        (hasStartedPlayback && currentPlaylistId === playlist.id),
-    )
-    .sort(
-      (left, right) => (lastPlayed[right.id] ?? 0) - (lastPlayed[left.id] ?? 0),
-    );
+  const playlists = rankPlaylists(
+    new PlaylistIndexTree(index)
+      .playlists()
+      .filter(
+        (playlist) =>
+          !activeOnly ||
+          (hasStartedPlayback && currentPlaylistId === playlist.id),
+      ),
+    { usageByPlaylist, lastPlayedByPlaylist },
+  );
 
   if (activeOnly && playlists.length === 0) {
     return null;

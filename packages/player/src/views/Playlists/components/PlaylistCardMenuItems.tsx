@@ -2,6 +2,8 @@ import {
   DownloadIcon,
   FolderInputIcon,
   FolderOutputIcon,
+  PinIcon,
+  PinOffIcon,
   PlusIcon,
   ShareIcon,
   Trash2Icon,
@@ -13,6 +15,7 @@ import { Popover } from '@nuclearplayer/ui';
 
 import { useAutoDownloadPlaylist } from '../../../hooks/useAutoDownloadPlaylist';
 import { usePlaylistExport } from '../../../hooks/usePlaylistExport';
+import { usePlaylistPreferencesStore } from '../../../stores/playlistPreferencesStore';
 
 type PlaylistCardMenuItemsProps = {
   playlistId: string;
@@ -36,6 +39,12 @@ export const PlaylistCardMenuItems: FC<PlaylistCardMenuItemsProps> = ({
   const { t } = useTranslation('playlists');
   const { exportAsJson } = usePlaylistExport(playlistId);
   const { isSelected, toggle } = useAutoDownloadPlaylist(playlistId);
+  const isPinned = usePlaylistPreferencesStore((state) =>
+    state.pinnedPlaylistIds.includes(playlistId),
+  );
+  const togglePinned = usePlaylistPreferencesStore(
+    (state) => state.togglePinned,
+  );
 
   return (
     <>
@@ -48,6 +57,13 @@ export const PlaylistCardMenuItems: FC<PlaylistCardMenuItemsProps> = ({
           {t('addToQueue')}
         </Popover.Item>
       )}
+      <Popover.Item
+        icon={isPinned ? <PinOffIcon size={16} /> : <PinIcon size={16} />}
+        onClick={() => togglePinned(playlistId)}
+        data-testid="pin-playlist-action"
+      >
+        {t(isPinned ? 'unpin' : 'pin')}
+      </Popover.Item>
       <Popover.Item
         icon={<ShareIcon size={16} />}
         onClick={exportAsJson}

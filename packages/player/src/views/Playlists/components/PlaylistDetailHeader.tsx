@@ -1,5 +1,5 @@
 import { PencilIcon } from 'lucide-react';
-import type { FC, ReactNode } from 'react';
+import { useState, type FC, type ReactNode } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import type { Playlist } from '@nuclearplayer/model';
@@ -8,11 +8,13 @@ import {
   Button,
   cn,
   formatTimeMillis,
+  ImageViewer,
   Input,
   Textarea,
   Tooltip,
 } from '@nuclearplayer/ui';
 
+import { useImageViewerLabels } from '../../../hooks/useImageViewerLabels';
 import { usePlaylistPreferencesStore } from '../../../stores/playlistPreferencesStore';
 import { PlaylistArtwork } from './PlaylistArtwork';
 import { usePlaylistDetailHeader } from './usePlaylistDetailHeader';
@@ -61,6 +63,10 @@ export const PlaylistDetailHeader: FC<PlaylistDetailHeaderProps> = ({
     save,
     cancel,
   } = usePlaylistDetailHeader(playlist);
+  const imageViewerLabels = useImageViewerLabels();
+  const [isViewerOpen, setViewerOpen] = useState(false);
+  const singleCover =
+    !isEditing && thumbnails?.length === 1 ? thumbnails[0] : undefined;
 
   return (
     <section
@@ -109,17 +115,38 @@ export const PlaylistDetailHeader: FC<PlaylistDetailHeaderProps> = ({
       )}
       <div className="flex min-w-0 items-end gap-4 px-4 pt-6 pb-4 @md:gap-6 @md:px-6 @md:pt-8 @md:pb-5">
         <div className="bg-background/55 motion-safe:animate-in motion-safe:fade-in-70 motion-safe:zoom-in-95 aspect-square w-[clamp(4.75rem,18cqw,10rem)] shrink-0 overflow-hidden rounded-xl shadow-lg ring-1 shadow-black/25 ring-white/10 select-none motion-safe:transition-transform motion-safe:duration-400 motion-safe:hover:-translate-y-1">
-          <PlaylistArtwork
-            name={playlist.name}
-            thumbnails={
-              isEditing
-                ? editArtworkUrl.trim()
-                  ? [editArtworkUrl.trim()]
-                  : []
-                : thumbnails
-            }
-          />
+          {singleCover ? (
+            <button
+              type="button"
+              className="size-full cursor-zoom-in"
+              aria-label={imageViewerLabels.open}
+              data-testid="playlist-artwork-button"
+              onClick={() => setViewerOpen(true)}
+            >
+              <PlaylistArtwork name={playlist.name} thumbnails={thumbnails} />
+            </button>
+          ) : (
+            <PlaylistArtwork
+              name={playlist.name}
+              thumbnails={
+                isEditing
+                  ? editArtworkUrl.trim()
+                    ? [editArtworkUrl.trim()]
+                    : []
+                  : thumbnails
+              }
+            />
+          )}
         </div>
+        {singleCover && (
+          <ImageViewer
+            isOpen={isViewerOpen}
+            onClose={() => setViewerOpen(false)}
+            src={singleCover}
+            alt={playlist.name}
+            labels={imageViewerLabels}
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3 pr-7">
           {isEditing ? (
             <div className="flex flex-col gap-3">

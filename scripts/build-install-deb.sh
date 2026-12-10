@@ -45,6 +45,7 @@ if [[ ! -f "$backend_deb" || ! "$backend_deb" -nt "$build_marker" ]]; then
 fi
 
 "$repo_root/scripts/build-chromium-deb.sh" "$backend_deb" "$deb_file"
+node "$repo_root/scripts/deb-differential.mjs" "$deb_file"
 package_name="$(dpkg-deb --field "$deb_file" Package)"
 package_version="$(dpkg-deb --field "$deb_file" Version)"
 package_architecture="$(dpkg-deb --field "$deb_file" Architecture)"
@@ -77,4 +78,8 @@ if [[ -n "$verification" ]]; then
   printf '%s\n' "$verification" >&2
   exit 1
 fi
+update_cache="${XDG_CACHE_HOME:-$HOME/.cache}/com.nuclearplayer/updates"
+mkdir -p "$update_cache"
+cp -f "$deb_file" "$update_cache/installed.deb.partial"
+mv -f "$update_cache/installed.deb.partial" "$update_cache/installed.deb"
 printf 'Installed and verified Nuclear %s from %s\n' "$version" "$deb_file"

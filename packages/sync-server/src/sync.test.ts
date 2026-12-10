@@ -229,12 +229,40 @@ describe('Sync', () => {
     expect(itemIds(body.results[0].data)).toEqual(['a', 'b']);
   });
 
-  it('keeps a playlist that was edited after another device deleted it offline', async () => {
+  it('deletes a playlist even when another device edited it in the meantime', async () => {
     const rev = await pushPlaylist(['a']);
     await desktop.push({ records: [record(playlist(['a', 'b']), rev)] });
     const { body } = await phone.push({ records: [record(null, rev)] });
-    expect(body.results[0].status).toBe('kept');
-    expect(itemIds(body.results[0].data)).toEqual(['a', 'b']);
+    expect(body.results[0].status).toBe('applied');
+    expect((await desktop.changes()).body.records[0].data).toBeNull();
+  });
+
+  it('does not bring back a deleted playlist when a device that had it syncs an old copy', async () => {
+    const rev = await pushPlaylist(['a']);
+    await phone.push({ records: [record(null, rev)] });
+    const { body } = await desktop.push({
+      records: [record(playlist(['a', 'b']), rev)],
+    });
+    expect(body.results[0].status).toBe('deleted');
+    expect((await desktop.changes()).body.records[0].data).toBeNull();
+  });
+
+  it('adds a deleted playlist back from a device syncing it for the first time', async () => {
+    const rev = await pushPlaylist(['a']);
+    await desktop.push({ records: [record(null, rev)] });
+    const laptop = await server.login('desktop');
+    const { body } = await laptop.push({ records: [record(playlist(['a']))] });
+    expect(body.results[0].status).toBe('applied');
+  });
+
+  it('keeps a song removed on one device out when another device syncs an old copy', async () => {
+    const rev = await pushPlaylist(['a', 'b', 'c']);
+    const { data } = await phonePlaylist();
+    await desktop.push({ records: [record(playlist(['a', 'c']), rev)] });
+    const { body } = await phone.push({
+      records: [record({ ...data, name: 'Renamed' }, rev)],
+    });
+    expect(itemIds(body.results[0].data)).toEqual(['a', 'c']);
   });
 
   it('passes deletions on to other devices', async () => {

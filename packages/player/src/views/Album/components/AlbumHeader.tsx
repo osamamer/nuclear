@@ -7,6 +7,7 @@ import { ArtistLinks, DetailHero, formatTimeMillis } from '@nuclearplayer/ui';
 
 import { ConnectedFavoriteButton } from '../../../components/ConnectedFavoriteButton';
 import { DetailActions } from '../../../components/DetailActions';
+import { useImageViewerLabels } from '../../../hooks/useImageViewerLabels';
 import { useSongNavigation } from '../../../hooks/useSongNavigation';
 import { albumToTracks, useAlbumDetails } from '../../../queries/albumDetails';
 
@@ -16,6 +17,7 @@ type AlbumHeaderProps = {
 };
 
 export const AlbumHeader: FC<AlbumHeaderProps> = ({ providerId, albumId }) => {
+  const imageViewerLabels = useImageViewerLabels();
   const { t } = useTranslation('album');
   const { openArtist } = useSongNavigation();
   const {
@@ -60,6 +62,8 @@ export const AlbumHeader: FC<AlbumHeaderProps> = ({ providerId, albumId }) => {
       eyebrow={t('title')}
       title={album.title}
       artworkUrl={pickArtwork(album.artwork, 'cover', 600)?.url}
+      fullArtworkUrl={pickArtwork(album.artwork, 'cover', 1600)?.url}
+      imageViewerLabels={imageViewerLabels}
       backdropUrl={pickArtwork(album.artwork, 'cover', 300)?.url}
       placeholder={<Disc3 size={72} className="text-foreground/30" />}
       meta={

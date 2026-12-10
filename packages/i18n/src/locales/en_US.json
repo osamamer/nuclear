@@ -21,7 +21,12 @@
       "retry": "Retry",
       "moreActions": "More actions",
       "mute": "Mute",
-      "unmute": "Unmute"
+      "unmute": "Unmute",
+      "viewImage": "View image",
+      "closeImage": "Close image",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Reset zoom"
     },
     "errors": {
       "network": "Network error. Please check your connection.",
@@ -461,11 +466,14 @@
       "added_other": "Added to {{count}} playlists",
       "removed_one": "Removed from {{count}} playlist",
       "removed_other": "Removed from {{count}} playlists",
-      "error": "Couldn't update your playlists"
+      "error": "Couldn't update your playlists",
+      "pin": "Pin {{name}} to the top",
+      "unpin": "Unpin {{name}}",
+      "pinned": "Pinned"
     },
     "filterPlaylists": "Filter playlists...",
     "sortBy": {
-      "recentlyPlayed": "Recently played",
+      "recentlyPlayed": "Most played",
       "custom": "Custom",
       "name": "Name",
       "dateAdded": "Date added",
@@ -507,7 +515,9 @@
       "removeFrom": "Remove from folder",
       "empty": "This folder is empty",
       "emptyDescription": "Move playlists here from their menu, or create a new one"
-    }
+    },
+    "pin": "Pin to top of Add to playlist",
+    "unpin": "Unpin from Add to playlist"
   },
   "search": {
     "title": "Search",
@@ -1281,7 +1291,12 @@
     "title": "Song",
     "popularBy": "Popular by {{artist}}",
     "streams_one": "{{formatted}} stream",
-    "streams_other": "{{formatted}} streams"
+    "streams_other": "{{formatted}} streams",
+    "yourPlays_one": "{{count}} play by you",
+    "yourPlays_other": "{{count}} plays by you",
+    "released": "Released {{date}}",
+    "trackNumber": "Track {{number}}",
+    "lastPlayedOn": "Last played {{date}}"
   },
   "account": {
     "title": "Account",

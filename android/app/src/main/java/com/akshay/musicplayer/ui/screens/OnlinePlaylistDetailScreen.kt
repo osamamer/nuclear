@@ -105,7 +105,9 @@ fun OnlinePlaylistDetailScreen(
     /** Plays exactly the list shown (sorted / filtered) starting at an index. Preferred over onTrackClick. */
     onPlayTracks: ((tracks: List<TrackEntity>, startIndex: Int) -> Unit)? = null,
     /** Normalised title -> Spotify play count, from SpotifyPlayCounts. Shown after the artist. */
-    playCounts: Map<String, Long> = emptyMap()
+    playCounts: Map<String, Long> = emptyMap(),
+    /** Key of this playlist in the Add to playlist sheet, enabling the pin menu item. */
+    addSheetPinKey: String? = null
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
@@ -377,6 +379,16 @@ fun OnlinePlaylistDetailScreen(
                                             else viewModel?.playOnlineShuffle(filteredTracks)
                                         }
                                     )
+
+                                    if (viewModel != null && addSheetPinKey != null) {
+                                        com.akshay.musicplayer.ui.components.AddSheetPinMenuItem(
+                                            pinKey = addSheetPinKey,
+                                            viewModel = viewModel,
+                                            textPrimary = textPrimary,
+                                            textSecondary = textSecondary,
+                                            onDone = { showMenu = false }
+                                        )
+                                    }
 
                                     if (viewModel != null) {
                                         DropdownMenuItem(
