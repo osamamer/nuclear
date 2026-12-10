@@ -195,7 +195,7 @@ const ScrollingSyncedLyrics: FC<ScrollingSyncedLyricsProps> = ({
     <ScrollableArea
       viewportRef={viewportRef}
       className="text-3xl"
-      viewportClassName="scroll-smooth mask-y-from-95%"
+      viewportClassName="mask-y-from-95%"
     >
       <SyncedLyrics
         {...props}

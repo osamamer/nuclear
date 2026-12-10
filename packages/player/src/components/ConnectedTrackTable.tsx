@@ -25,6 +25,7 @@ type ConnectedTrackTableProps = Omit<
   activeTrackKey?: string;
   showSpotifyStreams?: boolean;
   sourcePlaylistId?: string;
+  onPlayTrack?: (track: Track, index: number) => void;
 };
 
 export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
@@ -33,6 +34,7 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
     activeTrackKey,
     showSpotifyStreams,
     sourcePlaylistId,
+    onPlayTrack,
     ...restProps
   } = props;
   const { tracks, display } = restProps;
@@ -52,13 +54,17 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
 
   const playNow = useCallback(
     (track: Track, index: number) => {
+      if (onPlayTrack) {
+        onPlayTrack(track, index);
+        return;
+      }
       if (sourcePlaylistId) {
         playbackManager.playTracks(tracks, sourcePlaylistId, index);
         return;
       }
       trackActions.playNow(track);
     },
-    [sourcePlaylistId, tracks, trackActions],
+    [onPlayTrack, sourcePlaylistId, tracks, trackActions],
   );
 
   const TrackContextMenuWrapper = useMemo<FC<ContextMenuWrapperProps<Track>>>(

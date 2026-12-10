@@ -1,10 +1,10 @@
-import { FC } from 'react';
+import { FC, useCallback, useRef } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import { isSyncedLyricsType } from '@nuclearplayer/model';
 import { NuclearJam, NuclearJamLyricsState } from '@nuclearplayer/ui';
 
-import { usePlaybackPositionMs } from '../hooks/usePlaybackPositionMs';
+import { usePlaybackClock } from '../hooks/usePlaybackPositionMs';
 import { useRemoteStore } from './remoteStore';
 
 type RemoteLyricsProps = {
@@ -27,9 +27,16 @@ export const RemoteLyrics: FC<RemoteLyricsProps> = ({
   const isPlaying = useRemoteStore(
     (store) => store.playback?.status === 'playing',
   );
-  const positionMs = usePlaybackPositionMs(
+  const isAdvancing = isPlaying && hasSyncedLyrics(state);
+  const offsetMsRef = useRef(offsetMs);
+  offsetMsRef.current = offsetMs;
+  const { positionMs, getPositionMs } = usePlaybackClock(
     seekSeconds,
-    isPlaying && hasSyncedLyrics(state),
+    isAdvancing,
+  );
+  const getAdjustedPositionMs = useCallback(
+    (frameTime: number) => getPositionMs(frameTime) - offsetMsRef.current,
+    [getPositionMs],
   );
 
   return (
@@ -38,6 +45,8 @@ export const RemoteLyrics: FC<RemoteLyricsProps> = ({
       positionMs={positionMs - offsetMs}
       textSize={textSize}
       onSeek={(lineStartMs) => onSeekToSeconds((lineStartMs + offsetMs) / 1000)}
+      isPlaying={isAdvancing}
+      getPositionMs={getAdjustedPositionMs}
       labels={{
         nothingPlayingTitle: t('nothingPlaying'),
         nothingPlayingSubtitle: t('nothingPlayingDescription'),

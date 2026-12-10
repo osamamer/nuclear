@@ -8,6 +8,7 @@ import { EmptyState, formatTimeMillis } from '@nuclearplayer/ui';
 import { ConnectedTrackTable } from '../../components/ConnectedTrackTable';
 import { DetailActions } from '../../components/DetailActions';
 import { useCurrentQueueItem } from '../../hooks/useCurrentQueueItem';
+import { playbackManager } from '../../services/playback';
 import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { MixCover, mixCoverUrls } from '../Dashboard/components/MixCover';
 
@@ -119,6 +120,9 @@ export const DailyMix: FC = () => {
         <ConnectedTrackTable
           key={mix.id}
           tracks={tracks}
+          onPlayTrack={(_, trackIndex) =>
+            playbackManager.playCollection(tracks, trackIndex)
+          }
           scrollHeader={header}
           activeTrackKey={
             currentTrack

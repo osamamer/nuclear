@@ -46,7 +46,7 @@ type QueueStore = Queue & {
   ) => boolean;
   playPlaylist: (
     tracks: Track[],
-    playlistId: string,
+    playlistId: string | undefined,
     startIndex: number,
   ) => boolean;
   addToQueue: (tracks: Track[], playlistId?: string) => void;
@@ -449,7 +449,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   ),
 
   playPlaylist: withPersistence(
-    (tracks: Track[], playlistId: string, startIndex: number) => {
+    (tracks: Track[], playlistId: string | undefined, startIndex: number) => {
       const state = get();
       const playable = getPlayableTrackEntries(tracks);
       if (!playable.length || isLeavingCurrentTrackRefused(state)) {

@@ -1,10 +1,12 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { DateTime } from 'luxon';
 
 import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { useQueueStore } from '../../stores/queueStore';
+import { useSoundStore } from '../../stores/soundStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
+import { createMockTrack } from '../../test/utils/mockTrack';
 import {
   createDiscoverWrapper,
   topArtist,
@@ -98,6 +100,40 @@ describe('Dashboard daily mixes', () => {
     expect(titles).toEqual(
       expect.arrayContaining(['Karma Police', 'No Surprises']),
     );
+  });
+
+  it('continues through the mix from a clicked song while keeping queued songs', async () => {
+    DashboardWrapper.dailyMixes.seedToday(DateTime.now().toISODate()!, [
+      'First',
+      'Second',
+      'Third',
+    ]);
+    const queue = useQueueStore.getState();
+    queue.replaceQueue(
+      ['Earlier', 'Playing', 'Old continuation'].map(createMockTrack),
+      'old-playlist',
+      1,
+    );
+    queue.addToQueue([createMockTrack('Queued manually')]);
+    queue.addNext([createMockTrack('Play next')]);
+
+    await DashboardWrapper.mount();
+    await DashboardWrapper.dailyMixes.open('Daily Mix 1');
+    await DashboardWrapper.dailyMixes.findOpenTitles();
+    act(() => useSoundStore.getState().play());
+    await DashboardWrapper.dailyMixes.playOpenTrack('Second');
+
+    expect(queue.getCurrentItem()?.track.title).toBe('Second');
+    expect(
+      useQueueStore.getState().items.map((item) => item.track.title),
+    ).toEqual([
+      'Earlier',
+      'Playing',
+      'Second',
+      'Play next',
+      'Queued manually',
+      'Third',
+    ]);
   });
 
   it('keeps equal liked and new songs when recommendations are scarce', async () => {

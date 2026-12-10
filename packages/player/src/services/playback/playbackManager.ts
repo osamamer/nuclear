@@ -50,6 +50,12 @@ export class PlaybackManager {
     this.play();
   };
 
+  playCollection = (tracks: Track[], startIndex = 0): void => {
+    if (useQueueStore.getState().playPlaylist(tracks, undefined, startIndex)) {
+      this.play();
+    }
+  };
+
   pause = (): void => {
     this.playRequested = false;
     useSoundStore.getState().pause();

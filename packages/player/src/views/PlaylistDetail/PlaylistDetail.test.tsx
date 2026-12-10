@@ -45,6 +45,8 @@ vi.mock('sonner', () => ({
   toast: {
     error: (...args: unknown[]) => toastError(...args),
     success: (...args: unknown[]) => toastSuccess(...args),
+    loading: vi.fn(),
+    dismiss: vi.fn(),
   },
 }));
 

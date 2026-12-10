@@ -208,6 +208,16 @@ export const DashboardWrapper = {
         .getAllByTestId('track-title')
         .map((title) => title.textContent);
     },
+    async playOpenTrack(title: string) {
+      const section = await screen.findByTestId('daily-mix-view');
+      const row = within(section)
+        .getAllByTestId('track-row')
+        .find(
+          (element) =>
+            within(element).getByTestId('track-title').textContent === title,
+        )!;
+      await userEvent.click(row);
+    },
   },
 
   explore: {

@@ -32,6 +32,8 @@ export type NuclearJamLyricsProps = {
   textSize?: number;
   onSeek: (lineStartMs: number) => void;
   labels: NuclearJamLyricsLabels;
+  isPlaying?: boolean;
+  getPositionMs?: (frameTime: number) => number;
 };
 
 const TEXT_SIZE_CLASSES = ['text-xl', 'text-2xl', 'text-3xl'];
@@ -47,7 +49,7 @@ export const NuclearJamLyrics: FC<NuclearJamLyricsProps> = ({
       <ScrollableArea
         viewportRef={viewportRef}
         className="min-h-0 flex-1"
-        viewportClassName="scroll-smooth mask-y-from-95% px-6 py-6"
+        viewportClassName="mask-y-from-95% px-6 py-6"
       >
         <NuclearJamLyricsContent
           {...props}

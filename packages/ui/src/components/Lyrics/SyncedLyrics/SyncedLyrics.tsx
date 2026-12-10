@@ -29,6 +29,8 @@ type SyncedLyricsProps = Omit<ComponentProps<'div'>, 'children'> & {
   labels: SyncedLyricsLabels;
   viewportRef: RefObject<HTMLDivElement>;
   autoScroll: boolean;
+  isPlaying?: boolean;
+  getPositionMs?: (frameTime: number) => number;
 };
 
 export const SyncedLyrics: FC<SyncedLyricsProps> = ({
@@ -38,6 +40,8 @@ export const SyncedLyrics: FC<SyncedLyricsProps> = ({
   labels,
   viewportRef,
   autoScroll,
+  isPlaying,
+  getPositionMs,
   className,
   ...props
 }) => {
@@ -52,7 +56,14 @@ export const SyncedLyrics: FC<SyncedLyricsProps> = ({
     activeLineDirection,
     scrollToActiveLine,
     linesRef,
-  } = useSyncedLyrics({ lines, positionMs, viewportRef, autoScroll });
+  } = useSyncedLyrics({
+    lines,
+    positionMs,
+    viewportRef,
+    autoScroll,
+    isPlaying,
+    getPositionMs,
+  });
 
   return (
     <div

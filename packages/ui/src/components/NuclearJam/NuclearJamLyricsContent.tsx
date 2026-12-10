@@ -20,6 +20,8 @@ type NuclearJamLyricsContentProps = {
   labels: NuclearJamLyricsLabels;
   textClassName: string;
   viewportRef: RefObject<HTMLDivElement>;
+  isPlaying?: boolean;
+  getPositionMs?: (frameTime: number) => number;
 };
 
 export const NuclearJamLyricsContent: FC<NuclearJamLyricsContentProps> = ({
@@ -29,6 +31,8 @@ export const NuclearJamLyricsContent: FC<NuclearJamLyricsContentProps> = ({
   labels,
   textClassName,
   viewportRef,
+  isPlaying,
+  getPositionMs,
 }) => {
   if (state.status === 'nothingPlaying') {
     return (
@@ -87,6 +91,8 @@ export const NuclearJamLyricsContent: FC<NuclearJamLyricsContentProps> = ({
       labels={{ currentLine: labels.currentLine }}
       viewportRef={viewportRef}
       autoScroll
+      isPlaying={isPlaying}
+      getPositionMs={getPositionMs}
     />
   );
 };

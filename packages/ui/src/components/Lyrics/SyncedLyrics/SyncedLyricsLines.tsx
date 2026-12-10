@@ -1,4 +1,12 @@
-import { FC, Fragment, memo, RefObject, useCallback, useRef } from 'react';
+import {
+  FC,
+  Fragment,
+  memo,
+  RefObject,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 
 import type {
   LyricsSegment,
@@ -29,21 +37,35 @@ type SyncedLyricsLinesProps = {
 const PAST = Number.MAX_SAFE_INTEGER;
 const FUTURE = -1;
 
-const settledPosition = (
-  line: { startMs: number; endMs: number },
+const settledWordPosition = (
+  range: { startMs: number; endMs: number },
   positionMs: number,
 ) => {
-  if (positionMs >= line.endMs) {
+  if (positionMs >= range.endMs) {
     return PAST;
   }
-  if (positionMs < line.startMs) {
+  if (positionMs < range.startMs) {
     return FUTURE;
   }
   return positionMs;
 };
 
+const settledLinePosition = (
+  range: { startMs: number; endMs: number },
+  positionMs: number,
+) => {
+  if (positionMs >= range.endMs) {
+    return PAST;
+  }
+  if (positionMs < range.startMs) {
+    return FUTURE;
+  }
+  return range.startMs;
+};
+
 const MemoWordLine = memo(WordSyncedLyricsLine);
 const MemoLine = memo(LineSyncedLyricsLine);
+const MemoBreak = memo(InstrumentalBreak);
 
 export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
   lyricsType,
@@ -67,6 +89,11 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
     return handler;
   }, []);
 
+  const breaks = useMemo(
+    () => lines.map((_, index) => getBreakBefore(lines, index)),
+    [lines],
+  );
+
   const refFor = (index: number) =>
     index === activeLineIndex
       ? activeLineRef
@@ -75,10 +102,14 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
         : undefined;
 
   const breakBefore = (index: number) => {
-    const instrumentalBreak = getBreakBefore(lines, index);
+    const instrumentalBreak = breaks[index];
     return (
       instrumentalBreak && (
-        <InstrumentalBreak {...instrumentalBreak} positionMs={positionMs} />
+        <MemoBreak
+          startMs={instrumentalBreak.startMs}
+          endMs={instrumentalBreak.endMs}
+          positionMs={settledWordPosition(instrumentalBreak, positionMs)}
+        />
       )
     );
   };
@@ -91,7 +122,7 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
           <MemoWordLine
             ref={refFor(index)}
             line={line}
-            positionMs={settledPosition(line, positionMs)}
+            positionMs={settledWordPosition(line, positionMs)}
             onClick={clickFor(line.startMs)}
           />
         </Fragment>
@@ -106,7 +137,7 @@ export const SyncedLyricsLines: FC<SyncedLyricsLinesProps> = ({
         <MemoLine
           ref={refFor(index)}
           line={line}
-          positionMs={settledPosition(line, positionMs)}
+          positionMs={settledLinePosition(line, positionMs)}
           onClick={clickFor(line.startMs)}
         />
       </Fragment>
