@@ -38,8 +38,12 @@ describe('Queue', () => {
   beforeEach(() => {
     resetQueueStore();
 
-    useSettingsStore.getState().setValue('playback.streamExpiryMs', 3600000);
-    useSettingsStore.getState().setValue('playback.streamResolutionRetries', 3);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamExpiryMs', 3600000);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamResolutionRetries', 3);
 
     providersHost.clear();
 

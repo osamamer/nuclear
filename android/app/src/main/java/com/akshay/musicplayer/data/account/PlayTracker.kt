@@ -33,7 +33,7 @@ class PlayTracker(private val newId: () -> String) {
                 current = listen.copy(msPlayed = listen.msPlayed + (tick - lastTick).coerceIn(0L, MAX_TICK_MS))
             }
             val restarted = state.currentTrackId == listen.trackId &&
-                isNearEnd(listen) && state.currentPositionMs < RESTART_POSITION_MS
+                isNearEnd(listen) && state.currentPositionMs < RESTART_POSITION_MS && state.currentPositionMs < listen.positionMs
             if (state.currentTrackId != listen.trackId || restarted) {
                 saved += listOfNotNull(finish(if (isNearEnd(listen)) FINISHED else SKIPPED))
             }
@@ -68,16 +68,20 @@ class PlayTracker(private val newId: () -> String) {
         val ended = current?.copy(endReason = reason)
         current = null
         wasPlaying = false
-        return ended?.takeIf { it.msPlayed >= MIN_LISTEN_MS }
+        return ended?.takeIf { counts(it) }
     }
 
+    private fun counts(listen: Listen): Boolean =
+        listen.msPlayed >= MIN_LISTEN_MS ||
+            (listen.endReason == FINISHED && listen.durationMs in 1 until MIN_LISTEN_MS)
+
     private fun isNearEnd(listen: Listen): Boolean =
-        listen.durationMs > 0L && listen.durationMs - listen.positionMs <= NEAR_END_MS
+        listen.durationMs > 0L && listen.durationMs - listen.positionMs <= minOf(NEAR_END_MS, listen.durationMs / 10)
 
     private companion object {
         const val FINISHED = "finished"
         const val SKIPPED = "skipped"
-        const val MIN_LISTEN_MS = 2_000L
+        const val MIN_LISTEN_MS = 30_000L
         const val SAVE_EVERY_MS = 30_000L
         const val NEAR_END_MS = 5_000L
         const val RESTART_POSITION_MS = 3_000L

@@ -24,7 +24,22 @@ jobs:
         with:
           repository: osamamer/nuclear
           ref: ${{ inputs.source_ref }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Compute fork version
+        shell: bash
+        run: |
+          BASE=$(jq -r .version packages/player/src-tauri/tauri.conf.json | sed 's/-.*//')
+          echo "VERSION=${BASE}-osama.$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+
+      - name: Set installer version
+        run: >-
+          node -e 'const fs = require("node:fs");
+          const path = "packages/player/src-tauri/tauri.conf.json";
+          const config = JSON.parse(fs.readFileSync(path, "utf8"));
+          config.version = process.env.VERSION;
+          fs.writeFileSync(path, JSON.stringify(config, null, 2));'
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

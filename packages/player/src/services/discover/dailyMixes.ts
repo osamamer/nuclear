@@ -2,14 +2,21 @@ import shuffle from 'lodash-es/shuffle';
 
 import type { ArtistRef, Track, TrackRef } from '@nuclearplayer/model';
 
+import { trackPreferenceId, useAccountStore } from '../../stores/accountStore';
+import {
+  matchesBlacklistRule,
+  useBlacklistStore,
+} from '../../stores/blacklistStore';
 import { trackRefToTrack } from '../../utils/trackRefToTrack';
 import { discoveryHost } from '../discoveryHost';
 import { metadataHost } from '../metadataHost';
 import { providersHost } from '../providersHost';
+import { fillMissingArtwork } from './artworkLookup';
 import {
   activeMetadataProvider,
   fetchRelated,
   mapWithConcurrency,
+  resolveArtist,
   supportsRelatedDiscovery,
   weightedSample,
   withTimeout,
@@ -28,6 +35,8 @@ const TRACKS_PER_NEW_ARTIST = 2;
 const TOP_TRACK_DEPTH = 10;
 const OWN_BETWEEN_NEW = 1;
 const BUILD_TIMEOUT_MS = 20_000;
+const ARTWORK_TIMEOUT_MS = 10_000;
+export const FULL_MIX_TRACKS = 10;
 
 export type DailyMix = {
   id: string;
@@ -76,6 +85,21 @@ export const weaveTracks = (
     }
   });
   return [...woven, ...remaining];
+};
+
+export const isSparseMixes = (mixes: DailyMix[]) =>
+  mixes.length === 0 ||
+  mixes.some((mix) => mix.tracks.length < FULL_MIX_TRACKS);
+
+const isAllowed = (track: Track) => {
+  const { rules } = useBlacklistStore.getState();
+  const { preferences } = useAccountStore.getState();
+  return (
+    !rules.some((rule) => matchesBlacklistRule(rule, track)) &&
+    track.artists.every(
+      ({ name }) => !preferences[trackPreferenceId(name, track.title)],
+    )
+  );
 };
 
 const tracksByArtist = (library: Track[]) => {
@@ -194,6 +218,29 @@ const ownTracksFor = (
   return shuffle([...chosenAnchor, ...chosenOthers, ...extraAnchor]);
 };
 
+const anchorTopTracks = async (
+  anchor: TasteArtist,
+  providerId: string,
+): Promise<Track[]> => {
+  const artist = await resolveArtist(anchor.name, providerId);
+  if (!artist) {
+    return [];
+  }
+  const topTracks = await withTimeout<TrackRef[]>(
+    metadataHost.fetchArtistTopTracks(artist.source.id, providerId),
+    [],
+  );
+  return topTracks.map(trackRefToTrack).filter(isAllowed);
+};
+
+const withAnchorFavorites = (own: Track[], anchorTracks: Track[]): Track[] => {
+  const ownKeys = new Set(own.flatMap(songKeysOfTrack));
+  const extra = uniqueSongs(anchorTracks)
+    .filter((track) => songKeysOfTrack(track).every((key) => !ownKeys.has(key)))
+    .slice(0, OWN_PER_MIX - own.length);
+  return [...own, ...extra];
+};
+
 const newTracksFromProvider = async (
   own: Track[],
   isFresh: (track: Track) => boolean,
@@ -209,13 +256,30 @@ const newTracksFromProvider = async (
   return recommendations.filter(isFresh).slice(0, NEW_PER_MIX);
 };
 
+const withArtwork = async (
+  mixes: DailyMix[],
+  providerId: string | undefined,
+): Promise<DailyMix[]> => {
+  const filled = await fillMissingArtwork(
+    mixes.flatMap((mix) => mix.tracks),
+    providerId,
+    Date.now() + ARTWORK_TIMEOUT_MS,
+  );
+  let offset = 0;
+  return mixes.map((mix) => {
+    const mixTracks = filled.slice(offset, offset + mix.tracks.length);
+    offset += mix.tracks.length;
+    return { ...mix, tracks: mixTracks };
+  });
+};
+
 const mixId = (anchor: TasteArtist) => `mix-${normalizeName(anchor.name)}`;
 
 export const buildDailyMixes = async ({
   profile,
   random = Math.random,
 }: Options): Promise<DailyMix[]> => {
-  const owned = tracksByArtist(profile.libraryTracks);
+  const owned = tracksByArtist(profile.familiarTracks);
   const anchors = pickAnchors(profile, owned, random);
   if (anchors.length === 0) {
     return [];
@@ -252,7 +316,18 @@ export const buildDailyMixes = async ({
     if (!plan || Date.now() >= deadline) {
       break;
     }
-    const own = ownTracksFor(plan, owned, random);
+    const ownFromLibrary = ownTracksFor(plan, owned, random);
+    const own =
+      ownFromLibrary.length < OWN_PER_MIX && canUseRelated && metadataProvider
+        ? withAnchorFavorites(
+            ownFromLibrary,
+            await withTimeout(
+              anchorTopTracks(plan.anchor, metadataProvider.id),
+              [],
+              Math.max(1, deadline - Date.now()),
+            ),
+          )
+        : ownFromLibrary;
     const isFresh = createFreshnessCheck(profile, new Set(shown));
     const found =
       canUseRelated && metadataProvider
@@ -287,5 +362,5 @@ export const buildDailyMixes = async ({
       newCount: count,
     });
   }
-  return mixes;
+  return withArtwork(mixes, metadataProvider?.id);
 };

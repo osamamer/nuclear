@@ -1,10 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { registerBuiltInCoreSettings } from '../services/coreSettings';
 import { providersHost } from '../services/providersHost';
 import { useHistoryStore } from '../stores/historyStore';
 import { setSetting } from '../stores/settingsStore';
+import { useSoundStore } from '../stores/soundStore';
 import type { TauriCommandMocks } from '../test/utils/commandMocks';
 import { ok } from '../test/utils/commandMocks';
 import { QueueWrapper } from './Queue.test-wrapper';
@@ -49,14 +50,32 @@ export const createListeningHistoryWrapper = (
     }));
   },
 
+  listenFor(seconds: number, durationSeconds = 180) {
+    const startedAt = Date.now();
+    act(() => {
+      for (let elapsed = 1; elapsed <= seconds; elapsed++) {
+        vi.setSystemTime(startedAt + elapsed * 1000);
+        useSoundStore.getState().updatePlayback(elapsed, durationSeconds);
+      }
+    });
+  },
+
   async startPlayback(durationSeconds?: number) {
-    await QueueWrapper.mount();
-    await SoundWrapper.initAndPlay();
-    SoundWrapper.fireCanPlay(durationSeconds);
+    await this.startPlaybackWithoutListening(durationSeconds);
+    const startedAt = Date.now();
+    this.listenFor(30, durationSeconds);
+    vi.setSystemTime(startedAt);
+    act(() => useSoundStore.getState().updatePlayback(0, durationSeconds ?? 0));
 
     await waitFor(() => {
       expect(this.events).toHaveLength(1);
     });
+  },
+
+  async startPlaybackWithoutListening(durationSeconds?: number) {
+    await QueueWrapper.mount();
+    await SoundWrapper.initAndPlay();
+    SoundWrapper.fireCanPlay(durationSeconds);
   },
 
   async mountWithoutWaitingForEvents() {

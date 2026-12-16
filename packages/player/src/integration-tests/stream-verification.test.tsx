@@ -53,8 +53,12 @@ describe('Stream verification', () => {
     useStreamVerificationStore.setState({ verifications: {} });
     streamVerificationApi.clearCache();
 
-    useSettingsStore.getState().setValue('playback.streamExpiryMs', 3600000);
-    useSettingsStore.getState().setValue('playback.streamResolutionRetries', 1);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamExpiryMs', 3600000);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamResolutionRetries', 1);
     useSettingsStore
       .getState()
       .setValue('core.playback.streamVerification', true);

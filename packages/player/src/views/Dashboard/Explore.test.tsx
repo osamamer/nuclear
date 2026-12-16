@@ -63,6 +63,23 @@ describe('Dashboard explore section', () => {
     expect(DashboardWrapper.emptyState).not.toBeInTheDocument();
   });
 
+  it('offers several songs when only one related artist is available', async () => {
+    Discover.seedRelatedMetadataProvider({
+      Radiohead: { related: ['Portishead'], topTracks: [] },
+      Portishead: {
+        related: [],
+        topTracks: ['Roads', 'Glory Box', 'Sour Times', 'Wandering Star'],
+      },
+    });
+    Discover.mockHistory({
+      recentArtists: [topArtist('Radiohead', 4_000_000)],
+      allTimeTracks: [],
+    });
+    await DashboardWrapper.mount();
+    const titles = await DashboardWrapper.explore.findTitles();
+    expect(new Set(titles).size).toBeGreaterThan(1);
+  });
+
   it('never suggests songs that are already in a playlist', async () => {
     Discover.seedRelatedMetadataProvider(GRAPH);
     Discover.mockHistory({
@@ -155,12 +172,20 @@ describe('Dashboard explore section', () => {
       recentArtists: [topArtist('Radiohead', 4_000_000)],
       allTimeTracks: [],
     });
-    DashboardWrapper.explore.seedLastPicks(['Teardrop'], { hoursAgo: 0.1 });
+    const picks = [
+      'Teardrop',
+      'Angel',
+      'Risingson',
+      'Inertia Creeps',
+      'Black Milk',
+      'Dissolved Girl',
+    ];
+    DashboardWrapper.explore.seedLastPicks(picks, { hoursAgo: 0.1 });
 
     await DashboardWrapper.mount();
 
-    expect(await DashboardWrapper.explore.findTitles()).toEqual(['Teardrop']);
+    expect(await DashboardWrapper.explore.findTitles()).toEqual(picks);
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(await DashboardWrapper.explore.findTitles()).toEqual(['Teardrop']);
+    expect(await DashboardWrapper.explore.findTitles()).toEqual(picks);
   });
 });

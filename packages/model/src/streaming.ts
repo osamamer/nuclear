@@ -29,9 +29,11 @@ export type StreamCandidate = {
   title: string;
   durationMs?: number;
   thumbnail?: string;
+  uploader?: string;
   stream?: Stream;
   lastResolvedAtIso?: string;
   failed: boolean;
+  timedOut?: boolean;
   userSelected?: boolean;
   source: ProviderRef;
 };

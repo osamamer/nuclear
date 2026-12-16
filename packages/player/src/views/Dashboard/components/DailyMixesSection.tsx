@@ -58,7 +58,7 @@ const MixCard: FC<MixCardProps> = ({ mix, number, onOpen }) => {
 
 export const DailyMixesSection: FC = () => {
   const { t } = useTranslation('dashboard');
-  const { data: mixes, isPending, isFetching, refetch } = useDailyMixes();
+  const { data: mixes, isPending, isFetching, rebuild } = useDailyMixes();
   const navigate = useNavigate();
 
   if (!isPending && (mixes ?? []).length === 0) {
@@ -84,7 +84,7 @@ export const DailyMixesSection: FC = () => {
           variant="text"
           data-testid="daily-mixes-refresh"
           disabled={isFetching}
-          onClick={() => void refetch()}
+          onClick={() => void rebuild()}
         >
           <RefreshCw
             size={15}

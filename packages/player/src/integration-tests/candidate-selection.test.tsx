@@ -56,8 +56,12 @@ describe('Queue candidate selection', () => {
       crossOrigin: '',
     });
 
-    useSettingsStore.getState().setValue('playback.streamExpiryMs', 3600000);
-    useSettingsStore.getState().setValue('playback.streamResolutionRetries', 1);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamExpiryMs', 3600000);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamResolutionRetries', 1);
     useStartupStore.setState({ isStartingUp: false });
 
     providersHost.clear();

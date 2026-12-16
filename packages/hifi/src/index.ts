@@ -10,3 +10,4 @@ export { type AudioSource, type SoundStatus } from './types';
 export { LoggerProvider } from './LoggerProvider';
 export { SoundError, type SoundErrorCode } from './SoundError';
 export { type HifiLogger } from './types';
+export { audioPrefetch } from './fmp4/AudioPrefetch';

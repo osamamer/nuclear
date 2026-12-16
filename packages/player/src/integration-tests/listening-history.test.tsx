@@ -44,6 +44,97 @@ describe('Listening history', () => {
     vi.useRealTimers();
   });
 
+  it('does not record a play until the track has been listened to for 30 seconds', async () => {
+    await Wrapper.startPlaybackWithoutListening(180);
+
+    Wrapper.listenFor(29);
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(0);
+
+    Wrapper.listenFor(1);
+
+    await waitFor(() => {
+      expect(Wrapper.events).toHaveLength(1);
+    });
+    expect(Wrapper.events[0].kind).toBe('started');
+  });
+
+  it('records a play only once however long the track keeps playing', async () => {
+    await Wrapper.startPlayback(180);
+
+    Wrapper.listenFor(60);
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(1);
+  });
+
+  it('records nothing when the user skips before 30 seconds', async () => {
+    await Wrapper.startPlaybackWithoutListening(180);
+
+    Wrapper.listenFor(20);
+    await PlayerBarWrapper.nextButton.click();
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(0);
+  });
+
+  it('does not count time spent paused', async () => {
+    await Wrapper.startPlaybackWithoutListening(180);
+
+    Wrapper.listenFor(20);
+    await PlayerBarWrapper.pauseButton.click();
+    vi.setSystemTime(Date.now() + 120_000);
+    await PlayerBarWrapper.playButton.click();
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(0);
+
+    Wrapper.listenFor(10);
+
+    await waitFor(() => {
+      expect(Wrapper.events.map((event) => event.kind)).toEqual([
+        'started',
+        'paused',
+        'resumed',
+      ]);
+    });
+  });
+
+  it('does not count seeking ahead as listening', async () => {
+    await Wrapper.startPlaybackWithoutListening(180);
+
+    act(() => useSoundStore.getState().updatePlayback(100, 180));
+    await PlayerBarWrapper.seekBar.clickAtPercent(90);
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(0);
+  });
+
+  it('records a track shorter than 30 seconds when it finishes', async () => {
+    await Wrapper.startPlaybackWithoutListening(20);
+
+    Wrapper.listenFor(20, 20);
+    SoundWrapper.fireEnded();
+
+    await waitFor(() => {
+      expect(Wrapper.events.map((event) => event.kind)).toEqual([
+        'started',
+        'finished',
+      ]);
+    });
+  });
+
+  it('records nothing for a short track that is skipped', async () => {
+    await Wrapper.startPlaybackWithoutListening(20);
+
+    Wrapper.listenFor(10, 20);
+    await PlayerBarWrapper.nextButton.click();
+    await act(() => Promise.resolve());
+
+    expect(Wrapper.events).toHaveLength(0);
+  });
+
   it('records a completed play when a track plays to the end', async () => {
     await Wrapper.startPlayback();
 
@@ -206,6 +297,11 @@ describe('Listening history', () => {
     SoundWrapper.fireEnded();
 
     await waitFor(() => {
+      expect(Wrapper.events).toHaveLength(2);
+    });
+    Wrapper.listenFor(30);
+
+    await waitFor(() => {
       expect(Wrapper.events).toHaveLength(3);
     });
     expect(Wrapper.events[1]).toEqual({
@@ -265,11 +361,14 @@ describe('Listening history', () => {
     await StreamResolutionWrapper.streaming.register();
     await StreamResolutionWrapper.startQueuePlayback(['Track 1', 'Track 2']);
 
+    Wrapper.listenFor(30);
     SoundWrapper.fireEnded();
     await StreamResolutionWrapper.streaming.waitForSearch('Track 2');
 
     SoundWrapper.fireCanPlay();
     await StreamResolutionWrapper.streaming.releaseSearch('Track 2');
+    Wrapper.listenFor(30);
+    await act(() => Promise.resolve());
 
     expect(Wrapper.timeline).toEqual([
       { playId: '1', kind: 'started', track: 'Track 1' },
@@ -287,6 +386,7 @@ describe('Listening history', () => {
     await AlbumWrapper.addTrackToQueueViaContextMenu('Countdown');
     await SoundWrapper.playCurrentItem();
     SoundWrapper.fireCanPlay();
+    Wrapper.listenFor(30);
 
     await waitFor(() => {
       expect(Wrapper.events).toHaveLength(1);

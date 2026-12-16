@@ -350,6 +350,12 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
             if (isOnlineStream) {
                 onlineRepo.invalidateStreamCache(videoId)
 
+                val errorAtMs = android.os.SystemClock.elapsedRealtime()
+                if (lastErrorTrackId == curTrack.id && errorAtMs - lastStreamErrorAtMs > STREAM_ERROR_RETRY_RESET_MS) {
+                    trackErrorRetryCount = 0
+                }
+                lastStreamErrorAtMs = errorAtMs
+
                 val shouldRetry = lastErrorTrackId != curTrack.id || trackErrorRetryCount < 2
                 if (shouldRetry) {
                     if (lastErrorTrackId != curTrack.id) {
@@ -374,7 +380,15 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
                     return
                 }
 
-                Log.w("NUCLEAR_SYNC", "ExoPlayer retries exhausted on '${curTrack.title}'. Checking next track in queue...")
+                if (isNetworkClassError(error)) {
+                    Log.w("NUCLEAR_NET", "ExoPlayer retries exhausted on '${curTrack.title}' with a network error [${error.errorCodeName}]. Waiting for the network instead of skipping.")
+                    isPlayingLosslessOnline = false
+                    isPlayingDirectOnline = false
+                    handleOnlineTrackNetworkError(curTrack, savedPos)
+                    return
+                }
+
+                Log.w("NUCLEAR_SYNC", "ExoPlayer retries exhausted on '${curTrack.title}' [${error.errorCodeName}]. Checking next track in queue...")
                 val nextIdx = findNextAllowedQueueIndex(currentQueueIndex + 1)
                 if (nextIdx != null) {
                     Log.i("NUCLEAR_SYNC", "Auto-advancing to next track at index $nextIdx after error on '${curTrack.title}'")
@@ -701,6 +715,28 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
     private val failedVideoIdsMap = java.util.concurrent.ConcurrentHashMap<Long, MutableSet<String>>()
     private var trackErrorRetryCount = 0
     private var lastErrorTrackId: Long? = null
+    private var lastStreamErrorAtMs = 0L
+
+    private fun isNetworkClassError(error: androidx.media3.common.PlaybackException): Boolean {
+        val networkCodes = setOf(
+            androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+            androidx.media3.common.PlaybackException.ERROR_CODE_TIMEOUT
+        )
+        if (error.errorCode in networkCodes) return true
+        var cause: Throwable? = error.cause
+        while (cause != null) {
+            if (cause is java.net.SocketException ||
+                cause is java.net.UnknownHostException ||
+                cause is java.io.InterruptedIOException ||
+                cause is java.io.EOFException ||
+                cause is javax.net.ssl.SSLException
+            ) return true
+            cause = cause.cause
+        }
+        return false
+    }
 
     private fun isOnlineTrack(track: TrackEntity): Boolean {
         return track.filePath.startsWith("online:") ||
@@ -977,7 +1013,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
         val action: () -> Unit = {
             mediaController?.let { controller ->
-                controller.repeatMode = currentRepeatMode
+                controller.repeatMode = singleStreamRepeatMode()
                 controller.setMediaItem(mediaItem, startPositionMs)
                 controller.prepare()
                 if (autoPlay) {
@@ -1066,7 +1102,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
         val action: () -> Unit = {
             mediaController?.let { controller ->
-                controller.repeatMode = currentRepeatMode
+                controller.repeatMode = singleStreamRepeatMode()
                 controller.setMediaItem(mediaItem, startPositionMs)
                 controller.prepare()
                 if (autoPlay) {
@@ -1395,20 +1431,15 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
             }
         }
         com.akshay.musicplayer.media.service.MediaSessionBridge.hasNextItem = {
-            val mode = getRepeatMode()
-            if (mode == Player.REPEAT_MODE_ALL) {
-                tracksQueue.isNotEmpty()
-            } else {
-                currentQueueIndex < tracksQueue.size - 1
-            }
+            val wrapsAround = getRepeatMode() == Player.REPEAT_MODE_ALL ||
+                com.akshay.musicplayer.media.service.MediaSessionBridge.onUserNextRequested != null
+            tracksQueue.isNotEmpty() && (wrapsAround || currentQueueIndex < tracksQueue.size - 1)
         }
         com.akshay.musicplayer.media.service.MediaSessionBridge.hasPreviousItem = {
-            val mode = getRepeatMode()
-            if (mode == Player.REPEAT_MODE_ALL) {
-                tracksQueue.isNotEmpty()
-            } else {
-                currentQueueIndex > 0
-            }
+            tracksQueue.isNotEmpty()
+        }
+        com.akshay.musicplayer.media.service.MediaSessionBridge.onResumeRequested = {
+            mainHandler.post { resumeFromExternalPlay() }
         }
         com.akshay.musicplayer.media.service.MediaSessionBridge.onSeekRequested = { seekMs ->
             mainHandler.post {
@@ -1458,6 +1489,21 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
                 Log.e("ExoPlayerController", "Failed to connect to MediaController: ${e.message}", e)
             }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    private fun resumeFromExternalPlay() {
+        Log.i("NUCLEAR_SYNC", "External play on a stopped player (waitingForNetwork=$isWaitingForNetwork, online=$isPlayingOnline, resolving=${onlineResolutionJob?.isActive == true})")
+        if (isRestoringOnlineLossless) {
+            pendingAutoPlayOnResolve = true
+            _playbackState.value = _playbackState.value.copy(isPlaying = true)
+            return
+        }
+        if (onlineResolutionJob?.isActive == true) return
+        if (isPlayingOnline) {
+            ytPlayerManager.play()
+            return
+        }
+        togglePlayPause()
     }
 
     private fun notifyQueueOrCommandsChanged() {
@@ -2053,10 +2099,13 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     private var currentRepeatMode: Int = Player.REPEAT_MODE_OFF
 
+    private fun singleStreamRepeatMode(): Int =
+        if (currentRepeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+
     override fun setRepeatMode(mode: Int) {
         currentRepeatMode = mode
         if (!isPlayingOnline) {
-            mediaController?.repeatMode = mode
+            mediaController?.repeatMode = if (isPlayingDirectOnline || isPlayingLosslessOnline) singleStreamRepeatMode() else mode
         }
         notifyQueueOrCommandsChanged()
     }
@@ -2445,6 +2494,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
             com.akshay.musicplayer.media.service.MediaSessionBridge.onNextRequested = null
             com.akshay.musicplayer.media.service.MediaSessionBridge.onPreviousRequested = null
             com.akshay.musicplayer.media.service.MediaSessionBridge.onPlayRequested = null
+            com.akshay.musicplayer.media.service.MediaSessionBridge.onResumeRequested = null
             com.akshay.musicplayer.media.service.MediaSessionBridge.onPauseRequested = null
             com.akshay.musicplayer.media.service.MediaSessionBridge.hasNextItem = null
             com.akshay.musicplayer.media.service.MediaSessionBridge.hasPreviousItem = null
@@ -2480,6 +2530,7 @@ class ExoPlayerController(private val context: Context) : MediaPlayerController 
 
     companion object {
         private const val LOADING_MEDIA_ID_PREFIX = "nuclear_loading:"
+        private const val STREAM_ERROR_RETRY_RESET_MS = 60_000L
 
         @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile

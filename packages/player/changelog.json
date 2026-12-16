@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-16T18:55",
+    "description": "Nuclear preloads upcoming songs and retries timed-out tracks in the background. You can adjust how many songs to preload in Playback settings.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Choose Version now favors official audio by the artist, keeps your saved picks, and shows the channel, duration, bitrate and codec when available.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Artist pages now show your liked songs by that artist.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Listening history counts a play after 30 seconds of listening, or when a shorter song finishes.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Suggestions and Daily Mixes can use synced listening history and look up missing artwork even without downloaded playlists.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Windows builds now use the correct update version and apply your theme to the taskbar icon. History sync and streaming are ready sooner at startup.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-16T18:55",
+    "description": "Android handles car and Bluetooth playback buttons more reliably and avoids skipping songs on temporary connection errors.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-10T20:45",
     "description": "Lyrics are now preloaded as soon as a song starts playing so opening the Lyrics view shows them right away.",
     "type": "improvement",

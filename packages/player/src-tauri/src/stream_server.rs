@@ -316,21 +316,18 @@ pub fn init_stream_server(app_handle: AppHandle) {
     let (ready_tx, ready_rx) = oneshot::channel();
     tauri::async_runtime::spawn(start_server(state, ready_tx));
 
-    let handle = app_handle.clone();
-    tauri::async_runtime::spawn(async move {
-        match ready_rx.await {
-            Ok(Ok(port)) => {
-                log::info!("Stream server ready on port {port}");
-                handle.manage(StreamServerState { port });
-            }
-            Ok(Err(message)) => {
-                log::error!("Stream server failed to start: {message}");
-            }
-            Err(_) => {
-                log::error!("Stream server task exited before reporting ready");
-            }
+    match tauri::async_runtime::block_on(ready_rx) {
+        Ok(Ok(port)) => {
+            log::info!("Stream server ready on port {port}");
+            app_handle.manage(StreamServerState { port });
         }
-    });
+        Ok(Err(message)) => {
+            log::error!("Stream server failed to start: {message}");
+        }
+        Err(_) => {
+            log::error!("Stream server task exited before reporting ready");
+        }
+    }
 }
 
 #[tauri::command]

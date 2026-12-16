@@ -8,6 +8,7 @@ import { trackRefToTrack } from '../../utils/trackRefToTrack';
 import { discoveryHost } from '../discoveryHost';
 import { metadataHost } from '../metadataHost';
 import { providersHost } from '../providersHost';
+import { fillMissingArtwork } from './artworkLookup';
 import {
   activeMetadataProvider,
   fetchRelated,
@@ -29,6 +30,10 @@ const TOP_TRACK_DEPTH = 10;
 const LIBRARY_ARTIST_FACTOR = 0.6;
 const CONTEXT_TRACKS = 10;
 const PROVIDER_LIMIT = 40;
+const ARTWORK_TIMEOUT_MS = 8000;
+
+export const isSparseExplore = (result: ExploreResult | undefined) =>
+  result?.status === 'ready' && result.picks.length < EXPLORE_PICKS / 2;
 
 export type ExploreResult = {
   status: 'ready' | 'noTaste' | 'noSource';
@@ -117,7 +122,7 @@ const interleave = <T>(groups: T[][]): T[] => {
   ).flat();
 };
 
-const pickTrack = async (
+const pickTracks = async (
   candidate: Candidate,
   providerId: string,
   isFresh: (track: Track) => boolean,
@@ -132,7 +137,8 @@ const pickTrack = async (
     .map(trackRefToTrack)
     .filter(isFresh)
     .map((track, rank) => ({ track, weight: 1 / (rank + 1) }));
-  return weightedSample(fresh, ({ weight }) => weight, 1, random).map(
+  const count = Math.min(3, Math.ceil(fresh.length / 2));
+  return weightedSample(fresh, ({ weight }) => weight, count, random).map(
     ({ track }) => ({ track, because: candidate.because }),
   );
 };
@@ -153,9 +159,17 @@ const exploreRelated = async (
   isFresh: (track: Track) => boolean,
   random: () => number,
 ): Promise<DiscoverPick[]> => {
-  const pool = (
-    profile.playedArtists.length > 0 ? profile.playedArtists : profile.artists
-  ).slice(0, SEED_POOL_SIZE);
+  const playedKeys = new Set(
+    profile.playedArtists.map(({ name }) => normalizeName(name)),
+  );
+  const pool = [
+    ...profile.playedArtists,
+    ...profile.artists.filter(
+      ({ name }) =>
+        profile.playedArtists.length < SEED_COUNT &&
+        !playedKeys.has(normalizeName(name)),
+    ),
+  ].slice(0, SEED_POOL_SIZE);
   const seeds = weightedSample(
     pool,
     ({ weight }) => Math.sqrt(Math.max(weight, 0.01)),
@@ -169,9 +183,9 @@ const exploreRelated = async (
     collectCandidates(relatedBySeed, profile, random),
   ).slice(0, CANDIDATE_LIMIT);
   const picks = await mapWithConcurrency(candidates, (candidate) =>
-    pickTrack(candidate, providerId, isFresh, random),
+    pickTracks(candidate, providerId, isFresh, random),
   );
-  return picks.flat();
+  return interleave(picks);
 };
 
 const exploreWithDiscoveryProvider = async (
@@ -180,7 +194,7 @@ const exploreWithDiscoveryProvider = async (
   random: () => number,
 ): Promise<DiscoverPick[]> => {
   const context = weightedSample(
-    profile.libraryTracks,
+    profile.familiarTracks,
     () => 1,
     CONTEXT_TRACKS,
     random,
@@ -225,7 +239,16 @@ export const explore = async ({
 
   const unseen = await findPicks(shownSongKeys);
   const startsOver = unseen.length === 0 && shownSongKeys.length > 0;
-  const picks = startsOver ? await findPicks([]) : unseen;
+  const found = startsOver ? await findPicks([]) : unseen;
+  const tracks = await fillMissingArtwork(
+    found.map(({ track }) => track),
+    metadataProvider?.id,
+    Date.now() + ARTWORK_TIMEOUT_MS,
+  );
+  const picks = found.map((pick, index) => ({
+    ...pick,
+    track: tracks[index],
+  }));
 
   return {
     status: 'ready',

@@ -26,6 +26,7 @@ const SMALL_BODY_BYTES = 64 * 1024;
 const SYNC_BODY_BYTES = 64 * 1024 * 1024;
 const GZIP_MINIMUM_BYTES = 1024;
 const TASTE_LIMIT = 80;
+const TASTE_TRACK_LIMIT = 400;
 
 type RequestContext = {
   url: URL;
@@ -237,6 +238,7 @@ export const createSyncServer = ({
         artists: taste.artists.filter(
           (artist, index) => index < TASTE_LIMIT || artist.preference,
         ),
+        tracks: taste.tracks.slice(0, TASTE_TRACK_LIMIT),
       };
     }),
     signedIn('GET', /^\/v1\/suggestions$/, ({ session, url }) =>

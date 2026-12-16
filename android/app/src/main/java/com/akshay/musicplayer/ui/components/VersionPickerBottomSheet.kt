@@ -191,7 +191,11 @@ fun VersionPickerBottomSheet(
 
     LaunchedEffect(track.id, variant) {
         results = VersionResults(loading = true, items = emptyList())
-        results = VersionResults(loading = false, items = viewModel.findTrackVersions(track, variant))
+        selected = null
+        val items = viewModel.findTrackVersions(track, variant)
+        results = VersionResults(loading = false, items = items)
+        selected = items.firstOrNull { viewModel.versionVideoId(it) == preferredId }
+            ?: items.firstOrNull().takeIf { preferredId == null || variant != VersionVariant.ORIGINAL }
     }
 
     ModalBottomSheet(

@@ -3,7 +3,8 @@ import { DateTime } from 'luxon';
 
 import type { Track } from '@nuclearplayer/model';
 
-import type { TasteChoice } from '../../apis/syncServerApi';
+import type { AccountTaste, TasteChoice } from '../../apis/syncServerApi';
+import { SyncServerApi } from '../../apis/syncServerApi';
 import { useAccountStore } from '../../stores/accountStore';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { PlaylistIndexTree } from '../../stores/PlaylistIndexTree';
@@ -37,6 +38,7 @@ export type TasteProfile = {
   playedArtists: TasteArtist[];
   heavyRotationKeys: Set<string>;
   libraryTracks: Track[];
+  familiarTracks: Track[];
   recentTracks: TopTrack[];
   forgottenFavorites: Track[];
 };
@@ -51,6 +53,8 @@ const FORGOTTEN_LIMIT = 12;
 const MORE_FACTOR = 1.6;
 const MORE_BONUS = 1;
 const LESS_FACTOR = 0.3;
+const SERVER_HISTORY_SCALE = 3;
+const EMPTY_TASTE: AccountTaste = { artists: [], tracks: [] };
 
 const safely = async <T>(load: () => Promise<T>, fallback: T): Promise<T> => {
   try {
@@ -76,6 +80,37 @@ const loadLibraryTracks = async (): Promise<Track[]> => {
   return playlists.flatMap(
     (playlist) => playlist?.items.map((item) => item.track) ?? [],
   );
+};
+
+const loadAccountTaste = async (): Promise<AccountTaste> => {
+  const { session } = useAccountStore.getState();
+  if (!session) {
+    return EMPTY_TASTE;
+  }
+  return safely(
+    () => new SyncServerApi(session.serverUrl, session.token).taste(),
+    EMPTY_TASTE,
+  );
+};
+
+const playedTrack = (track: TopTrack): Track =>
+  bareTrack(track.artists[0] ?? '', track.title, track.artworkUrl);
+
+const serverTrack = (track: AccountTaste['tracks'][number]): Track =>
+  bareTrack(track.artists[0] ?? '', track.title, track.artworkUrl);
+
+const mergeFamiliarTracks = (tracks: Track[]): Track[] => {
+  const merged = new Map<string, Track>();
+  tracks.forEach((track) => {
+    const key = keyOfTrack(track);
+    const existing = merged.get(key);
+    if (!existing) {
+      merged.set(key, track);
+    } else if (!existing.artwork?.items.length && track.artwork) {
+      merged.set(key, { ...existing, artwork: track.artwork });
+    }
+  });
+  return [...merged.values()];
 };
 
 class ArtistWeights {
@@ -116,6 +151,10 @@ class ArtistWeights {
       preference === 'more'
         ? entry.weight * MORE_FACTOR + MORE_BONUS
         : entry.weight * LESS_FACTOR;
+  }
+
+  has(name: string) {
+    return this.entries.has(normalizeName(name));
   }
 
   remove(name: string) {
@@ -182,50 +221,54 @@ const findForgottenFavorites = (
 };
 
 export const buildTasteProfile = async (): Promise<TasteProfile> => {
-  const [libraryTracks, recentArtists, allTimeArtists, recentTracks, allTime] =
-    await Promise.all([
-      loadLibraryTracks(),
-      safely(
-        async () =>
-          unwrapResult(
-            await commands.historyTopArtists(
-              rangeFromDaysAgo(RECENT_ARTIST_DAYS),
-              HISTORY_ARTIST_LIMIT,
-            ),
+  const [
+    libraryTracks,
+    recentArtists,
+    allTimeArtists,
+    recentTracks,
+    allTime,
+    accountTaste,
+  ] = await Promise.all([
+    loadLibraryTracks(),
+    safely(
+      async () =>
+        unwrapResult(
+          await commands.historyTopArtists(
+            rangeFromDaysAgo(RECENT_ARTIST_DAYS),
+            HISTORY_ARTIST_LIMIT,
           ),
-        [],
-      ),
-      safely(
-        async () =>
-          unwrapResult(
-            await commands.historyTopArtists(
-              allTimeRange(),
-              HISTORY_ARTIST_LIMIT,
-            ),
+        ),
+      [],
+    ),
+    safely(
+      async () =>
+        unwrapResult(
+          await commands.historyTopArtists(
+            allTimeRange(),
+            HISTORY_ARTIST_LIMIT,
           ),
-        [],
-      ),
-      safely(
-        async () =>
-          unwrapResult(
-            await commands.historyTopTracks(
-              rangeFromDaysAgo(RECENT_TRACK_DAYS),
-              HISTORY_TRACK_LIMIT,
-            ),
+        ),
+      [],
+    ),
+    safely(
+      async () =>
+        unwrapResult(
+          await commands.historyTopTracks(
+            rangeFromDaysAgo(RECENT_TRACK_DAYS),
+            HISTORY_TRACK_LIMIT,
           ),
-        [],
-      ),
-      safely(
-        async () =>
-          unwrapResult(
-            await commands.historyTopTracks(
-              allTimeRange(),
-              HISTORY_TRACK_LIMIT,
-            ),
-          ),
-        [],
-      ),
-    ]);
+        ),
+      [],
+    ),
+    safely(
+      async () =>
+        unwrapResult(
+          await commands.historyTopTracks(allTimeRange(), HISTORY_TRACK_LIMIT),
+        ),
+      [],
+    ),
+    loadAccountTaste(),
+  ]);
 
   const { tracks: favoriteTracks, artists: favoriteArtists } =
     useFavoritesStore.getState();
@@ -239,6 +282,15 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
   const playedWeights = new ArtistWeights();
   addPlayedArtists(playedWeights, recentArtists, 3);
   addPlayedArtists(playedWeights, allTimeArtists, 1.5);
+
+  accountTaste.artists
+    .filter(({ sources, weight }) => sources.includes('history') && weight > 0)
+    .filter(({ name }) => !playedWeights.has(name))
+    .forEach(({ name, weight }) => {
+      weights.add(name, weight * SERVER_HISTORY_SCALE, 'history');
+      playedWeights.add(name, weight * SERVER_HISTORY_SCALE, 'history');
+    });
+  const serverTracks = accountTaste.tracks.map(serverTrack);
 
   const playlistCounts = countArtists(libraryTracks);
   const maxCount = Math.max(1, ...playlistCounts.map((entry) => entry.count));
@@ -279,6 +331,7 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
     ...rejectedTrackKeys,
     ...allLibraryTracks.map(keyOfTrack),
     ...allTime.map((track) => trackKey(track.artists[0] ?? '', track.title)),
+    ...serverTracks.map(keyOfTrack),
     ...recentTracks.map((track) =>
       trackKey(track.artists[0] ?? '', track.title),
     ),
@@ -290,7 +343,7 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
         track.title,
       ),
     ),
-    ...[...allTime, ...recentTracks].flatMap((track) =>
+    ...[...allTime, ...recentTracks, ...accountTaste.tracks].flatMap((track) =>
       songKeysOf(track.artists, track.title),
     ),
     ...preferences
@@ -319,6 +372,11 @@ export const buildTasteProfile = async (): Promise<TasteProfile> => {
     playedArtists: playedWeights.sorted(),
     heavyRotationKeys,
     libraryTracks: allLibraryTracks,
+    familiarTracks: mergeFamiliarTracks([
+      ...allLibraryTracks,
+      ...allTime.map(playedTrack),
+      ...serverTracks,
+    ]),
     recentTracks,
     forgottenFavorites: findForgottenFavorites(
       allTime,

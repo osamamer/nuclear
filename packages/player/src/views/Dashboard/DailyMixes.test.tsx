@@ -1,15 +1,19 @@
 import { act, waitFor } from '@testing-library/react';
 import { DateTime } from 'luxon';
 
+import { useAccountStore } from '../../stores/accountStore';
 import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { useQueueStore } from '../../stores/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
 import { createMockTrack } from '../../test/utils/mockTrack';
+import type { SyncTestServer } from '../../test/utils/syncTestServer';
+import { startSyncTestServer } from '../../test/utils/syncTestServer';
 import {
   createDiscoverWrapper,
   topArtist,
+  topTrack,
   type RelatedGraph,
 } from '../Discover/Discover.test-wrapper';
 import { DashboardWrapper } from './Dashboard.test-wrapper';
@@ -22,7 +26,20 @@ const commandMocks = await vi.hoisted(async () => {
 vi.mock('../../services/tauri/bindings', () => commandMocks.moduleFactory());
 
 vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue(9100),
+  invoke: async (
+    command: string,
+    args?: { request: RequestInit & { url: string } },
+  ) => {
+    if (command !== 'http_fetch' || !args) {
+      return 9100;
+    }
+    const response = await fetch(args.request.url, args.request);
+    return {
+      status: response.status,
+      headers: {},
+      body: await response.text(),
+    };
+  },
 }));
 
 const Discover = createDiscoverWrapper(commandMocks);
@@ -42,6 +59,31 @@ const radioheadSong = (title: string) => ({
     source: { provider: 'test', id: title },
   },
 });
+
+const NEW_ARTISTS = ['Björk', 'Muse', 'Portishead', 'Massive Attack', 'Air'];
+
+const graphAround = (
+  anchorTopTracks: string[] = [],
+  artwork: Record<string, string> = {},
+): RelatedGraph => ({
+  Radiohead: { related: NEW_ARTISTS, topTracks: anchorTopTracks, artwork },
+  ...Object.fromEntries(
+    NEW_ARTISTS.map((artist) => [
+      artist,
+      { related: [], topTracks: [`${artist} One`, `${artist} Two`] },
+    ]),
+  ),
+});
+
+const radioheadTitles = (count: number) =>
+  Array.from({ length: count }, (_, index) => `Radiohead Song ${index}`);
+
+const todaysMix = async () => {
+  await waitFor(() =>
+    expect(useDailyMixesStore.getState().cached?.mixes).toHaveLength(1),
+  );
+  return useDailyMixesStore.getState().cached!.mixes[0];
+};
 
 const seedLibrary = () =>
   Discover.seedPlaylist(
@@ -75,9 +117,9 @@ describe('Dashboard daily mixes', () => {
       'Daily Mix 1',
     );
     const titles = await DashboardWrapper.dailyMixes.findOpenTitles();
-    expect(titles).toHaveLength(4);
+    expect(titles).toHaveLength(6);
     expect(titles).toEqual(
-      expect.arrayContaining(['Karma Police', 'No Surprises']),
+      expect.arrayContaining(['Karma Police', 'No Surprises', 'Creep']),
     );
   });
 
@@ -96,9 +138,9 @@ describe('Dashboard daily mixes', () => {
     const titles = useQueueStore
       .getState()
       .items.map((item) => item.track.title);
-    expect(titles).toHaveLength(4);
+    expect(titles).toHaveLength(6);
     expect(titles).toEqual(
-      expect.arrayContaining(['Karma Police', 'No Surprises']),
+      expect.arrayContaining(['Karma Police', 'No Surprises', 'Creep']),
     );
   });
 
@@ -261,5 +303,164 @@ describe('Dashboard daily mixes', () => {
     expect(await DashboardWrapper.dailyMixes.findNames()).toEqual([
       'Daily Mix 1',
     ]);
+  });
+
+  describe('on a device where the playlists are not downloaded', () => {
+    it('builds full mixes from synced listening history alone', async () => {
+      Discover.seedRelatedMetadataProvider(graphAround());
+      Discover.mockHistory({
+        recentArtists: [topArtist('Radiohead', 4_000_000)],
+        allTimeTracks: radioheadTitles(10).map((title) =>
+          topTrack('Radiohead', title),
+        ),
+      });
+
+      await DashboardWrapper.mount();
+      const mix = await todaysMix();
+
+      expect(mix.tracks).toHaveLength(20);
+      expect(mix.newCount).toBe(10);
+      expect(mix.tracks.map((track) => track.title)).toEqual(
+        expect.arrayContaining(radioheadTitles(10)),
+      );
+    });
+
+    it("fills the familiar half with the artist's best known songs when few are saved", async () => {
+      Discover.seedRelatedMetadataProvider(graphAround(radioheadTitles(8)));
+      Discover.mockHistory({
+        recentArtists: [topArtist('Radiohead', 4_000_000)],
+        allTimeTracks: [],
+      });
+      Discover.seedPlaylist(
+        new PlaylistBuilder()
+          .withName('Mine')
+          .withItems([radioheadSong('Karma Police')]),
+      );
+
+      await DashboardWrapper.mount();
+      const mix = await todaysMix();
+
+      expect(mix.tracks).toHaveLength(18);
+      expect(mix.tracks.map((track) => track.title)).toEqual(
+        expect.arrayContaining(['Karma Police', ...radioheadTitles(8)]),
+      );
+    });
+
+    it('looks up covers for songs that have none', async () => {
+      Discover.seedRelatedMetadataProvider(
+        graphAround([], { 'Radiohead Song 0': 'https://covers/song-0.jpg' }),
+      );
+      Discover.mockHistory({
+        recentArtists: [topArtist('Radiohead', 4_000_000)],
+        allTimeTracks: radioheadTitles(10).map((title) =>
+          topTrack('Radiohead', title),
+        ),
+      });
+
+      await DashboardWrapper.mount();
+      const mix = await todaysMix();
+
+      const covered = mix.tracks.find(
+        (track) => track.title === 'Radiohead Song 0',
+      );
+      expect(covered?.artwork?.items[0].url).toBe('https://covers/song-0.jpg');
+    });
+
+    it('rebuilds a sparse mix once the synced playlists arrive', async () => {
+      Discover.seedRelatedMetadataProvider(graphAround());
+      Discover.mockHistory({
+        recentArtists: [topArtist('Radiohead', 4_000_000)],
+        allTimeTracks: [],
+      });
+      Discover.seedPlaylist(
+        new PlaylistBuilder()
+          .withName('Liked')
+          .withItems([radioheadSong('Karma Police')]),
+      );
+
+      await DashboardWrapper.mount();
+      expect((await todaysMix()).tracks).toHaveLength(2);
+
+      await Discover.receiveSyncedPlaylist(
+        new PlaylistBuilder()
+          .withName('Liked')
+          .withItems(radioheadTitles(10).map(radioheadSong)),
+      );
+
+      await waitFor(() =>
+        expect(
+          useDailyMixesStore.getState().cached?.mixes[0].tracks,
+        ).toHaveLength(20),
+      );
+    });
+
+    it('keeps a full mix for the rest of the day when more data syncs', async () => {
+      Discover.seedRelatedMetadataProvider(graphAround());
+      Discover.mockHistory({
+        recentArtists: [topArtist('Radiohead', 4_000_000)],
+        allTimeTracks: [],
+      });
+      Discover.seedPlaylist(
+        new PlaylistBuilder()
+          .withName('Liked')
+          .withItems(radioheadTitles(10).map(radioheadSong)),
+      );
+      await DashboardWrapper.mount();
+      const first = await todaysMix();
+
+      await Discover.receiveSyncedPlaylist(
+        new PlaylistBuilder()
+          .withName('Liked')
+          .withItems(radioheadTitles(12).map(radioheadSong)),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(useDailyMixesStore.getState().cached?.mixes[0]).toEqual(first);
+    });
+  });
+
+  describe('signed in to a sync server', () => {
+    let server: SyncTestServer;
+
+    beforeEach(async () => {
+      server = await startSyncTestServer();
+    });
+    afterEach(async () => {
+      useAccountStore.setState({ session: null });
+      await server.stop();
+    });
+
+    it('builds mixes from what you played on your other devices before their plays reach this one', async () => {
+      const desktop = await server.register('desktop');
+      await server.call(
+        'POST',
+        '/push',
+        {
+          plays: radioheadTitles(10).map((title, index) => ({
+            id: `play-${index}`,
+            title,
+            artists: ['Radiohead'],
+            durationMs: 200_000,
+            startedAt: Date.now() - 60_000 * (index + 1),
+            msPlayed: 200_000,
+            endReason: 'finished',
+          })),
+        },
+        desktop.token,
+      );
+      const laptop = await server.login('desktop');
+      useAccountStore.setState({
+        session: { serverUrl: server.url, ...laptop },
+      });
+      Discover.seedRelatedMetadataProvider(graphAround());
+
+      await DashboardWrapper.mount();
+      const mix = await todaysMix();
+
+      expect(mix.tracks).toHaveLength(20);
+      expect(mix.tracks.map((track) => track.title)).toEqual(
+        expect.arrayContaining(radioheadTitles(10)),
+      );
+    });
   });
 });

@@ -4601,6 +4601,7 @@ dependencies = [
  "tower",
  "uuid 1.26.1",
  "webkit2gtk",
+ "windows",
  "zip 8.6.0",
 ]
 

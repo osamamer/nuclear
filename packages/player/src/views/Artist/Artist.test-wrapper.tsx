@@ -83,6 +83,19 @@ export const ArtistWrapper = {
     },
   },
 
+  likedTracks: {
+    get section() {
+      return screen.queryByTestId('artist-liked-tracks');
+    },
+    get heading() {
+      return screen.queryByRole('heading', { name: /liked songs/i });
+    },
+    async findRows() {
+      const section = await screen.findByTestId('artist-liked-tracks');
+      return within(section).getAllByTestId('track-row');
+    },
+  },
+
   similarArtists: {
     get heading() {
       return screen.getByRole('heading', { name: /similar artists/i });

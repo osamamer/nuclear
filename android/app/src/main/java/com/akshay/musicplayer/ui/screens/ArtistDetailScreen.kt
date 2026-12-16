@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +74,15 @@ fun ArtistDetailScreen(
     val textSubColor = if (isDarkMode) TextMuted else Color(0xFF6E6E73)
     val cardBg = if (isDarkMode) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.04f)
     var isBioExpanded by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val favorites by remember(context) {
+        com.akshay.musicplayer.data.account.AccountRepository.get(context).favoriteTracks
+    }.collectAsState(initial = emptyList())
+    val likedSongs = remember(favorites, artistPage?.id, artistPage?.name) {
+        artistPage?.let {
+            com.akshay.musicplayer.data.account.ArtistLikedSongs.of(favorites.map { favorite -> favorite.track }, it.id, it.name)
+        }.orEmpty()
+    }
 
     Box(
         modifier = Modifier
@@ -302,6 +312,35 @@ fun ArtistDetailScreen(
                                 textSubColor = textSubColor,
                                 onClick = {
                                     viewModel.playArtistTopSongs(artistPage.topSongs, startIndex = index)
+                                }
+                            )
+                        }
+                    }
+                }
+
+                if (likedSongs.isNotEmpty()) {
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        SectionHeader(
+                            title = stringResource(com.akshay.musicplayer.R.string.artist_liked_songs),
+                            textColor = textColor,
+                            actionText = stringResource(com.akshay.musicplayer.R.string.artist_play_all),
+                            onAction = {
+                                viewModel.playQueue(likedSongs, startIndex = 0, isPlaylist = true)
+                                onNavigateToPlayer()
+                            }
+                        )
+                    }
+
+                    itemsIndexed(likedSongs) { index, track ->
+                        SwipeToQueue(onAddToQueue = { viewModel.addToQueue(track) }, trackTitle = track.title) {
+                            LikedTrackRow(
+                                track = track,
+                                textColor = textColor,
+                                textSubColor = textSubColor,
+                                onClick = {
+                                    viewModel.playQueue(likedSongs, startIndex = index, isPlaylist = true)
+                                    onNavigateToPlayer()
                                 }
                             )
                         }
@@ -544,6 +583,56 @@ private fun ArtistTrackRow(
                 color = textSubColor,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun LikedTrackRow(
+    track: TrackEntity,
+    textColor: Color,
+    textSubColor: Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color.White.copy(alpha = 0.08f))
+        ) {
+            if (!track.artworkUrl.isNullOrBlank()) {
+                SmartArtworkImage(
+                    artworkUrl = track.artworkUrl,
+                    contentDescription = track.title,
+                    modifier = Modifier.fillMaxSize(),
+                    thumbnailQuality = "Low (Fast)"
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = track.title,
+                color = textColor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = track.artist,
+                color = textSubColor,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

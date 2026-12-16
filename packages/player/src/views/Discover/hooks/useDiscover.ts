@@ -19,6 +19,7 @@ import { exploreArtist } from '../../../services/discover/rabbitHole';
 import { findNewReleases } from '../../../services/discover/releaseRadar';
 import type { TasteProfile } from '../../../services/discover/tasteProfile';
 import { buildTasteProfile } from '../../../services/discover/tasteProfile';
+import { useAccountStore } from '../../../stores/accountStore';
 import { useDiscoverStore } from '../../../stores/discoverStore';
 import { useFavoritesStore } from '../../../stores/favoritesStore';
 import { usePlaylistStore } from '../../../stores/playlistStore';
@@ -29,22 +30,29 @@ const RABBIT_HOLE_STALE_MS = 30 * 60 * 1000;
 const RADAR_STALE_MS = 6 * 60 * 60 * 1000;
 const EMPTY_ARTIST: ArtistRef = { name: '', source: { provider: '', id: '' } };
 
-export const tasteProfileQuery = (
-  playlistsLoaded: boolean,
-  favoritesLoaded: boolean,
-) =>
+export const useTasteRevision = (): string => {
+  const playlistsLoaded = usePlaylistStore((state) => state.loaded);
+  const favoritesLoaded = useFavoritesStore((state) => state.loaded);
+  const isSignedIn = useAccountStore((state) => state.session !== null);
+  const libraryChangedAt = useAccountStore((state) => state.libraryChangedAt);
+
+  return [
+    playlistsLoaded,
+    favoritesLoaded,
+    isSignedIn,
+    libraryChangedAt ?? 0,
+  ].join(':');
+};
+
+export const tasteProfileQuery = (revision: string) =>
   queryOptions({
-    queryKey: ['discover', 'taste', playlistsLoaded, favoritesLoaded],
+    queryKey: ['discover', 'taste', revision],
     queryFn: buildTasteProfile,
     staleTime: TASTE_STALE_MS,
   });
 
-export const useTasteProfile = () => {
-  const playlistsLoaded = usePlaylistStore((state) => state.loaded);
-  const favoritesLoaded = useFavoritesStore((state) => state.loaded);
-
-  return useQuery(tasteProfileQuery(playlistsLoaded, favoritesLoaded));
-};
+export const useTasteProfile = () =>
+  useQuery(tasteProfileQuery(useTasteRevision()));
 
 export const useDiscoverPicks = (profile: TasteProfile | undefined) => {
   const mode = useDiscoverStore((state) => state.mode);

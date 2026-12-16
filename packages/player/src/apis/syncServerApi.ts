@@ -112,6 +112,16 @@ const tasteSchema = z.object({
       preference: z.enum(['more', 'less', 'never']).nullable(),
     }),
   ),
+  tracks: z
+    .array(
+      z.object({
+        title: z.string(),
+        artists: z.array(z.string()),
+        artworkUrl: z.string().nullable(),
+        plays: z.number(),
+      }),
+    )
+    .default([]),
 });
 
 export type AccountTaste = z.infer<typeof tasteSchema>;

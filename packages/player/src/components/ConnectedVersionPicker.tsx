@@ -18,6 +18,7 @@ import {
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { useVersionPreview } from '../hooks/useVersionPreview';
 import { keyOfTrack } from '../services/discover/trackKeys';
+import { providersHost } from '../services/providersHost';
 import { getLocalStreamId } from '../services/streamVerification';
 import {
   applyVersion,
@@ -84,29 +85,25 @@ const PreviewButton: FC<PreviewButtonProps> = ({ candidate, preview }) => {
 };
 
 type VersionListProps = {
-  track: Track;
-  variant: VersionVariant;
+  data?: StreamCandidate[];
+  preferredId?: string;
+  isLoading: boolean;
+  isError: boolean;
   selectedId: string | undefined;
   onSelect: (candidate: StreamCandidate) => void;
   preview: VersionPreview;
 };
 
 const VersionList: FC<VersionListProps> = ({
-  track,
-  variant,
+  data,
+  preferredId,
+  isLoading,
+  isError,
   selectedId,
   onSelect,
   preview,
 }) => {
   const { t } = useTranslation('track');
-  const preferredId = getLocalStreamId(track);
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['track-versions', keyOfTrack(track), variant],
-    queryFn: () => findVersions(track, variant),
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
-
   if (isLoading) {
     return (
       <div
@@ -135,6 +132,17 @@ const VersionList: FC<VersionListProps> = ({
       className="flex max-h-[45vh] flex-col gap-1.5 overflow-y-auto pr-1"
     >
       {data.map((candidate) => {
+        const { stream } = preview.resolvedCandidate(candidate);
+        const duration = candidate.durationMs ?? stream?.durationMs;
+        const details = [
+          candidate.uploader,
+          duration !== undefined && formatTimeMillis(duration),
+          stream?.bitrateKbps &&
+            t('versions.bitrate', { value: stream.bitrateKbps }),
+          stream?.codec,
+        ]
+          .filter(Boolean)
+          .join(' · ');
         const isSelected = candidate.id === selectedId;
         const isPreviewing =
           preview.candidateId === candidate.id && !preview.isLoading;
@@ -163,8 +171,9 @@ const VersionList: FC<VersionListProps> = ({
                   {candidate.title}
                 </span>
                 <span className="text-foreground/55 flex items-center gap-2 text-xs">
-                  {candidate.durationMs !== undefined &&
-                    formatTimeMillis(candidate.durationMs)}
+                  <span className="truncate" title={details}>
+                    {details}
+                  </span>
                   {candidate.id === preferredId && (
                     <span
                       data-testid="version-preferred-badge"
@@ -200,11 +209,55 @@ const VersionPickerBody: FC<{
 }> = ({ track, playlistId, onClose }) => {
   const { t } = useTranslation('track');
   const [variant, setVariant] = useState<VersionVariant>('original');
-  const [selected, setSelected] = useState<StreamCandidate | null>(null);
+  const [choice, setSelected] = useState<StreamCandidate | null>(null);
   const [remember, setRemember] = useState(true);
   const preview = useVersionPreview();
   const [volume] = useCoreSetting<number>('playback.volume');
   const artistNames = track.artists.map((artist) => artist.name).join(', ');
+
+  const preferredId = getLocalStreamId(track);
+  const provider = providersHost.getActive('streaming');
+  const {
+    data: found,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: [
+      'track-versions',
+      provider,
+      keyOfTrack(track),
+      track.durationMs,
+      variant,
+    ],
+    queryFn: () => findVersions(track, variant),
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  });
+
+  const current = track.streamCandidates?.[0];
+  const preferred = current?.userSelected ? current.id : preferredId;
+  const data =
+    found &&
+    variant === 'original' &&
+    provider &&
+    preferred &&
+    !found.some(({ id }) => id === preferred)
+      ? [
+          current?.id === preferred
+            ? current
+            : {
+                id: preferred,
+                title: track.title,
+                failed: false,
+                source: { provider, id: preferred },
+              },
+          ...found,
+        ]
+      : found;
+  const selected =
+    choice ??
+    data?.find((candidate) => candidate.id === preferred) ??
+    data?.[0];
 
   const confirm = async () => {
     if (!selected) {
@@ -245,8 +298,10 @@ const VersionPickerBody: FC<{
         }}
       />
       <VersionList
-        track={track}
-        variant={variant}
+        data={data}
+        preferredId={preferredId}
+        isLoading={isLoading}
+        isError={isError}
         selectedId={selected?.id}
         onSelect={(candidate) => {
           setSelected(candidate);

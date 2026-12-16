@@ -5,23 +5,25 @@ import type { StreamCandidate, Track } from '@nuclearplayer/model';
 import { providersHost } from '../providersHost';
 import { isStreamExpired, streamingHost } from '../streamingHost';
 import { rememberedStreamId, streamVerification } from '../streamVerification';
+import { rankCandidates } from '../versions/candidateRanking';
+import { isTimeoutError } from './streamTimeouts';
 
 export const candidatesForTrack = async (
   track: Track,
+  onTimeout?: () => void,
 ): Promise<StreamCandidate[] | undefined> => {
   const cached = track.streamCandidates;
+  if (cached?.[0]?.userSelected) {
+    return cached;
+  }
   const pickedId = rememberedStreamId(track);
   const isCacheUsable =
     cached?.length &&
     !cached.some(isStreamExpired) &&
-    (cached[0].userSelected ||
-      !pickedId ||
-      cached.some((candidate) => candidate.id === pickedId));
+    (!pickedId || cached.some((candidate) => candidate.id === pickedId));
   if (cached && isCacheUsable) {
     const picked = cached.find((candidate) => candidate.id === pickedId);
-    return picked && !cached[0].userSelected
-      ? [picked, ...without(cached, picked)]
-      : cached;
+    return picked ? [picked, ...without(cached, picked)] : cached;
   }
 
   const [result, verifiedStream] = await Promise.all([
@@ -30,14 +32,18 @@ export const candidatesForTrack = async (
   ]);
 
   if (!result.success) {
+    if (isTimeoutError(result.error)) {
+      onTimeout?.();
+    }
     return undefined;
   }
 
+  const ranked = rankCandidates(track, result.candidates);
   if (!verifiedStream) {
-    return result.candidates;
+    return ranked;
   }
 
-  const verified = result.candidates.find(
+  const verified = ranked.find(
     (candidate) => candidate.id === verifiedStream.streamId,
   ) ?? {
     id: verifiedStream.streamId,
@@ -49,5 +55,5 @@ export const candidatesForTrack = async (
     },
   };
 
-  return [verified, ...without(result.candidates, verified)];
+  return [verified, ...without(ranked, verified)];
 };

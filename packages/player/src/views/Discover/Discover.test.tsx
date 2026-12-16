@@ -499,7 +499,7 @@ describe('Discover view', () => {
     beforeEach(() => {
       seedRadioheadFan();
       Wrapper.seedStreamingProvider({
-        Roads: [STUDIO, LIVE],
+        Roads: [LIVE, STUDIO],
         'Roads live': [LIVE],
       });
     });
@@ -516,6 +516,20 @@ describe('Discover view', () => {
         'Portishead - Roads',
         'Portishead - Roads (Live at Roseland)',
       ]);
+    });
+
+    it('plays the highest ranked version without needing a selection', async () => {
+      await Wrapper.mount();
+      await Wrapper.picks.find();
+      await Wrapper.picks.rightClick('Roads');
+      await Wrapper.contextMenu.chooseVersion();
+      await Wrapper.versionPicker.findOptionTitles();
+      await Wrapper.versionPicker.play();
+      await waitFor(() =>
+        expect(Wrapper.queue.currentTrack?.streamCandidates?.[0]?.id).toBe(
+          STUDIO.id,
+        ),
+      );
     });
 
     it('filters versions by kind', async () => {
@@ -550,6 +564,13 @@ describe('Discover view', () => {
         'roads-live',
       );
       expect(Object.values(Wrapper.verifications)).toEqual(['roads-live']);
+      await Wrapper.picks.rightClick('Roads');
+      await Wrapper.contextMenu.chooseVersion();
+      await Wrapper.versionPicker.findOptionTitles();
+      await Wrapper.versionPicker.play();
+      expect(Wrapper.queue.currentTrack?.streamCandidates?.[0]?.id).toBe(
+        LIVE.id,
+      );
     });
 
     it('previews a version inside the popup and stops it on a second click', async () => {

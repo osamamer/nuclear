@@ -1321,11 +1321,27 @@ class PlayerViewModel(
         val videos = async {
             runCatching { onlineRepository.searchOnlineTracks(query, "Videos") }.getOrDefault(emptyList())
         }
-        val merged = OnlineMusicRepository.rankTracks(songs.await(), query) + videos.await()
+        val merged = OnlineMusicRepository.rankTracks(songs.await() + videos.await(), query)
+        val alternate = Regex("""(?i)\b(live|cover|remix|acoustic|instrumental|karaoke|slowed|sped up)\b""")
+        val requested = track.title + " " + variant.searchSuffix
         val seen = HashSet<String>()
         merged.filter { candidate ->
             val vid = onlineRepository.extractVideoId(candidate)
             vid.length == 11 && seen.add(vid)
+        }.sortedByDescending { candidate ->
+            val artist = candidate.artist.removeSuffix(" - Topic").trim()
+            val artistBonus = if (artist.equals(track.artist.trim(), true)) 30 else 0
+            val audioBonus = if (candidate.title.contains("official audio", true)) 25 else 0
+            val alternatePenalty = if (alternate.findAll(candidate.title).any {
+                    !requested.contains(it.value, ignoreCase = true)
+                }) 55 else 0
+            val variantBonus = if (variant.searchSuffix.isNotEmpty() &&
+                candidate.title.contains(variant.searchSuffix, true)) 60 else 0
+            val durationPenalty = if (track.duration > 0 && candidate.duration > 0) {
+                (kotlin.math.abs(candidate.duration - track.duration) / 1000L).coerceAtMost(45L).toInt()
+            } else 0
+            val titleBonus = if (candidate.title.contains(track.title, true)) 35 else 0
+            titleBonus + artistBonus + audioBonus + variantBonus - durationPenalty - alternatePenalty
         }
     }
 
@@ -2515,7 +2531,13 @@ class PlayerViewModel(
                                              event.message.contains("NETWORK_CONNECTION", ignoreCase = true) ||
                                              event.message.contains("UnknownHost", ignoreCase = true) ||
                                              event.message.contains("SocketTimeout", ignoreCase = true) ||
-                                             event.message.contains("ConnectException", ignoreCase = true)
+                                             event.message.contains("ConnectException", ignoreCase = true) ||
+                                             event.message.contains("ERROR_CODE_IO_NETWORK", ignoreCase = true) ||
+                                             event.message.contains("ERROR_CODE_IO_UNSPECIFIED", ignoreCase = true) ||
+                                             event.message.contains("ERROR_CODE_TIMEOUT", ignoreCase = true) ||
+                                             event.message.contains("Connection reset", ignoreCase = true) ||
+                                             event.message.contains("unexpected end of stream", ignoreCase = true) ||
+                                             event.message.contains("timeout", ignoreCase = true)
 
                         if (is403Error) {
                             Log.w("NUCLEAR_STREAM", "HTTP 403 detected in error chain. Refreshing stream URL...")

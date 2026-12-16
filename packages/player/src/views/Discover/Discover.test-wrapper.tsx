@@ -15,6 +15,7 @@ import type {
   AlbumRef,
   ArtistRef,
   StreamCandidate,
+  Track,
   TrackRef,
 } from '@nuclearplayer/model';
 
@@ -22,6 +23,7 @@ import App from '../../App';
 import { routeTree } from '../../routeTree.gen';
 import { providersHost } from '../../services/providersHost';
 import type { TopArtist, TopTrack } from '../../services/tauri/bindings';
+import { useAccountStore } from '../../stores/accountStore';
 import { useDailyMixesStore } from '../../stores/dailyMixesStore';
 import { useDiscoverStore } from '../../stores/discoverStore';
 import { useExploreCacheStore } from '../../stores/exploreCacheStore';
@@ -50,6 +52,7 @@ export type RelatedGraph = Record<
     related: string[];
     topTracks: string[];
     releases?: { title: string; dateIso: string }[];
+    artwork?: Record<string, string>;
   }
 >;
 
@@ -68,6 +71,18 @@ const trackRef = (artist: string, title: string): TrackRef => ({
 });
 
 const nameFromId = (id: string) => id.replace(/^id-/, '');
+
+const searchTracksIn = (graph: RelatedGraph, query: string): Track[] =>
+  Object.entries(graph).flatMap(([artist, entry]) =>
+    Object.entries(entry.artwork ?? {})
+      .filter(([title]) => query === `${artist} ${title}`)
+      .map(([title, url]) => ({
+        title,
+        artists: [{ name: artist, roles: [] }],
+        source: trackRef(artist, title).source,
+        artwork: { items: [{ url, purpose: 'cover' as const }] },
+      })),
+  );
 
 const albumId = (artist: string, title: string) => `album-${artist}-${title}`;
 
@@ -135,6 +150,7 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
     useStreamVerificationStore.setState({ verifications: {} });
     useExploreCacheStore.setState({ cached: null });
     useDailyMixesStore.setState({ cached: null });
+    useAccountStore.setState({ session: null, libraryChangedAt: null });
     useDiscoverStore.setState({
       mode: 'balanced',
       seeds: [],
@@ -203,7 +219,7 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
         .withSearchArtists(async ({ query }) =>
           graph[query] ? [artistRef(query)] : [],
         )
-        .withSearchTracks(async () => [])
+        .withSearchTracks(async ({ query }) => searchTracksIn(graph, query))
         .withFetchArtistRelatedArtists(async (artistId) =>
           (graph[nameFromId(artistId)]?.related ?? []).map(artistRef),
         )
@@ -226,6 +242,13 @@ export const createDiscoverWrapper = (commandMocks: TauriCommandMocks) => ({
         .withGetStreamUrl(async (candidateId) => createMockStream(candidateId))
         .build(),
     );
+  },
+
+  async receiveSyncedPlaylist(builder: PlaylistBuilder) {
+    await act(async () => {
+      this.seedPlaylist(builder);
+      await useAccountStore.getState().markLibraryChanged();
+    });
   },
 
   seedPlaylist(builder: PlaylistBuilder) {

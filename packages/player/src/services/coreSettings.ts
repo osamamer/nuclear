@@ -234,6 +234,15 @@ export const CORE_SETTINGS: SettingDefinition[] = [
     widget: { type: 'number-input', min: 1, max: 10, step: 1 },
   },
   {
+    id: 'playback.preloadCount',
+    title: 'preferences.playback.preloadCount.title',
+    description: 'preferences.playback.preloadCount.description',
+    category: 'playback',
+    kind: 'number',
+    default: 2,
+    widget: { type: 'number-input', min: 0, max: 5, step: 1 },
+  },
+  {
     id: 'playback.streamVerification',
     title: 'preferences.playback.streamVerification.title',
     description: 'preferences.playback.streamVerification.description',

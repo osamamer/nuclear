@@ -12,8 +12,12 @@ describe('streamingHost', () => {
 
   beforeEach(() => {
     streamingHost = createStreamingHost();
-    useSettingsStore.getState().setValue('playback.streamExpiryMs', 3600000);
-    useSettingsStore.getState().setValue('playback.streamResolutionRetries', 3);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamExpiryMs', 3600000);
+    useSettingsStore
+      .getState()
+      .setValue('core.playback.streamResolutionRetries', 3);
     vi.setSystemTime(new Date(2025, 0, 1, 0, 0, 0, 0));
   });
 
@@ -415,6 +419,66 @@ describe('streamingHost', () => {
 
       expect(getStreamUrl).toHaveBeenCalledWith('candidate-1');
       expect(result!.stream).toEqual(newStream);
+    });
+
+    it('shares one provider request between concurrent resolutions of a candidate', async () => {
+      const stream = Promise.withResolvers<{
+        url: string;
+        protocol: 'https';
+        source: { provider: string; id: string };
+      }>();
+      const getStreamUrl = vi.fn().mockReturnValue(stream.promise);
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack: vi.fn(),
+        getStreamUrl,
+      });
+      const candidate: StreamCandidate = {
+        id: 'candidate-1',
+        title: 'Test Track',
+        source: { provider: 'youtube', id: 'vid1' },
+        failed: false,
+      };
+
+      const first = streamingHost.resolveStreamForCandidate(candidate);
+      const second = streamingHost.resolveStreamForCandidate(candidate);
+      stream.resolve({
+        url: 'https://example.com/stream.mp3',
+        protocol: 'https',
+        source: { provider: 'youtube', id: 'vid1' },
+      });
+
+      expect(await first).toEqual(await second);
+      expect(getStreamUrl).toHaveBeenCalledTimes(1);
+    });
+
+    it('remembers when the provider timed out', async () => {
+      useSettingsStore
+        .getState()
+        .setValue('core.playback.streamResolutionRetries', 1);
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack: vi.fn(),
+        getStreamUrl: vi
+          .fn()
+          .mockRejectedValue(
+            new Error('yt-dlp took longer than 40 seconds and was stopped'),
+          ),
+      });
+
+      const result = await streamingHost.resolveStreamForCandidate({
+        id: 'candidate-1',
+        title: 'Test Track',
+        source: { provider: 'youtube', id: 'vid1' },
+        failed: false,
+      });
+
+      expect(result?.failed).toBe(true);
+      expect(result?.timedOut).toBe(true);
     });
   });
 });

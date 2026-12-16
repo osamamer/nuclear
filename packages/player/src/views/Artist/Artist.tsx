@@ -6,6 +6,7 @@ import { ScrollableArea } from '@nuclearplayer/ui';
 import { ArtistAbout } from './components/ArtistAbout';
 import { ArtistBioHeader } from './components/ArtistBioHeader';
 import { ArtistEssentialAlbums } from './components/ArtistEssentialAlbums';
+import { ArtistLikedTracks } from './components/ArtistLikedTracks';
 import { ArtistPlaylistsGrid } from './components/ArtistPlaylistsGrid';
 import { ArtistPopularTracks } from './components/ArtistPopularTracks';
 import { ArtistSimilarArtists } from './components/ArtistSimilarArtists';
@@ -43,6 +44,7 @@ export const Artist: FC<ArtistProps> = () => {
             {hasBio && <ArtistAbout {...widgetProps} />}
           </div>
         )}
+        <ArtistLikedTracks {...widgetProps} />
         {capabilities.has('artistAlbums') && (
           <ArtistEssentialAlbums {...widgetProps} />
         )}

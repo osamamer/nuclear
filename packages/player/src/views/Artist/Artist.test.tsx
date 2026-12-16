@@ -1,3 +1,5 @@
+import { within } from '@testing-library/react';
+
 import { stripResolutionState } from '@nuclearplayer/model';
 
 import { PlayerBarWrapper } from '../../integration-tests/PlayerBar.test-wrapper';
@@ -123,6 +125,66 @@ describe('Artist view', () => {
       expect(ArtistWrapper.albums.skeleton).not.toBeInTheDocument();
       expect(ArtistWrapper.similarArtists.skeleton).not.toBeInTheDocument();
       expect(ArtistWrapper.albums.cards).toHaveLength(0);
+    });
+
+    describe('liked songs', () => {
+      const likedTrack = (
+        title: string,
+        artistName: string,
+        artistId?: string,
+      ) => ({
+        ref: {
+          title,
+          artists: [
+            {
+              name: artistName,
+              roles: ['primary'],
+              source: artistId
+                ? { provider: 'test-metadata-provider', id: artistId }
+                : undefined,
+            },
+          ],
+          source: { provider: 'other-provider', id: title },
+        },
+        addedAtIso: '2026-01-01T00:00:00.000Z',
+      });
+
+      it('lists liked tracks whose artist name matches, ignoring case', async () => {
+        useFavoritesStore.setState({
+          tracks: [
+            likedTrack('Hey Jude', 'the beatles'),
+            likedTrack('Other Song', 'Someone Else'),
+          ],
+        });
+
+        await ArtistWrapper.mount('The Beatles');
+
+        const rows = await ArtistWrapper.likedTracks.findRows();
+        expect(rows).toHaveLength(1);
+        expect(within(rows[0]).getByText('Hey Jude')).toBeInTheDocument();
+      });
+
+      it('lists liked tracks credited with the same artist id', async () => {
+        useFavoritesStore.setState({
+          tracks: [likedTrack('Come Together', 'Fab Four', 'test-artist-id')],
+        });
+
+        await ArtistWrapper.mount('The Beatles');
+
+        const rows = await ArtistWrapper.likedTracks.findRows();
+        expect(within(rows[0]).getByText('Come Together')).toBeInTheDocument();
+      });
+
+      it('hides the section when no liked track matches', async () => {
+        useFavoritesStore.setState({
+          tracks: [likedTrack('Other Song', 'Someone Else')],
+        });
+
+        await ArtistWrapper.mount('The Beatles');
+
+        expect(ArtistWrapper.likedTracks.section).not.toBeInTheDocument();
+        expect(ArtistWrapper.likedTracks.heading).not.toBeInTheDocument();
+      });
     });
 
     describe('with a long discography', () => {

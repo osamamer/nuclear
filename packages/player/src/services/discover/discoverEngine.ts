@@ -337,7 +337,7 @@ const discoverFromProvider = async ({
   mode,
   random = Math.random,
 }: DiscoverOptions): Promise<DiscoverResult> => {
-  const context = weightedSample(profile.libraryTracks, () => 1, 10, random);
+  const context = weightedSample(profile.familiarTracks, () => 1, 10, random);
   const recommendations = await discoveryHost.getRecommendations(context, {
     variety: MODE_TUNING[mode].variety,
     limit: MAX_PICKS,
@@ -378,7 +378,7 @@ export const discover = async (
     providersHost.getActive('discovery'),
     'discovery',
   );
-  if (discoveryProvider && options.profile.libraryTracks.length > 0) {
+  if (discoveryProvider && options.profile.familiarTracks.length > 0) {
     return discoverFromProvider(options);
   }
 

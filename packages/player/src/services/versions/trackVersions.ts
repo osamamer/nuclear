@@ -9,6 +9,7 @@ import { keyOfTrack } from '../discover/trackKeys';
 import { playbackManager } from '../playback';
 import { hasFreshStream, streamingHost } from '../streamingHost';
 import { streamResolution } from '../streamResolution';
+import { rankCandidates } from './candidateRanking';
 
 export const VERSION_VARIANTS = [
   'original',
@@ -37,7 +38,7 @@ export const findVersions = async (
   if (!result.success) {
     throw new Error(result.error);
   }
-  return result.candidates;
+  return rankCandidates(track, result.candidates, variant);
 };
 
 const isSameTrack = (first: Track, second: Track) =>

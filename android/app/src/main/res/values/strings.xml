@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Nuclear</string>
+    <string name="artist_liked_songs">Your liked songs</string>
+    <string name="artist_play_all">Play all</string>
 </resources>

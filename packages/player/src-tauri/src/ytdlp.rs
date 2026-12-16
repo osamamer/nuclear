@@ -14,6 +14,7 @@ pub struct YtdlpStreamInfo {
     pub title: Option<String>,
     pub container: Option<String>,
     pub codec: Option<String>,
+    pub abr: Option<f64>,
     pub album: Option<String>,
     pub artists: Vec<String>,
     pub album_artists: Vec<String>,
@@ -62,6 +63,7 @@ struct YtdlpJson {
     thumbnails: Option<Vec<YtdlpThumbnail>>,
     ext: Option<String>,
     acodec: Option<String>,
+    abr: Option<f64>,
     playlist_title: Option<String>,
     playlist_id: Option<String>,
     channel: Option<String>,
@@ -317,6 +319,7 @@ pub async fn ytdlp_get_stream(
         title: info.title,
         container: info.ext,
         codec: info.acodec,
+        abr: info.abr,
         album: info.album,
         artists,
         album_artists,
@@ -385,6 +388,7 @@ mod tests {
 
     fn empty_json() -> YtdlpJson {
         YtdlpJson {
+            abr: None,
             id: None,
             title: None,
             duration: None,

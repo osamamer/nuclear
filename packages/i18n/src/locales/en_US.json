@@ -555,6 +555,7 @@
     "tracks": "Tracks",
     "similar": "Similar artists",
     "popularTracks": "Popular tracks",
+    "likedTracks": "Your liked songs",
     "biography": "Biography",
     "discography": "Discography",
     "topTracks": "Top tracks",
@@ -897,6 +898,10 @@
         "title": "Stream resolution retries",
         "description": "Number of times to retry resolving a stream URL before moving to the next candidate"
       },
+      "preloadCount": {
+        "title": "Preload upcoming tracks",
+        "description": "How many of the next tracks in the queue to get ready in advance so they start instantly. Set to 0 to turn preloading off."
+      },
       "discoveryVariety": {
         "title": "Discovery variety",
         "description": "How far recommendations deviate from your current listening. Lower is closer.",
@@ -1074,6 +1079,7 @@
     "versions": {
       "title": "Choose a version",
       "none": "No versions found for this filter.",
+      "bitrate": "{{value}} kbps",
       "yourPick": "Your pick",
       "remember": "Always play this version of the song",
       "cancel": "Cancel",
@@ -1145,6 +1151,7 @@
       "youtubeBlocked": "YouTube is asking Nuclear to prove it isn't a bot, usually after too many requests in a short time. Background downloads are paused for 10 minutes. Try again in a few minutes.",
       "noCandidatesFound": "Failed to find stream candidates",
       "allCandidatesFailed": "All stream candidates failed",
+      "resolutionTimedOut": "This track took too long to load. Nuclear keeps trying in the background and will play it as soon as it's ready.",
       "noProviderAvailable": "No streaming provider is available. Install a streaming plugin to play music.",
       "streamRecoveryFailed": "The stream became unavailable and could not be restored",
       "hifi": {

@@ -17,8 +17,10 @@ import { rememberedStreamId } from '../streamVerification';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
 import { streamBlock } from './streamBlock';
+import { streamPreloader } from './streamPreloader';
 
 const MAX_CANDIDATE_ATTEMPTS = 4;
+const TIMED_OUT_ERROR = 'streaming:errors.resolutionTimedOut';
 
 const requiredStreamIdFor = (item: QueueItem): string | undefined => {
   const head = item.track.streamCandidates?.[0];
@@ -124,14 +126,19 @@ export class StreamResolution {
       title: item.track.title,
     });
     try {
-      const candidates = await candidatesForTrack(item.track);
+      let timedOut = false;
+      const candidates = await candidatesForTrack(item.track, () => {
+        timedOut = true;
+      });
       if (signal.aborted) {
         return;
       }
       if (!candidates) {
         this.failItem(
           item.id,
-          this.blockedOr('streaming:errors.noCandidatesFound'),
+          timedOut
+            ? TIMED_OUT_ERROR
+            : this.failureReason('streaming:errors.noCandidatesFound'),
           options,
         );
         return;
@@ -177,7 +184,7 @@ export class StreamResolution {
     if (!candidate || attempt > MAX_CANDIDATE_ATTEMPTS) {
       this.failItem(
         item.id,
-        this.blockedOr('streaming:errors.allCandidatesFailed'),
+        this.failureReason('streaming:errors.allCandidatesFailed'),
         options,
       );
       return;
@@ -203,6 +210,10 @@ export class StreamResolution {
     if (resolved.failed) {
       if (streamBlock.blockedSince(this.resolutionStartedAt)) {
         this.failItem(item.id, 'streaming:errors.youtubeBlocked', options);
+        return;
+      }
+      if (resolved.timedOut) {
+        this.failItem(item.id, TIMED_OUT_ERROR, options);
         return;
       }
       useQueueStore.getState().removeCandidate(item.id, candidate.id);
@@ -249,10 +260,30 @@ export class StreamResolution {
     return this.attempts.get(itemId) ?? 0;
   }
 
-  private blockedOr(errorKey: string): string {
-    return streamBlock.blockedSince(this.resolutionStartedAt)
-      ? 'streaming:errors.youtubeBlocked'
-      : errorKey;
+  private failureReason(errorKey: string): string {
+    if (streamBlock.blockedSince(this.resolutionStartedAt)) {
+      return 'streaming:errors.youtubeBlocked';
+    }
+    return errorKey;
+  }
+
+  private resolveInBackground(itemId: string, options: ResolveOptions): void {
+    const item = useQueueStore.getState().getItemById(itemId);
+    if (!item) {
+      return;
+    }
+    streamPreloader.recover(item, (readyItemId) => {
+      const { getCurrentItem, getItemById, updateItemState } =
+        useQueueStore.getState();
+      const current = getCurrentItem();
+      if (current?.id === readyItemId && current.status === 'error') {
+        void this.resolve(current, options);
+        return;
+      }
+      if (getItemById(readyItemId)?.status === 'error') {
+        updateItemState(readyItemId, { status: 'idle', error: undefined });
+      }
+    });
   }
 
   private report(options: ResolveOptions, status: StreamStatus): void {
@@ -278,6 +309,9 @@ export class StreamResolution {
       title: item?.track.title ?? '',
       reason: errorKey,
     });
+    if (errorKey === TIMED_OUT_ERROR) {
+      this.resolveInBackground(itemId, options);
+    }
   }
 
   private supersedeActiveResolution(itemId: string): AbortSignal {

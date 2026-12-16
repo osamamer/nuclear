@@ -1,4 +1,5 @@
 import { errorMessage } from '../utils/errorMessage';
+import { audioPrefetch } from './AudioPrefetch';
 
 export type RangeFetchResult =
   | { kind: 'ok'; bytes: Uint8Array }
@@ -36,6 +37,11 @@ export class SegmentFetcher {
     endByte: number,
     signal: AbortSignal,
   ): Promise<RangeFetchResult> {
+    const prefetched = audioPrefetch.read(this.url, startByte, endByte);
+    if (prefetched) {
+      return { kind: 'ok', bytes: prefetched };
+    }
+
     const timeoutController = new AbortController();
     const abortWithParentReason = () => timeoutController.abort(signal.reason);
     signal.addEventListener('abort', abortWithParentReason, { once: true });

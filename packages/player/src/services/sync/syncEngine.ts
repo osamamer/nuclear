@@ -9,6 +9,7 @@ import type {
   SyncPlay,
   SyncServerApi,
 } from '../../apis/syncServerApi';
+import { useAccountStore } from '../../stores/accountStore';
 import type { HistoryEntry } from '../tauri/bindings';
 import { commands } from '../tauri/bindings';
 import { unwrapResult } from '../tauri/results';
@@ -270,38 +271,33 @@ class SyncRun {
 
   async #pull(): Promise<void> {
     let hasMore = true;
+    let hasChanged = false;
     while (hasMore) {
       const page = await this.#api.changes(
         this.#state.cursor,
         this.#state.includeOwn,
       );
-      await this.#applyPage(page);
+      hasChanged = (await this.#applyPage(page)) || hasChanged;
       hasMore = page.hasMore;
       this.#state.cursor = page.cursor;
       this.#state.includeOwn = this.#state.includeOwn && hasMore;
       await saveSyncState(this.#state);
     }
+    if (hasChanged) {
+      await useAccountStore.getState().markLibraryChanged();
+    }
   }
 
-  async #applyPage(page: Changes): Promise<void> {
+  async #applyPage(page: Changes): Promise<boolean> {
     const news = page.records.filter(
       (record) =>
         this.#state.records[recordKey(record.collection, record.id)]?.rev !==
         record.rev,
     );
-    if (news.length > 0) {
-      const local = await this.#collect();
-      await this.#apply(
-        news.filter((record) => {
-          const key = recordKey(record.collection, record.id);
-          const localHash = local.records.get(key)?.hash;
-          return (
-            !local.unreadable.has(key) &&
-            localHash === this.#state.records[key]?.hash &&
-            (record.data || localHash !== undefined)
-          );
-        }),
-      );
+    const applicable =
+      news.length > 0 ? await this.#applicableRecords(news) : [];
+    if (applicable.length > 0) {
+      await this.#apply(applicable);
     }
 
     const plays = page.plays.flatMap(({ play }) => (play ? [play] : []));
@@ -318,6 +314,22 @@ class SyncRun {
         unwrapResult(await commands.historyApplyRemotePlays([], ids));
       }
     }
+    return (
+      applicable.length > 0 || plays.length > 0 || deletedPlayIds.length > 0
+    );
+  }
+
+  async #applicableRecords(news: ChangedRecord[]): Promise<ChangedRecord[]> {
+    const local = await this.#collect();
+    return news.filter((record) => {
+      const key = recordKey(record.collection, record.id);
+      const localHash = local.records.get(key)?.hash;
+      return (
+        !local.unreadable.has(key) &&
+        localHash === this.#state.records[key]?.hash &&
+        (record.data || localHash !== undefined)
+      );
+    });
   }
 }
 

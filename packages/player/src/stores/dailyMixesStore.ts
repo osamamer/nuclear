@@ -3,21 +3,24 @@ import { persist } from 'zustand/middleware';
 
 import type { DailyMix } from '../services/discover/dailyMixes';
 
-type CachedMixes = {
+export type CachedMixes = {
   day: string;
   mixes: DailyMix[];
+  revision?: string;
+  savedAt?: number;
 };
 
 type DailyMixesState = {
   cached: CachedMixes | null;
-  save: (day: string, mixes: DailyMix[]) => void;
+  save: (day: string, mixes: DailyMix[], revision: string) => void;
 };
 
 export const useDailyMixesStore = create<DailyMixesState>()(
   persist(
     (set) => ({
       cached: null,
-      save: (day, mixes) => set({ cached: { day, mixes } }),
+      save: (day, mixes, revision) =>
+        set({ cached: { day, mixes, revision, savedAt: Date.now() } }),
     }),
     { name: 'nuclear-daily-mixes-v3' },
   ),

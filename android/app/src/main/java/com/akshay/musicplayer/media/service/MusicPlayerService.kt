@@ -161,6 +161,34 @@ class MusicPlayerService : MediaSessionService() {
         }
     }
 
+    private val carCommandReceiver = CarMediaCommandReceiver()
+    private var isCarCommandReceiverRegistered = false
+
+    private fun registerCarCommandReceiver() {
+        if (isCarCommandReceiverRegistered) return
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                carCommandReceiver,
+                CarMediaCommandReceiver.intentFilter(),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            isCarCommandReceiverRegistered = true
+        } catch (e: Exception) {
+            Log.w("MusicPlayerService", "Failed to register car command receiver", e)
+        }
+    }
+
+    private fun unregisterCarCommandReceiver() {
+        if (!isCarCommandReceiverRegistered) return
+        try {
+            unregisterReceiver(carCommandReceiver)
+        } catch (e: Exception) {
+            Log.w("MusicPlayerService", "Failed to unregister car command receiver", e)
+        }
+        isCarCommandReceiverRegistered = false
+    }
+
     private fun unregisterNoisyReceiver() {
         if (!isNoisyReceiverRegistered) return
         try {
@@ -176,6 +204,7 @@ class MusicPlayerService : MediaSessionService() {
         super.onCreate()
         MediaSessionBridge.isServiceRunning = true
         registerNoisyReceiver()
+        registerCarCommandReceiver()
 
         // Create notification channel early so the system has it before any notification is posted
         createNotificationChannel()
@@ -426,6 +455,8 @@ class MusicPlayerService : MediaSessionService() {
             }
         })
 
+        val forwardingPlayer = MusicForwardingPlayer(player, audioAttributes)
+
         MediaSessionBridge.onOnlinePlayingChanged = { isOnline ->
             updateLocks()
             if (isOnline) {
@@ -433,6 +464,7 @@ class MusicPlayerService : MediaSessionService() {
             } else {
                 player.repeatMode = Player.REPEAT_MODE_OFF
             }
+            mainHandler.post { forwardingPlayer.refreshAvailableCommands() }
         }
 
         MediaSessionBridge.onTransitionStateChanged = { _ ->
@@ -448,7 +480,6 @@ class MusicPlayerService : MediaSessionService() {
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val forwardingPlayer = MusicForwardingPlayer(player, audioAttributes)
         val bitmapLoader = CoilBitmapLoader(this)
 
         mediaSession = MediaSession.Builder(this, forwardingPlayer)
@@ -514,6 +545,15 @@ class MusicPlayerService : MediaSessionService() {
                     }
                 }
 
+                override fun onMediaButtonEvent(
+                    session: MediaSession,
+                    controllerInfo: MediaSession.ControllerInfo,
+                    intent: Intent
+                ): Boolean {
+                    val keyEvent = intent.getParcelableExtra<android.view.KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+                    return MediaKeyDispatcher.handleKeyEvent(keyEvent, session.player, controllerInfo.packageName)
+                }
+
                 override fun onPlaybackResumption(
                     mediaSession: MediaSession,
                     controller: MediaSession.ControllerInfo
@@ -541,6 +581,7 @@ class MusicPlayerService : MediaSessionService() {
             val session = mediaSession
             if (session != null) {
                 mainHandler.post {
+                    forwardingPlayer.refreshAvailableCommands()
                     try {
                         onUpdateNotification(session, false)
                     } catch (e: Exception) {
@@ -615,22 +656,12 @@ class MusicPlayerService : MediaSessionService() {
     override fun onDestroy() {
         isServiceDestroying = true
         unregisterNoisyReceiver()
+        unregisterCarCommandReceiver()
         MediaSessionBridge.isServiceRunning = false
         releaseLocks()
         MediaSessionBridge.onOnlinePlayingChanged = null
         MediaSessionBridge.onQueueOrCommandsChanged = null
         MediaSessionBridge.onTransitionStateChanged = null
-        MediaSessionBridge.onSeekRequested = null
-        MediaSessionBridge.onNextRequested = null
-        MediaSessionBridge.onUserNextRequested = null
-        MediaSessionBridge.onSkipRefused = null
-        MediaSessionBridge.onPreviousRequested = null
-        MediaSessionBridge.onUserPreviousRequested = null
-        MediaSessionBridge.onPlayRequested = null
-        MediaSessionBridge.onPauseRequested = null
-        MediaSessionBridge.hasNextItem = null
-        MediaSessionBridge.hasPreviousItem = null
-        MediaSessionBridge.shouldStopAfterTrack = null
         com.akshay.musicplayer.media.player.AudioEffectsController.getInstance(this).release()
         mediaSession?.let {
             it.player.release()
@@ -676,6 +707,7 @@ object MediaSessionBridge {
     /** True while an external controller's seek command is being dispatched to the player. */
     @Volatile var externalSeekPending: Boolean = false
     var onPlayRequested: (() -> Unit)? = null
+    var onResumeRequested: (() -> Unit)? = null
     var onPauseRequested: (() -> Unit)? = null
     var hasNextItem: (() -> Boolean)? = null
     var hasPreviousItem: (() -> Boolean)? = null
@@ -777,6 +809,36 @@ class MusicForwardingPlayer(
     override fun hasPreviousMediaItem(): Boolean {
         MediaSessionBridge.hasPreviousItem?.let { return it.invoke() }
         return super.hasPreviousMediaItem()
+    }
+
+    private val sessionListeners = java.util.concurrent.CopyOnWriteArraySet<Player.Listener>()
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var lastPublishedCommands: Player.Commands? = null
+
+    init {
+        exoPlayer.addListener(object : Player.Listener {
+            override fun onAvailableCommandsChanged(availableCommands: Player.Commands) {
+                lastPublishedCommands = null
+                mainHandler.post { refreshAvailableCommands() }
+            }
+        })
+    }
+
+    override fun addListener(listener: Player.Listener) {
+        sessionListeners.add(listener)
+        super.addListener(listener)
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        sessionListeners.remove(listener)
+        super.removeListener(listener)
+    }
+
+    fun refreshAvailableCommands() {
+        val commands = getAvailableCommands()
+        if (commands == lastPublishedCommands) return
+        lastPublishedCommands = commands
+        sessionListeners.forEach { listener -> listener.onAvailableCommandsChanged(commands) }
     }
 
     override fun isCommandAvailable(command: Int): Boolean {

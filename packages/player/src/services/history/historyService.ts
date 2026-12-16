@@ -13,12 +13,26 @@ import { commands } from '../tauri/bindings';
 const HISTORY_ENABLED_SETTING = 'core.history.enabled';
 const ARTWORK_TARGET_PX = 256;
 
+export const PLAY_THRESHOLD_MS = 30_000;
+const MAX_TICK_GAP_MS = 5_000;
+
 type PlayEventFields = {
   kind: PlayEventKind;
   positionMs: number;
   seekToMs?: number;
   snapshot?: TrackSnapshot;
+  at?: number;
 };
+
+type PendingPlay = {
+  track: Track;
+  startedAt: number;
+  listenedMs: number;
+  lastTickAt: number | null;
+  buffered: PlayEventFields[];
+};
+
+let pendingPlay: PendingPlay | null = null;
 
 const isEnabled = () => getSetting(HISTORY_ENABLED_SETTING) !== false;
 
@@ -39,7 +53,7 @@ const record = async (playId: string, fields: PlayEventFields) => {
   const result = await commands.historyRecordEvent({
     playId,
     kind: fields.kind,
-    at: Date.now(),
+    at: fields.at ?? Date.now(),
     positionMs: fields.positionMs,
     seekToMs: fields.seekToMs ?? null,
     snapshot: fields.snapshot ?? null,
@@ -52,19 +66,82 @@ const record = async (playId: string, fields: PlayEventFields) => {
   }
 };
 
-const recordStarted = async (track: Track) => {
-  if (!isEnabled()) {
+const accrueListening = (pending: PendingPlay, now: number) => {
+  if (pending.lastTickAt === null) {
+    return;
+  }
+  pending.listenedMs += Math.min(
+    Math.max(now - pending.lastTickAt, 0),
+    MAX_TICK_GAP_MS,
+  );
+  pending.lastTickAt = now;
+};
+
+const commitPendingPlay = async (terminal?: PlayEventFields) => {
+  const pending = pendingPlay;
+  pendingPlay = null;
+  if (!pending || !isEnabled()) {
     return;
   }
 
-  await record(useHistoryStore.getState().beginPlay(), {
+  const playId = useHistoryStore.getState().beginPlay();
+  if (terminal) {
+    useHistoryStore.getState().clearPlay();
+  }
+  await record(playId, {
     kind: 'started',
     positionMs: 0,
-    snapshot: buildSnapshot(track),
+    snapshot: buildSnapshot(pending.track),
+    at: pending.startedAt,
   });
+  for (const fields of pending.buffered) {
+    await record(playId, fields);
+  }
+  if (terminal) {
+    await record(playId, terminal);
+  }
+};
+
+const beginPendingPlay = async (track: Track) => {
+  useHistoryStore.getState().clearPlay();
+  pendingPlay = isEnabled()
+    ? {
+        track,
+        startedAt: Date.now(),
+        listenedMs: 0,
+        lastTickAt: Date.now(),
+        buffered: [],
+      }
+    : null;
+};
+
+const trackDurationMs = (track: Track) =>
+  track.durationMs ?? secondsToMs(useSoundStore.getState().duration);
+
+const handlePlaybackTick = () => {
+  if (!pendingPlay) {
+    return;
+  }
+  accrueListening(pendingPlay, Date.now());
+  if (pendingPlay.listenedMs >= PLAY_THRESHOLD_MS) {
+    void commitPendingPlay();
+  }
 };
 
 const recordDuringPlay = async (fields: PlayEventFields) => {
+  if (pendingPlay) {
+    const now = Date.now();
+    accrueListening(pendingPlay, now);
+    if (fields.kind === 'paused') {
+      pendingPlay.lastTickAt = null;
+    }
+    if (fields.kind === 'resumed') {
+      pendingPlay.lastTickAt = now;
+    }
+    pendingPlay.buffered.push({ ...fields, at: now });
+    return;
+  }
+
   const { currentPlayId } = useHistoryStore.getState();
   if (!isEnabled() || currentPlayId === null) {
     return;
@@ -74,6 +151,21 @@ const recordDuringPlay = async (fields: PlayEventFields) => {
 };
 
 const recordTerminal = async (fields: PlayEventFields) => {
+  if (pendingPlay) {
+    const pending = pendingPlay;
+    const completedShortTrack =
+      fields.kind === 'finished' &&
+      trackDurationMs(pending.track) > 0 &&
+      trackDurationMs(pending.track) < PLAY_THRESHOLD_MS;
+    accrueListening(pending, Date.now());
+    if (!completedShortTrack && pending.listenedMs < PLAY_THRESHOLD_MS) {
+      pendingPlay = null;
+      return;
+    }
+    await commitPendingPlay(fields);
+    return;
+  }
+
   const { currentPlayId, clearPlay } = useHistoryStore.getState();
   if (!isEnabled() || currentPlayId === null) {
     return;
@@ -85,7 +177,7 @@ const recordTerminal = async (fields: PlayEventFields) => {
 
 export const initHistoryService = () => {
   const unsubscribes = [
-    eventBus.on('trackStarted', recordStarted),
+    eventBus.on('trackStarted', beginPendingPlay),
     eventBus.on('trackFinished', () =>
       recordTerminal({ kind: 'finished', positionMs: currentPositionMs() }),
     ),
@@ -106,7 +198,16 @@ export const initHistoryService = () => {
     ),
   ];
 
+  unsubscribes.push(
+    useSoundStore.subscribe((state, previous) => {
+      if (state.seek !== previous.seek) {
+        handlePlaybackTick();
+      }
+    }),
+  );
+
   return () => {
+    pendingPlay = null;
     unsubscribes.forEach((unsubscribe) => unsubscribe());
   };
 };

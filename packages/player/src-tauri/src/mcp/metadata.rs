@@ -1123,7 +1123,8 @@ pub fn describe_type(type_name: &str) -> Result<Value, String> {
                 "duration": { "type": "number | null" },
                 "title": { "type": "string | null" },
                 "container": { "type": "string | null" },
-                "codec": { "type": "string | null" }
+                "codec": { "type": "string | null" },
+                "abr": { "type": "number | null" }
             }
         }),
         "QueueItemStateUpdate" => json!({

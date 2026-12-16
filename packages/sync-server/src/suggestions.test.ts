@@ -81,6 +81,39 @@ describe('Taste and suggestions', () => {
     ]);
   });
 
+  it('shares the most played songs so a new device can build mixes before it has any history', async () => {
+    await desktop.push({
+      plays: [
+        play('1', 'Radiohead', 'Creep', { artworkUrl: 'https://img/creep' }),
+        play('2', 'Radiohead', 'Creep'),
+        play('3', 'Portishead', 'Roads'),
+        play('4', 'Skipped', 'One', { msPlayed: 3000, endReason: 'skipped' }),
+      ],
+    });
+    const laptop = await server.login('desktop');
+    const { body } = await laptop.call('GET', '/taste');
+    expect(body.tracks).toEqual([
+      expect.objectContaining({
+        title: 'Creep',
+        artists: ['Radiohead'],
+        artworkUrl: 'https://img/creep',
+        plays: 2,
+      }),
+      expect.objectContaining({ title: 'Roads', artists: ['Portishead'] }),
+    ]);
+  });
+
+  it('leaves out songs you never want to hear from the shared songs', async () => {
+    await desktop.push({
+      plays: [play('1', 'Radiohead', 'Creep'), play('2', 'Muse', 'Starlight')],
+      records: [taste({ kind: 'artist', artist: 'Muse', preference: 'never' })],
+    });
+    const { body } = await desktop.call('GET', '/taste');
+    expect(body.tracks.map((track: { title: string }) => track.title)).toEqual([
+      'Creep',
+    ]);
+  });
+
   it('suggests new songs from related artists and leaves out known ones', async () => {
     await desktop.push({
       plays: [

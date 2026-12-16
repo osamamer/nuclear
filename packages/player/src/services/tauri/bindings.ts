@@ -302,6 +302,7 @@ export type YtdlpStreamInfo = {
 	title: string | null,
 	container: string | null,
 	codec: string | null,
+	abr: number | null,
 	album: string | null,
 	artists: string[],
 	album_artists: string[],

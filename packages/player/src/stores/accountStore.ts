@@ -30,12 +30,14 @@ type AccountState = {
   serverUrl: string;
   status: SyncStatus;
   lastSyncedAt: number | null;
+  libraryChangedAt: number | null;
   preferences: Record<string, TastePreference>;
 
   loadFromDisk: () => Promise<void>;
   setSession: (session: AccountSession | null) => Promise<void>;
   setStatus: (status: SyncStatus) => void;
   markSynced: () => Promise<void>;
+  markLibraryChanged: () => Promise<void>;
   setPreferences: (
     preferences: Record<string, TastePreference>,
   ) => Promise<void>;
@@ -62,6 +64,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
   serverUrl: DEFAULT_SERVER_URL,
   status: { phase: 'idle' },
   lastSyncedAt: null,
+  libraryChangedAt: null,
   preferences: {},
 
   loadFromDisk: async () => {
@@ -70,6 +73,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
       session,
       serverUrl: (await store.get<string>('serverUrl')) ?? DEFAULT_SERVER_URL,
       lastSyncedAt: (await store.get<number>('lastSyncedAt')) ?? null,
+      libraryChangedAt: (await store.get<number>('libraryChangedAt')) ?? null,
       preferences:
         (await store.get<Record<string, TastePreference>>('preferences')) ?? {},
     });
@@ -93,6 +97,12 @@ export const useAccountStore = create<AccountState>((set, get) => ({
     const lastSyncedAt = Date.now();
     set({ lastSyncedAt, status: { phase: 'idle' } });
     await write('lastSyncedAt', lastSyncedAt);
+  },
+
+  markLibraryChanged: async () => {
+    const libraryChangedAt = Date.now();
+    set({ libraryChangedAt });
+    await write('libraryChangedAt', libraryChangedAt);
   },
 
   setPreferences: async (preferences) => {

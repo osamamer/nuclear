@@ -48,8 +48,20 @@ export type SuggestedTrack = {
   because: string[];
 };
 
+export type PlayedTrack = {
+  title: string;
+  artists: string[];
+  albumTitle: string | null;
+  durationMs: number | null;
+  artworkUrl: string | null;
+  provider: string | null;
+  providerId: string | null;
+  plays: number;
+};
+
 export type Taste = {
   artists: TasteArtist[];
+  tracks: PlayedTrack[];
   knownArtistKeys: Set<string>;
   knownSongKeys: Set<string>;
   forgotten: SuggestedTrack[];
@@ -122,6 +134,47 @@ const forgottenTracks = (plays: Play[], now: number): SuggestedTrack[] => {
       providerId: last.providerId ?? null,
       because: [],
     }));
+};
+
+const playedTracks = (
+  plays: Play[],
+  now: number,
+  isRejected: Taste['isRejected'],
+): PlayedTrack[] => {
+  const songs = new Map<
+    string,
+    { track: PlayedTrack; score: number; artworkUrl: string | null }
+  >();
+  plays
+    .filter((play) => play.artists.some(Boolean))
+    .forEach((play) => {
+      const key = songKey(play.artists[0] ?? '', play.title);
+      const existing = songs.get(key);
+      const score = (existing?.score ?? 0) + listenScore(play, now);
+      const artworkUrl = play.artworkUrl ?? existing?.artworkUrl ?? null;
+      songs.set(key, {
+        score,
+        artworkUrl,
+        track: {
+          title: play.title,
+          artists: play.artists.filter(Boolean),
+          albumTitle: play.albumTitle ?? existing?.track.albumTitle ?? null,
+          durationMs: play.durationMs ?? existing?.track.durationMs ?? null,
+          artworkUrl,
+          provider: play.provider ?? existing?.track.provider ?? null,
+          providerId: play.providerId ?? existing?.track.providerId ?? null,
+          plays: (existing?.track.plays ?? 0) + 1,
+        },
+      });
+    });
+  return [...songs.values()]
+    .filter(({ score }) => score > 0)
+    .sort((first, second) => second.score - first.score)
+    .map(({ track }) => track)
+    .filter(
+      (track) =>
+        !isRejected(track.artists, track.title, track.albumTitle ?? ''),
+    );
 };
 
 export const buildTaste = (
@@ -264,6 +317,7 @@ export const buildTaste = (
 
   return {
     artists,
+    tracks: playedTracks(plays, now, isRejected),
     knownArtistKeys: new Set(artists.map((artist) => artist.key)),
     knownSongKeys: new Set([
       ...plays.map((play) => songKey(play.artists[0] ?? '', play.title)),
