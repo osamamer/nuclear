@@ -10,6 +10,7 @@ export type Stream = {
   qualityLabel?: string;
   durationMs?: number;
   contentLengthBytes?: number;
+  title?: string;
   source: ProviderRef;
 };
 
@@ -30,6 +31,7 @@ export type StreamCandidate = {
   durationMs?: number;
   thumbnail?: string;
   uploader?: string;
+  viewCount?: number;
   stream?: Stream;
   lastResolvedAtIso?: string;
   failed: boolean;

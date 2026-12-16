@@ -62,6 +62,7 @@ const createProvider = (api: NuclearPluginAPI): StreamingProvider => ({
       durationMs: result.duration ? result.duration * 1000 : undefined,
       thumbnail: result.thumbnail ?? undefined,
       uploader: result.channel ?? undefined,
+      viewCount: result.view_count ?? undefined,
       failed: false,
       source: { provider: PROVIDER_ID, id: result.id },
     }));
@@ -79,6 +80,7 @@ const createProvider = (api: NuclearPluginAPI): StreamingProvider => ({
       container: info.container ?? undefined,
       codec: info.codec ?? undefined,
       bitrateKbps: info.abr ? Math.round(info.abr) : undefined,
+      title: info.title ?? undefined,
       source: { provider: PROVIDER_ID, id: candidateId },
     };
   },

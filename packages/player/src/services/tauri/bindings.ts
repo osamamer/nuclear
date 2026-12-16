@@ -294,6 +294,7 @@ export type YtdlpSearchResult = {
 	duration: number | null,
 	thumbnail: string | null,
 	channel: string | null,
+	view_count?: number | null,
 };
 
 export type YtdlpStreamInfo = {

@@ -30,6 +30,10 @@ const IDLE: PreviewState = {
 export const useVersionPreview = () => {
   const [state, setState] = useState<PreviewState>(IDLE);
   const [failedIds, setFailedIds] = useState<string[]>([]);
+  const [inspectingIds, setInspectingIds] = useState<string[]>([]);
+  const [resolvedMap, setResolvedMap] = useState<
+    Record<string, StreamCandidate>
+  >({});
   const resolvedRef = useRef(new Map<string, StreamCandidate>());
   const positions = useRef(new Map<string, number>());
   const requestRef = useRef(0);
@@ -65,6 +69,7 @@ export const useVersionPreview = () => {
           resolvedRef.current.get(candidate.id) ??
           (await resolveVersionPreview(candidate));
         resolvedRef.current.set(candidate.id, resolved);
+        setResolvedMap((current) => ({ ...current, [candidate.id]: resolved }));
         const source = await audioSourceFactory.fromCandidate(resolved);
         if (request !== requestRef.current) {
           return;
@@ -83,6 +88,32 @@ export const useVersionPreview = () => {
     },
     [candidateId],
   );
+
+  const inspect = useCallback(async (candidate: StreamCandidate) => {
+    if (candidate.stream || resolvedRef.current.has(candidate.id)) {
+      return;
+    }
+    setInspectingIds((current) =>
+      current.includes(candidate.id) ? current : [...current, candidate.id],
+    );
+    setFailedIds((current) => current.filter((id) => id !== candidate.id));
+    try {
+      const resolved = await resolveVersionPreview(candidate);
+      resolvedRef.current.set(candidate.id, resolved);
+      setResolvedMap((current) => ({ ...current, [candidate.id]: resolved }));
+    } catch (error) {
+      Logger.streaming.warn(
+        `Failed to inspect version ${candidate.id}: ${String(error)}`,
+      );
+      setFailedIds((current) =>
+        current.includes(candidate.id) ? current : [...current, candidate.id],
+      );
+    } finally {
+      setInspectingIds((current) =>
+        current.filter((id) => id !== candidate.id),
+      );
+    }
+  }, []);
 
   const toggle = (candidate: StreamCandidate) => {
     if (candidateId === candidate.id) {
@@ -122,8 +153,8 @@ export const useVersionPreview = () => {
 
   const resolvedCandidate = useCallback(
     (candidate: StreamCandidate): StreamCandidate =>
-      resolvedRef.current.get(candidate.id) ?? candidate,
-    [],
+      resolvedMap[candidate.id] ?? candidate,
+    [resolvedMap],
   );
 
   const keepMainPaused = useCallback(() => {
@@ -143,7 +174,9 @@ export const useVersionPreview = () => {
   return {
     ...state,
     failedIds,
+    inspectingIds,
     start,
+    inspect,
     toggle,
     stop,
     failCurrent,

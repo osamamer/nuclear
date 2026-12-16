@@ -28,6 +28,7 @@ pub struct YtdlpSearchResult {
     pub duration: Option<f64>,
     pub thumbnail: Option<String>,
     pub channel: Option<String>,
+    pub view_count: Option<f64>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, specta::Type)]
@@ -67,6 +68,7 @@ struct YtdlpJson {
     playlist_title: Option<String>,
     playlist_id: Option<String>,
     channel: Option<String>,
+    view_count: Option<f64>,
     album: Option<String>,
     artist: Option<String>,
     artists: Option<Vec<String>>,
@@ -248,6 +250,7 @@ pub async fn ytdlp_search(
                 title: entry.title.unwrap_or_else(|| "Unknown".to_string()),
                 duration: entry.duration,
                 channel: entry.channel,
+                view_count: entry.view_count,
             })
         })
         .collect();
@@ -400,6 +403,7 @@ mod tests {
             playlist_title: None,
             playlist_id: None,
             channel: None,
+            view_count: None,
             album: None,
             artist: None,
             artists: None,

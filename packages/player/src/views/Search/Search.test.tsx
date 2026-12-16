@@ -87,37 +87,13 @@ describe('Search view', () => {
     ]);
   });
 
-  it('searches as you type, without pressing Enter', async () => {
-    providersHost.register(
-      MetadataProviderBuilder.bioStyleProvider()
-        .withSearch(async () => ({ tracks: TOP_TRACKS_RADIOHEAD }))
-        .build(),
-    );
-    await SearchWrapper.mount();
-
-    await SearchWrapper.searchBox.type('radiohead');
-
-    expect(await screen.findByText('Query: "radiohead"')).toBeVisible();
-  });
-
-  it('keeps a page open after leaving a live search', async () => {
-    await SearchWrapper.mount();
-    await SearchWrapper.searchBox.type('radiohead');
-    expect(await SearchWrapper.findSearchQuery('radiohead')).toBeVisible();
-
-    await SearchWrapper.navigateToPlaylists();
-    await new Promise((resolve) => setTimeout(resolve, 550));
-
-    expect(screen.getByTestId('playlists-view')).toBeVisible();
-    expect(screen.queryByTestId('search-view')).not.toBeInTheDocument();
-  });
-
-  it('suggests top artists and songs while you type', async () => {
+  it('shows a mini search results popup while typing without leaving the current page until Enter or See all', async () => {
     providersHost.register(
       MetadataProviderBuilder.bioStyleProvider()
         .withSearch(async () => ({
           tracks: TOP_TRACKS_RADIOHEAD,
           artists: TOP_ARTISTS_DASHBOARD,
+          albums: TOP_ALBUMS_DASHBOARD,
         }))
         .build(),
     );
@@ -125,12 +101,22 @@ describe('Search view', () => {
 
     await SearchWrapper.searchBox.type('radiohead');
 
+    expect(await SearchWrapper.searchBox.findTopResult()).toHaveTextContent(
+      'Radiohead',
+    );
     expect(await SearchWrapper.searchBox.findSuggestedArtists()).toEqual(
-      TOP_ARTISTS_DASHBOARD.slice(0, 2).map((artist) => artist.name),
+      TOP_ARTISTS_DASHBOARD.slice(0, 4).map((artist) => artist.name),
     );
     expect(await SearchWrapper.searchBox.findSuggestedTracks()).toHaveLength(
-      TOP_TRACKS_RADIOHEAD.slice(0, 3).length,
+      TOP_TRACKS_RADIOHEAD.slice(0, 4).length,
     );
+    expect(await SearchWrapper.searchBox.findSuggestedAlbums()).toHaveLength(
+      TOP_ALBUMS_DASHBOARD.slice(0, 4).length,
+    );
+    expect(screen.queryByTestId('search-view')).not.toBeInTheDocument();
+
+    await SearchWrapper.searchBox.clickSeeAll();
+    expect(await SearchWrapper.findSearchQuery('radiohead')).toBeVisible();
   });
 
   it('shows a message when the provider returns no matches', async () => {

@@ -41,6 +41,90 @@ export const findVersions = async (
   return rankCandidates(track, result.candidates, variant);
 };
 
+export const findVersionsByQuery = async (
+  track: Track,
+  customQuery: string,
+  rawOrder = false,
+): Promise<StreamCandidate[]> => {
+  const trimmed = customQuery.trim();
+  if (!trimmed) {
+    return [];
+  }
+  const result = await streamingHost.resolveCandidatesForTrack({
+    ...stripResolutionState(track),
+    title: trimmed,
+    artists: [{ name: '', roles: [] }],
+  });
+  if (!result.success) {
+    throw new Error(result.error);
+  }
+  return rawOrder
+    ? result.candidates
+    : rankCandidates(track, result.candidates);
+};
+
+const YOUTUBE_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
+
+export const extractYoutubeVideoId = (input: string): string | null => {
+  const trimmed = input.trim();
+  if (YOUTUBE_ID_PATTERN.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0] ?? '';
+      return YOUTUBE_ID_PATTERN.test(id) ? id : null;
+    }
+    if (
+      host === 'youtube.com' ||
+      host === 'm.youtube.com' ||
+      host === 'music.youtube.com'
+    ) {
+      const queryId = parsed.searchParams.get('v') ?? '';
+      if (YOUTUBE_ID_PATTERN.test(queryId)) {
+        return queryId;
+      }
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      if (
+        (segments[0] === 'shorts' || segments[0] === 'embed') &&
+        segments[1] &&
+        YOUTUBE_ID_PATTERN.test(segments[1])
+      ) {
+        return segments[1];
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+export const resolveDirectVersion = async (
+  input: string,
+  providerId: string,
+  fallbackTitle: string,
+): Promise<StreamCandidate> => {
+  const videoId = extractYoutubeVideoId(input);
+  const id = videoId ?? input.trim();
+  const base: StreamCandidate = {
+    id,
+    title: fallbackTitle,
+    thumbnail: videoId
+      ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+      : undefined,
+    failed: false,
+    source: { provider: providerId, id },
+  };
+  const resolved = await resolveVersionPreview(base);
+  return {
+    ...resolved,
+    title: resolved.stream?.title || resolved.title,
+    durationMs: resolved.durationMs ?? resolved.stream?.durationMs,
+  };
+};
+
 const isSameTrack = (first: Track, second: Track) =>
   (first.source.provider === second.source.provider &&
     first.source.id === second.source.id) ||

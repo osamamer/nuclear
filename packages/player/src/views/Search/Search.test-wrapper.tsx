@@ -75,6 +75,20 @@ export const SearchWrapper = {
       );
     },
 
+    async findSuggestedAlbums() {
+      return (await screen.findAllByTestId('search-box-suggested-album')).map(
+        (item) => item.textContent,
+      );
+    },
+
+    async findTopResult() {
+      return screen.findByTestId('search-box-top-result');
+    },
+
+    async clickSeeAll() {
+      await user.click(await screen.findByTestId('search-box-see-all'));
+    },
+
     get recentSearches() {
       return screen
         .queryAllByTestId('search-box-recent-search')

@@ -11,6 +11,7 @@ export const SearchBox: FC = () => {
   const { t } = useTranslation('search');
   const {
     query,
+    trimmedQuery,
     setQuery,
     inputRef,
     isPopoverOpen,
@@ -18,6 +19,7 @@ export const SearchBox: FC = () => {
     closePopover,
     handleKeyDown,
     clear,
+    submit,
     popover,
     suggestions,
   } = useSearchBox();
@@ -49,14 +51,24 @@ export const SearchBox: FC = () => {
       )}
       <SearchBoxPopover
         isOpen={isPopoverOpen}
+        query={trimmedQuery}
         recentSearches={popover.recentSearches}
         highlightedIndex={popover.highlightedIndex}
         onHighlight={popover.highlightIndex}
         onSelect={popover.select}
         onClearHistory={popover.clearHistory}
+        onSeeAll={submit}
+        hasProvider={suggestions.hasProvider}
+        isLoading={suggestions.isLoading}
         suggestedArtists={suggestions.artists}
         suggestedTracks={suggestions.tracks}
+        suggestedAlbums={suggestions.albums}
+        suggestedPlaylists={suggestions.playlists}
+        localPlaylists={suggestions.localPlaylists}
         onOpenArtist={suggestions.openArtist}
+        onOpenAlbum={suggestions.openAlbum}
+        onOpenLocalPlaylist={suggestions.openLocalPlaylist}
+        onOpenProviderPlaylist={suggestions.openProviderPlaylist}
         onPlayTrack={suggestions.playTrack}
       />
     </div>
