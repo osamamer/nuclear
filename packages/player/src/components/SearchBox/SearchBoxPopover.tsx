@@ -152,12 +152,7 @@ export const SearchBoxPopover: FC<SearchBoxPopoverProps> = ({
             damping: 22,
             mass: 0.8,
           }}
-          className={cn(
-            'surface-popover border-border absolute top-full z-50 mt-2 overflow-hidden rounded-xl border-(length:--border-width) shadow-2xl backdrop-blur-xl',
-            isLiveSearch
-              ? 'left-1/2 w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2'
-              : 'right-0 left-0',
-          )}
+          className="surface-popover border-border absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border-(length:--border-width) shadow-2xl backdrop-blur-xl"
         >
           {isLiveSearch ? (
             <div className="flex max-h-[min(74vh,36rem)] flex-col">

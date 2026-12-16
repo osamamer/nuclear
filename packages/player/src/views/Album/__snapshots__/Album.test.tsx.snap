@@ -74,7 +74,7 @@ exports[`Album view > (Snapshot) renders the album view 1`] = `
           </div>
         </div>
         <div
-          class="relative w-full"
+          class="relative mx-auto w-full max-w-[44rem]"
         >
           <svg
             aria-hidden="true"

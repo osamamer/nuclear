@@ -76,7 +76,7 @@ exports[`App > should render snapshot 1`] = `
           </div>
         </div>
         <div
-          class="relative w-full"
+          class="relative mx-auto w-full max-w-[44rem]"
         >
           <svg
             aria-hidden="true"
