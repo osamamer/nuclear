@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-16T19:10",
+    "description": "Playlist downloads reuse existing audio across providers and skip repeated imports. Choosing a different version still takes priority.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-16T18:55",
     "description": "Nuclear preloads upcoming songs and retries timed-out tracks in the background. You can adjust how many songs to preload in Playback settings.",
     "type": "improvement",

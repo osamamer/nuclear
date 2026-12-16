@@ -44,9 +44,42 @@ describe('trackDownloadCatalog', () => {
 
   it('does not match a different song', async () => {
     expect(
-      await findDownloadedTrack(
-        track('nuclear-legacy', '0000000000000000000000'),
-      ),
+      await findDownloadedTrack({
+        ...track('nuclear-legacy', '0000000000000000000000'),
+        title: 'Another song',
+      }),
     ).toBeUndefined();
+  });
+
+  it('reuses the exact video saved under a different provider and respects a new pick', async () => {
+    const original = {
+      ...track('spotify', 'track1'),
+      title: 'Studio recording',
+    };
+    const imported = { ...track('youtube', 'video1'), title: 'Another title' };
+    await saveDownloadedTrack(original, 'studio.m4a', 'video1');
+    expect(await findDownloadedTrack(imported)).toBe('studio.m4a');
+    expect(await findDownloadedTrack(imported, 'video2')).toBeUndefined();
+  });
+
+  it('recognizes older downloads across different artist spellings and rounded durations', async () => {
+    const original = {
+      ...track('spotify', 'track2'),
+      title: 'Konna Netlaka',
+      artists: [{ name: 'Fairuz', roles: [] }],
+      durationMs: 202997,
+    };
+    await saveDownloadedTrack(original, 'konna.m4a');
+    const imported = {
+      ...track('youtube', 'video2'),
+      title: original.title,
+      artists: [{ name: 'Fairouz', roles: [] }],
+      durationMs: 203000,
+    };
+    expect(await findDownloadedTrack(imported)).toBe('konna.m4a');
+    expect(
+      await findDownloadedTrack({ ...imported, durationMs: 283000 }),
+    ).toBeUndefined();
+    expect(await findDownloadedTrack(imported, 'other')).toBeUndefined();
   });
 });

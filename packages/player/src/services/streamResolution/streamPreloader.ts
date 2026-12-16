@@ -5,12 +5,14 @@ import type { QueueItem, StreamCandidate, Track } from '@nuclearplayer/model';
 import { stripResolutionState } from '@nuclearplayer/model';
 
 import { useQueueStore } from '../../stores/queueStore';
+import { findDownloadedTrack } from '../downloads/trackDownloadCatalog';
 import { Logger } from '../logger';
 import {
   hasActiveStreamingProvider,
   hasFreshStream,
   streamingHost,
 } from '../streamingHost';
+import { rememberedStreamId } from '../streamVerification';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
 import { streamBlock } from './streamBlock';
@@ -164,6 +166,11 @@ export class StreamPreloader {
 
     try {
       const track = options.track ?? item.track;
+      const head = track.streamCandidates?.[0];
+      const required = head?.userSelected ? head.id : rememberedStreamId(track);
+      if (await findDownloadedTrack(track, required)) {
+        return false;
+      }
       const candidates = await candidatesForTrack(track, options.onTimeout);
       if (!candidates) {
         return false;

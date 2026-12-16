@@ -1,11 +1,17 @@
 import { listen } from '@tauri-apps/api/event';
 
-import type { PlaylistIndexNode, Track } from '@nuclearplayer/model';
+import type {
+  PlaylistIndexNode,
+  PlaylistItem,
+  Track,
+} from '@nuclearplayer/model';
 
+import { useFavoritesStore } from '../../stores/favoritesStore';
 import { usePlaylistDownloadProgressStore } from '../../stores/playlistDownloadProgressStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { getSetting, useSettingsStore } from '../../stores/settingsStore';
 import { isResolvingStream } from '../../stores/streamStatusStore';
+import { useStreamVerificationStore } from '../../stores/streamVerificationStore';
 import { errorMessage } from '../../utils/errorMessage';
 import { Logger } from '../logger';
 import { playlistFileService } from '../playlistFileService';
@@ -17,6 +23,8 @@ import { rememberedStreamId } from '../streamVerification';
 import { downloadTrack } from '../tauri/trackDownloads';
 import {
   findDownloadedTrack,
+  hasDirectDownload,
+  indexDownloadedTracks,
   initializeTrackDownloadCatalog,
   saveDownloadedTrack,
   trackDownloadKey,
@@ -84,6 +92,7 @@ export const startPlaylistDownloadService = (): void => {
   const pendingTracks: { track: Track; playlistId: string }[] = [];
   const queuedKeys = new Set<string>();
   const activeKeys = new Set<string>();
+  const transfers = new Map<string, Promise<void>>();
   const failedKeys = new Set<string>();
   const trackTitles = new Map<string, string>();
   const progressByKey = new Map<string, number>();
@@ -133,22 +142,12 @@ export const startPlaylistDownloadService = (): void => {
 
   usePlaylistDownloadProgressStore.getState().setIsScanning(true);
 
-  const enqueueTrack = async (track: Track, playlistId: string) => {
+  const enqueueTrack = (track: Track, playlistId: string) => {
     const key = trackDownloadKey(track);
     if (queuedKeys.has(key) || activeKeys.has(key) || failedKeys.has(key)) {
       return;
     }
     queuedKeys.add(key);
-    try {
-      if (await findDownloadedTrack(track, rememberedStreamId(track))) {
-        queuedKeys.delete(key);
-        return;
-      }
-    } catch (error) {
-      void Logger.playlists.warn(
-        `Failed to check local track ${track.title}: ${errorMessage(error)}`,
-      );
-    }
     trackTitles.set(key, track.title);
     if (!isEnabled() || !isSelected(playlistId)) {
       queuedKeys.delete(key);
@@ -160,14 +159,59 @@ export const startPlaylistDownloadService = (): void => {
   };
 
   const scanPlaylist = async (
-    playlist: { items: { track: Track }[] },
+    playlist: { items: PlaylistItem[] },
     playlistId: string,
   ) => {
-    for (const item of playlist.items) {
+    if (!isEnabled() || !isSelected(playlistId)) {
+      return;
+    }
+    await indexDownloadedTracks(playlist.items.map(({ track }) => track));
+    const batches = new Map<
+      string,
+      { total: number; reused: number; missing: Track[] }
+    >();
+    for (const { track, addedAtIso } of playlist.items) {
       if (!isEnabled() || !isSelected(playlistId)) {
         return;
       }
-      await enqueueTrack(item.track, playlistId);
+      const batchId = track.source.provider + '/' + addedAtIso.slice(0, 16);
+      const batch = batches.get(batchId) ?? {
+        total: 0,
+        reused: 0,
+        missing: [],
+      };
+      batches.set(batchId, batch);
+      batch.total++;
+      const picked = rememberedStreamId(track);
+      try {
+        const existing = await findDownloadedTrack(track, picked, true);
+        if (existing) {
+          if (!hasDirectDownload(track)) {
+            batch.reused++;
+          }
+        } else if (picked) {
+          enqueueTrack(track, playlistId);
+        } else {
+          batch.missing.push(track);
+        }
+      } catch (error) {
+        void Logger.playlists.warn(
+          `Skipped download after local lookup failed for ${track.title}: ${errorMessage(error)}`,
+        );
+      }
+    }
+    for (const batch of batches.values()) {
+      if (batch.reused >= 10 && batch.reused > batch.total / 2) {
+        if (batch.missing.length) {
+          void Logger.playlists.info(
+            `Skipped ${batch.missing.length} uncertain tracks in a repeated playlist import`,
+          );
+        }
+        continue;
+      }
+      for (const track of batch.missing) {
+        enqueueTrack(track, playlistId);
+      }
     }
   };
 
@@ -183,14 +227,22 @@ export const startPlaylistDownloadService = (): void => {
         playlistIds(usePlaylistStore.getState().index),
       );
       const ids = selectedPlaylistIds().filter((id) => availableIds.has(id));
+      const playlists = [];
       for (const id of ids) {
         if (!isEnabled() || !isSelected(id)) {
           return;
         }
         const playlist = await playlistFileService.loadPlaylist(id);
         if (playlist) {
-          await scanPlaylist(playlist, id);
+          playlists.push(playlist);
         }
+      }
+      await indexDownloadedTracks([
+        ...useFavoritesStore.getState().tracks.map(({ ref }) => ref),
+        ...playlists.flatMap(({ items }) => items.map(({ track }) => track)),
+      ]);
+      for (const playlist of playlists) {
+        await scanPlaylist(playlist, playlist.id);
       }
     };
     scanAllPromise = scan().finally(() => {
@@ -200,6 +252,10 @@ export const startPlaylistDownloadService = (): void => {
   };
 
   const download = async (track: Track): Promise<void> => {
+    const picked = rememberedStreamId(track);
+    if (await findDownloadedTrack(track, picked, true)) {
+      return;
+    }
     const candidates = await candidatesForTrack(track);
     if (!candidates?.length) {
       throw new Error('No streaming candidates found');
@@ -207,6 +263,12 @@ export const startPlaylistDownloadService = (): void => {
 
     let lastError: unknown;
     for (const candidate of candidates.slice(0, MAX_CANDIDATES_PER_DOWNLOAD)) {
+      if (picked && candidate.id !== picked) {
+        continue;
+      }
+      if (await findDownloadedTrack(track, candidate.id)) {
+        return;
+      }
       if (streamBlock.isBlocked()) {
         throw new Error('YouTube is blocking requests for now');
       }
@@ -220,12 +282,22 @@ export const startPlaylistDownloadService = (): void => {
         ) {
           continue;
         }
-        const fileName = await downloadTrack(
-          stream.url,
-          trackDownloadKey(track),
-          containerForStream(stream),
-        );
-        await saveDownloadedTrack(track, fileName, candidate.id);
+        if (await findDownloadedTrack(track, picked ?? candidate.id)) {
+          return;
+        }
+        const transfer =
+          transfers.get(candidate.id) ??
+          downloadTrack(
+            stream.url,
+            trackDownloadKey(track),
+            containerForStream(stream),
+          )
+            .then((fileName) =>
+              saveDownloadedTrack(track, fileName, candidate.id),
+            )
+            .finally(() => transfers.delete(candidate.id));
+        transfers.set(candidate.id, transfer);
+        await transfer;
         return;
       } catch (error) {
         lastError = error;
@@ -403,6 +475,24 @@ export const startPlaylistDownloadService = (): void => {
       } else {
         pumpQueue();
       }
+    }
+  });
+
+  useStreamVerificationStore.subscribe((state, previousState) => {
+    if (
+      state.verifications !== previousState.verifications &&
+      previousState.loaded &&
+      isEnabled()
+    ) {
+      failedKeys.clear();
+      void (scanAllPromise ?? Promise.resolve())
+        .then(scanAllPlaylists)
+        .then(pumpQueue)
+        .catch((error) => {
+          void Logger.playlists.warn(
+            `Failed to scan playlists after version change: ${errorMessage(error)}`,
+          );
+        });
     }
   });
 

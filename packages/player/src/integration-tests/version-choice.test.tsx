@@ -58,8 +58,8 @@ describe('Choosing which version of a song plays', () => {
 
   it('plays the downloaded copy when it matches the remembered version', async () => {
     const item = Wrapper.queueItem('Matching download');
-    await Wrapper.seedDownload(item, 'live');
-    await Wrapper.remember(item, 'live');
+    await Wrapper.seedDownload(item, 'saved-live');
+    await Wrapper.remember(item, 'saved-live');
 
     await Wrapper.play(item);
 

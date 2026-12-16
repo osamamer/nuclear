@@ -14,6 +14,8 @@ vi.mock('../playlistFileService', () => ({
 }));
 
 vi.mock('./trackDownloadCatalog', () => ({
+  indexDownloadedTracks: vi.fn(),
+  hasDirectDownload: vi.fn(),
   initializeTrackDownloadCatalog: vi.fn().mockResolvedValue(undefined),
   findDownloadedTrack: vi.fn().mockResolvedValue(undefined),
   saveDownloadedTrack: vi.fn(),
@@ -39,7 +41,9 @@ vi.mock('../streamingHost', () => ({
 }));
 
 vi.mock('../streamResolution/candidateSource', () => ({
-  candidatesForTrack: vi.fn().mockResolvedValue([{ id: 'candidate' }]),
+  candidatesForTrack: vi.fn(async (track: { source: { id: string } }) => [
+    { id: track.source.id },
+  ]),
 }));
 
 vi.mock('../tauri/trackDownloads', () => ({
