@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-16T19:55",
-    "description": "Liked songs are now recognized across remaster formatting and artist spelling differences between providers.",
+    "description": "Unified song identity across sources so likes, saved versions, and downloads belong to the song itself rather than a specific provider entry.",
     "type": "fix",
     "contributors": ["osamamer"]
   },

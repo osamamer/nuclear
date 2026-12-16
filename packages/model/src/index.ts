@@ -110,6 +110,14 @@ export type ArtistSocialStats = {
 };
 
 export { pickArtwork } from './artwork';
+export {
+  canonicalSongId,
+  isSameSong,
+  normalizeSongArtist,
+  normalizeSongTitle,
+  sameSongByParts,
+  songIdentityKeys,
+} from './songIdentity';
 export type {
   InstrumentalLyrics,
   LineAnnotation,

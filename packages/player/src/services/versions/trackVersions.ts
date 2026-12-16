@@ -1,11 +1,14 @@
 import omit from 'lodash-es/omit';
 
-import type { StreamCandidate, Track } from '@nuclearplayer/model';
-import { stripResolutionState } from '@nuclearplayer/model';
+import {
+  isSameSong,
+  stripResolutionState,
+  type StreamCandidate,
+  type Track,
+} from '@nuclearplayer/model';
 
 import { useQueueStore } from '../../stores/queueStore';
 import { useStreamVerificationStore } from '../../stores/streamVerificationStore';
-import { keyOfTrack } from '../discover/trackKeys';
 import { playbackManager } from '../playback';
 import { hasFreshStream, streamingHost } from '../streamingHost';
 import { streamResolution } from '../streamResolution';
@@ -128,7 +131,7 @@ export const resolveDirectVersion = async (
 const isSameTrack = (first: Track, second: Track) =>
   (first.source.provider === second.source.provider &&
     first.source.id === second.source.id) ||
-  keyOfTrack(first) === keyOfTrack(second);
+  isSameSong(first, second);
 
 const chosenCandidate = (candidate: StreamCandidate): StreamCandidate => ({
   ...(hasFreshStream(candidate)

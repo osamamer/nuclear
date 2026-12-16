@@ -1,11 +1,12 @@
 import { LazyStore } from '@tauri-apps/plugin-store';
 import { create } from 'zustand';
 
-import type {
-  AlbumRef,
-  ArtistRef,
-  ProviderRef,
-  Track,
+import {
+  songIdentityKeys,
+  type AlbumRef,
+  type ArtistRef,
+  type ProviderRef,
+  type Track,
 } from '@nuclearplayer/model';
 import type { FavoriteEntry, FavoritesData } from '@nuclearplayer/plugin-sdk';
 
@@ -117,43 +118,10 @@ const createIsFavorite =
 const isTrack = (value: Track | ProviderRef): value is Track =>
   'source' in value;
 
-const DECORATIONS = /\s*[([][^)\]]*[)\]]\s*/g;
-const FEATURING = /\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i;
-const VERSION_SUFFIX =
-  /\s+[-–—]\s+.*\b(remaster(?:ed)?|version|mix|remix|live|edit|mono|stereo|single|acoustic|demo|digital|session|soundtrack|audio)\b.*$/i;
-
-const compactText = (value: string): string =>
-  value
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/\p{M}+/gu, '')
-    .replace(/[^\p{L}\p{N}]+/gu, '');
-
-const normalizeArtist = (value: string): string =>
-  compactText(value)
-    .replaceAll('ou', 'u')
-    .replace(/(.)\1+/gu, '$1');
-
-const normalizeFavoriteTitle = (value: string): string =>
-  compactText(
-    value
-      .replace(DECORATIONS, ' ')
-      .replace(FEATURING, '')
-      .replace(VERSION_SUFFIX, ''),
-  );
-
-const trackSongIds = (track: Track): string[] => {
-  const exact = songId(track.artists[0]?.name ?? '', track.title);
-  const baseTitle = normalizeFavoriteTitle(track.title);
-  if (!baseTitle) {
-    return [exact];
-  }
-  const normalized = track.artists
-    .map((artist) => normalizeArtist(artist.name))
-    .filter(Boolean)
-    .map((artist) => `${artist}::${baseTitle}`);
-  return [exact, ...normalized];
-};
+const trackSongIds = (track: Track): string[] => [
+  songId(track.artists[0]?.name ?? '', track.title),
+  ...songIdentityKeys(track),
+];
 
 const songIdsByList = new WeakMap<FavoriteEntry<Track>[], Set<string>>();
 

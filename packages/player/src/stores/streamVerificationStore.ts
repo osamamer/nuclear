@@ -2,14 +2,46 @@ import { LazyStore } from '@tauri-apps/plugin-store';
 import omit from 'lodash-es/omit';
 import { create } from 'zustand';
 
-import type { Track } from '@nuclearplayer/model';
+import { sameSongByParts, type Track } from '@nuclearplayer/model';
 
 import { streamVerificationApi } from '../apis/streamVerificationApi';
 
 const store = new LazyStore('stream-verifications.json');
 
-const sameKey = (first: string, second: string): boolean =>
-  first.toLocaleLowerCase() === second.toLocaleLowerCase();
+const parseVerificationKey = (
+  key: string,
+): { artist: string; title: string; provider: string } | null => {
+  const firstColon = key.indexOf(':');
+  const lastColon = key.lastIndexOf(':');
+  if (firstColon <= 0 || lastColon <= firstColon) {
+    return null;
+  }
+  return {
+    artist: key.slice(0, firstColon),
+    title: key.slice(firstColon + 1, lastColon),
+    provider: key.slice(lastColon + 1).toLowerCase(),
+  };
+};
+
+const sameKey = (first: string, second: string): boolean => {
+  if (first.toLocaleLowerCase() === second.toLocaleLowerCase()) {
+    return true;
+  }
+  const parsedFirst = parseVerificationKey(first);
+  const parsedSecond = parseVerificationKey(second);
+  if (!parsedFirst || !parsedSecond) {
+    return false;
+  }
+  return (
+    parsedFirst.provider === parsedSecond.provider &&
+    sameSongByParts(
+      parsedFirst.artist,
+      parsedFirst.title,
+      parsedSecond.artist,
+      parsedSecond.title,
+    )
+  );
+};
 
 export const findVerification = (
   verifications: Record<string, string>,

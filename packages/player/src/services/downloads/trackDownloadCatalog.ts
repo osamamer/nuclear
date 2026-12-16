@@ -1,6 +1,10 @@
 import { LazyStore } from '@tauri-apps/plugin-store';
 
-import type { Track } from '@nuclearplayer/model';
+import {
+  normalizeSongArtist,
+  normalizeSongTitle,
+  type Track,
+} from '@nuclearplayer/model';
 
 import { withEquivalentSources } from '../../utils/equivalentSources';
 import { trackFileExists } from '../tauri/trackDownloads';
@@ -40,22 +44,11 @@ const persistCatalog = (): Promise<void> => {
 export const trackDownloadKey = (track: Track): string =>
   `${track.source.provider}/${track.source.id}`;
 
-const normalize = (text: string) =>
-  text
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, '');
-
 const recordingOf = (track: Track): Recording => ({
-  title: normalize(
-    track.title
-      .replace(/\s*[([]?(?:feat\.?|ft\.?|featuring)\s+.*$/i, '')
-      .replace(
-        /\s*[-([]?\s*(?:\d{4}\s+)?remaster(?:ed)?(?:\s+version)?(?:\s+\d{4})?[)\]]?$/i,
-        '',
-      ),
-  ),
-  artists: track.artists.map(({ name }) => normalize(name)).filter(Boolean),
+  title: normalizeSongTitle(track.title),
+  artists: track.artists
+    .map(({ name }) => normalizeSongArtist(name))
+    .filter(Boolean),
   durationMs: track.durationMs,
 });
 
@@ -72,7 +65,7 @@ const sameRecording = (
       (other) =>
         artist === other ||
         (artist.length >= 5 &&
-          artist.replaceAll('ou', 'u') === other.replaceAll('ou', 'u')),
+          normalizeSongArtist(artist) === normalizeSongArtist(other)),
     ),
   );
   if (!first.durationMs || !second.durationMs) {
