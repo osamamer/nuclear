@@ -143,6 +143,41 @@ describe('useFavoritesStore', () => {
         ).toBe(false);
       });
 
+      it('recognizes the same song across remaster formatting and artist spelling variants', async () => {
+        await useFavoritesStore.getState().addTrack({
+          ...createTrack('spotify', 'track-remaster'),
+          title: 'Bithibbini Loa La - 2004 Remaster',
+          artists: [{ name: 'George Wassouf', roles: [] }],
+        });
+        await useFavoritesStore.getState().addTrack({
+          ...createTrack('spotify', 'track-spelling'),
+          title: 'Ademt El Roh',
+          artists: [{ name: 'Mayada El Hennawy', roles: [] }],
+        });
+
+        expect(
+          useFavoritesStore.getState().isTrackFavorite({
+            ...createTrack('youtube', 'video-remaster'),
+            title: 'Bithibbini Loa La (2004 Remaster)',
+            artists: [{ name: 'George Wassouf', roles: [] }],
+          }),
+        ).toBe(true);
+        expect(
+          useFavoritesStore.getState().isTrackFavorite({
+            ...createTrack('youtube', 'video-plain'),
+            title: 'Bithibbini Loa La',
+            artists: [{ name: 'George Wassouf', roles: [] }],
+          }),
+        ).toBe(true);
+        expect(
+          useFavoritesStore.getState().isTrackFavorite({
+            ...createTrack('youtube', 'video-spelling'),
+            title: 'Ademt El Roh',
+            artists: [{ name: 'Mayada El Henawy', roles: [] }],
+          }),
+        ).toBe(true);
+      });
+
       it('removes a liked song through another provider reference', async () => {
         await useFavoritesStore.getState().addTrack({
           ...createTrack('youtube', 'video-1'),

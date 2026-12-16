@@ -117,8 +117,43 @@ const createIsFavorite =
 const isTrack = (value: Track | ProviderRef): value is Track =>
   'source' in value;
 
-const trackSongId = (track: Track): string =>
-  songId(track.artists[0]?.name ?? '', track.title);
+const DECORATIONS = /\s*[([][^)\]]*[)\]]\s*/g;
+const FEATURING = /\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i;
+const VERSION_SUFFIX =
+  /\s+[-–—]\s+.*\b(remaster(?:ed)?|version|mix|remix|live|edit|mono|stereo|single|acoustic|demo|digital|session|soundtrack|audio)\b.*$/i;
+
+const compactText = (value: string): string =>
+  value
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/\p{M}+/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+
+const normalizeArtist = (value: string): string =>
+  compactText(value)
+    .replaceAll('ou', 'u')
+    .replace(/(.)\1+/gu, '$1');
+
+const normalizeFavoriteTitle = (value: string): string =>
+  compactText(
+    value
+      .replace(DECORATIONS, ' ')
+      .replace(FEATURING, '')
+      .replace(VERSION_SUFFIX, ''),
+  );
+
+const trackSongIds = (track: Track): string[] => {
+  const exact = songId(track.artists[0]?.name ?? '', track.title);
+  const baseTitle = normalizeFavoriteTitle(track.title);
+  if (!baseTitle) {
+    return [exact];
+  }
+  const normalized = track.artists
+    .map((artist) => normalizeArtist(artist.name))
+    .filter(Boolean)
+    .map((artist) => `${artist}::${baseTitle}`);
+  return [exact, ...normalized];
+};
 
 const songIdsByList = new WeakMap<FavoriteEntry<Track>[], Set<string>>();
 
@@ -127,16 +162,27 @@ const getSongIds = (list: FavoriteEntry<Track>[]): Set<string> => {
   if (cached) {
     return cached;
   }
-  const ids = new Set(list.map((entry) => trackSongId(entry.ref)));
+  const ids = new Set(list.flatMap((entry) => trackSongIds(entry.ref)));
   songIdsByList.set(list, ids);
   return ids;
 };
 
-const matchesTrack = (favorite: Track, track: Track | ProviderRef): boolean =>
-  withEquivalentSources(isTrack(track) ? track.source : track).some(
-    (candidate) => sourceKey(candidate) === sourceKey(favorite.source),
-  ) ||
-  (isTrack(track) && trackSongId(favorite) === trackSongId(track));
+const matchesTrack = (favorite: Track, track: Track | ProviderRef): boolean => {
+  if (
+    withEquivalentSources(isTrack(track) ? track.source : track).some(
+      (candidate) => sourceKey(candidate) === sourceKey(favorite.source),
+    )
+  ) {
+    return true;
+  }
+  if (!isTrack(track)) {
+    return false;
+  }
+  const favoriteIds = new Set(trackSongIds(favorite));
+  return trackSongIds(track).some((candidateId) =>
+    favoriteIds.has(candidateId),
+  );
+};
 
 export const useFavoritesStore = create<FavoritesState>(() => ({
   tracks: [],
@@ -194,7 +240,12 @@ export const useFavoritesStore = create<FavoritesState>(() => ({
     if (isInList(list, source)) {
       return true;
     }
-    return isTrack(track) && getSongIds(list).has(trackSongId(track));
+    return (
+      isTrack(track) &&
+      trackSongIds(track).some((candidateId) =>
+        getSongIds(list).has(candidateId),
+      )
+    );
   },
 
   addAlbum: createAddFavorite<AlbumRef>('albums'),

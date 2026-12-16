@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-16T19:55",
+    "description": "Liked songs are now recognized across remaster formatting and artist spelling differences between providers.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-16T19:35",
     "description": "Added bitrate and audio quality inspection plus custom search and direct URL fallback to the version picker, and upgraded the search popup into a themed mini search results screen.",
     "type": "feat",
