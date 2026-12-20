@@ -142,6 +142,13 @@ impl AudioCache {
                 progress: receiver,
             }));
         }
+        let file = match tokio::fs::File::create(&path).await {
+            Ok(file) => file,
+            Err(error) => {
+                warn!("[AudioCache] Could not create {}: {error}", path.display());
+                return None;
+            }
+        };
         let (sender, receiver) = watch::channel(Progress {
             total: content_length_of(url),
             ..Progress::default()
@@ -159,7 +166,7 @@ impl AudioCache {
         let url = url.to_string();
         tauri::async_runtime::spawn(async move {
             let started = std::time::Instant::now();
-            let result = cache.fetch(&url, &path, &sender).await;
+            let result = cache.fetch(&url, file, &sender).await;
             match result {
                 Ok(total) => {
                     let _ = tokio::fs::write(complete_marker(&path), b"").await;
@@ -185,11 +192,12 @@ impl AudioCache {
         Some(download)
     }
 
-    async fn fetch(&self, url: &str, path: &Path, sender: &watch::Sender<Progress>) -> Result<u64, Failure> {
-        let mut file = tokio::fs::File::create(path).await.map_err(|error| Failure {
-            status: None,
-            message: error.to_string(),
-        })?;
+    async fn fetch(
+        &self,
+        url: &str,
+        mut file: tokio::fs::File,
+        sender: &watch::Sender<Progress>,
+    ) -> Result<u64, Failure> {
         let mut total = sender.borrow().total;
         let mut written = 0u64;
         let mut retries = 0;
@@ -472,4 +480,59 @@ mod tests {
         assert!(dir.join("playing").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    #[tokio::test]
+    async fn serves_a_song_that_has_only_just_started_downloading() {
+        use axum::{extract::Request, routing::get, Router};
+
+        let song: Vec<u8> = (0..300_000u32).map(|index| (index % 251) as u8).collect();
+        let served = song.clone();
+        let app = Router::new().route(
+            "/videoplayback",
+            get(move |request: Request| {
+                let song = served.clone();
+                async move {
+                    tokio::time::sleep(Duration::from_millis(150)).await;
+                    let (start, end) = request
+                        .headers()
+                        .get(header::RANGE)
+                        .and_then(|value| value.to_str().ok())
+                        .and_then(|value| parse_range(value, song.len() as u64))
+                        .unwrap();
+                    Response::builder()
+                        .status(StatusCode::PARTIAL_CONTENT)
+                        .header(
+                            header::CONTENT_RANGE,
+                            format!("bytes {start}-{end}/{}", song.len()),
+                        )
+                        .body(Body::from(song[start as usize..=end as usize].to_vec()))
+                        .unwrap()
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+        let dir = std::env::temp_dir().join(format!("nuclear-audio-serve-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let client = Client::builder()
+            .resolve("rr1.googlevideo.com", address)
+            .build()
+            .unwrap();
+        let cache = Arc::new(AudioCache::new(dir.clone(), client));
+        let url = format!(
+            "http://rr1.googlevideo.com:{}/videoplayback?id=o-TEST&itag=140&mime=audio%2Fmp4&clen={}",
+            address.port(),
+            song.len()
+        );
+
+        let download = cache.start(&url).await.unwrap();
+        let response = serve(download, None, song.len() as u64);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX).await.unwrap();
+
+        assert_eq!(body.to_vec(), song);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
 }
