@@ -10,6 +10,7 @@ import type {
   SyncServerApi,
 } from '../../apis/syncServerApi';
 import { useAccountStore } from '../../stores/accountStore';
+import { metadataCleanup } from '../metadataCleanup/metadataCleanup';
 import type { HistoryEntry } from '../tauri/bindings';
 import { commands } from '../tauri/bindings';
 import { unwrapResult } from '../tauri/results';
@@ -242,6 +243,16 @@ class SyncRun {
         delete this.#state.records[key];
       }
     });
+    if (
+      changes.some(
+        (change) =>
+          change.data &&
+          (change.collection === 'playlist' ||
+            change.collection === 'favoriteTrack'),
+      )
+    ) {
+      void metadataCleanup.run();
+    }
   }
 
   async #pushPlays(): Promise<void> {

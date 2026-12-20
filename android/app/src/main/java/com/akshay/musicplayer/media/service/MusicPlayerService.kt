@@ -312,6 +312,7 @@ class MusicPlayerService : MediaSessionService() {
                     }
                     val isMobile = urlStr.contains("c=IOS") || urlStr.contains("c=ANDROID") || (!urlStr.contains("c=WEB") && !urlStr.contains("c=TVHTML5"))
                     val ua = when {
+                        urlStr.contains("c=VISIONOS") -> "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
                         urlStr.contains("c=IOS") -> "com.google.ios.youtube/20.11.6 (iPhone10,4; U; CPU iOS 16_7_7 like Mac OS X)"
                         urlStr.contains("c=ANDROID") -> "com.google.android.youtube/21.03.36(Linux; U; Android 16; en_US; SM-S908E Build/TP1A.220624.014) gzip"
                         urlStr.contains("c=TVHTML5") -> "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/Version"

@@ -58,3 +58,7 @@ export const resetInMemoryTauriStore = () => {
     map.clear();
   }
 };
+
+export const clearInMemoryTauriStore = (path: string) => {
+  stores.get(path)?.clear();
+};

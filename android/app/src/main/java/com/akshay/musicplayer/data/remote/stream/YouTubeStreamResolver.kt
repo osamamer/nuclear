@@ -14,13 +14,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Resolves YouTube audio stream URLs using multiple InnerTube client strategies.
  *
- * Tries the following clients in order:
- * 1. TVHTML5_SIMPLY_EMBEDDED_PLAYER - Returns pre-signed URLs for embedded content, no login needed
- * 2. WEB (youtube.com, not music.youtube.com) - Works anonymously for regular videos
- * 3. ANDROID_MUSIC with API key - May work for some content
- *
- * Music-specific clients (ANDROID_MUSIC, IOS_MUSIC) require LOGIN for music content,
- * so we prioritize the TV embedded player which doesn't.
+ * Tries the signed-in YouTube Music client first, then visionOS with a visitor id,
+ * which returns direct audio URLs without a PO token, then the iOS, Android and TV clients.
  */
 class YouTubeStreamResolver(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
@@ -45,6 +40,46 @@ class YouTubeStreamResolver(
         fun clearAllCache() {
             streamCache.clear()
         }
+
+        private const val VISITOR_URL = "https://www.youtube.com/sw.js_data"
+        private const val VISITOR_TTL_MS = 6 * 3600 * 1000L
+        private const val VISIONOS_USER_AGENT =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+
+        @Volatile
+        private var visitor: Pair<String, Long>? = null
+
+        fun parseVisitorData(body: String): String? = runCatching {
+            val start = body.indexOf('[')
+            if (start < 0) return null
+            org.json.JSONArray(body.substring(start))
+                .getJSONArray(0).getJSONArray(2).getJSONArray(0).getJSONArray(0)
+                .optString(13)
+                .takeIf { it.isNotBlank() && it != "null" }
+        }.getOrNull()
+
+        fun isOriginalAudio(format: JSONObject): Boolean {
+            val track = format.optJSONObject("audioTrack") ?: return true
+            return track.optBoolean("audioIsDefault", false)
+        }
+    }
+
+    private fun visitorData(refresh: Boolean = false): String? {
+        val cached = visitor
+        if (!refresh && cached != null && System.currentTimeMillis() - cached.second < VISITOR_TTL_MS) {
+            return cached.first
+        }
+        val fetched = runCatching {
+            httpClient.newCall(
+                Request.Builder().url(VISITOR_URL).header("User-Agent", VISIONOS_USER_AGENT).build()
+            ).execute().use { response -> response.body?.string()?.let(::parseVisitorData) }
+        }.getOrNull()
+        if (fetched != null) {
+            visitor = fetched to System.currentTimeMillis()
+        } else {
+            Log.w(TAG, "Could not get a YouTube visitor id")
+        }
+        return fetched ?: cached?.first
     }
 
     private var authCookie: String? = null
@@ -78,7 +113,8 @@ class YouTubeStreamResolver(
         val extraClientFields: Map<String, Any> = emptyMap(),
         val extraHeaders: Map<String, String> = emptyMap(),
         val thirdParty: JSONObject? = null,
-        val requiresAuth: Boolean = false
+        val requiresAuth: Boolean = false,
+        val usesVisitorData: Boolean = false
     )
 
     private val strategies = listOf(
@@ -103,7 +139,23 @@ class YouTubeStreamResolver(
             ),
             requiresAuth = true
         ),
-        // Strategy 2: iOS Client (from Zuno's create_ios_context) - Returns direct pre-signed audio URLs without botguard block
+        // Strategy 2: visionOS client with a visitor id - direct audio URLs, no PO token or JS player needed
+        ClientStrategy(
+            label = "VISIONOS",
+            apiUrl = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+            clientName = "VISIONOS",
+            clientVersion = "1.02",
+            userAgent = VISIONOS_USER_AGENT,
+            clientId = 101,
+            extraClientFields = mapOf(
+                "deviceMake" to "Apple",
+                "deviceModel" to "RealityDevice17,1",
+                "osName" to "visionOS",
+                "osVersion" to "26.5.23O471"
+            ),
+            usesVisitorData = true
+        ),
+        // Strategy 3: iOS Client (from Zuno's create_ios_context) - Returns direct pre-signed audio URLs without botguard block
         ClientStrategy(
             label = "IOS",
             apiUrl = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
@@ -117,7 +169,7 @@ class YouTubeStreamResolver(
                 "osVersion" to "16.7.7.20H330"
             )
         ),
-        // Strategy 3: Android Client (from Zuno's create_android_context)
+        // Strategy 4: Android Client (from Zuno's create_android_context)
         ClientStrategy(
             label = "ANDROID",
             apiUrl = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
@@ -132,7 +184,7 @@ class YouTubeStreamResolver(
                 "androidSdkVersion" to 36
             )
         ),
-        // Strategy 4: TV Client (from Zuno's create_tv_context)
+        // Strategy 5: TV Client (from Zuno's create_tv_context)
         ClientStrategy(
             label = "TVHTML5",
             apiUrl = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
@@ -164,6 +216,7 @@ class YouTubeStreamResolver(
 
         for (strategy in strategies) {
             val url = tryPlayerEndpoint(videoId, strategy, qualityPreference)
+                ?: if (strategy.usesVisitorData) tryPlayerEndpoint(videoId, strategy, qualityPreference, refreshVisitor = true) else null
             if (url != null) {
                 val taggedUrl = if (!url.contains("c=")) {
                     if (url.contains("?")) "$url&c=${strategy.label}" else "$url?c=${strategy.label}"
@@ -178,8 +231,14 @@ class YouTubeStreamResolver(
         return@withContext null
     }
 
-    private fun tryPlayerEndpoint(videoId: String, strategy: ClientStrategy, qualityPreference: String? = null): String? {
+    private fun tryPlayerEndpoint(
+        videoId: String,
+        strategy: ClientStrategy,
+        qualityPreference: String? = null,
+        refreshVisitor: Boolean = false
+    ): String? {
         try {
+            val visitorId = if (strategy.usesVisitorData) visitorData(refreshVisitor) ?: return null else null
             val clientObj = JSONObject().apply {
                 put("clientName", strategy.clientName)
                 put("clientVersion", strategy.clientVersion)
@@ -187,6 +246,9 @@ class YouTubeStreamResolver(
                 put("gl", "US")
                 for ((key, value) in strategy.extraClientFields) {
                     put(key, value)
+                }
+                if (visitorId != null) {
+                    put("visitorData", visitorId)
                 }
             }
 
@@ -213,6 +275,9 @@ class YouTubeStreamResolver(
                 .header("User-Agent", strategy.userAgent)
                 .header("X-YouTube-Client-Name", strategy.clientId.toString())
                 .header("X-YouTube-Client-Version", strategy.clientVersion)
+            if (visitorId != null) {
+                requestBuilder.header("X-Goog-Visitor-Id", visitorId)
+            }
 
             if (strategy.apiUrl.startsWith("https://www.youtube.com") || strategy.apiUrl.startsWith("https://music.youtube.com")) {
                 val origin = if (strategy.apiUrl.startsWith("https://music.youtube.com")) "https://music.youtube.com" else "https://www.youtube.com"
@@ -312,7 +377,7 @@ class YouTubeStreamResolver(
         for (i in 0 until adaptiveFormats.length()) {
             val format = adaptiveFormats.optJSONObject(i) ?: continue
             val mimeType = format.optString("mimeType", "")
-            if (mimeType.startsWith("audio/")) {
+            if (mimeType.startsWith("audio/") && isOriginalAudio(format)) {
                 // Only consider formats with direct URL (no cipher needed)
                 val url = format.optString("url", "")
                 val cipher = format.optString("signatureCipher", "")

@@ -59,7 +59,10 @@ class FakeStreamingService {
 export const StreamPreloadingWrapper = {
   service: new FakeStreamingService(),
 
-  async setup({ preloadCount = 2 }: { preloadCount?: number } = {}) {
+  async setup({
+    preloadCount = 2,
+    shuffle = false,
+  }: { preloadCount?: number; shuffle?: boolean } = {}) {
     providersHost.clear();
     useSoundStore.setState({ src: null, status: 'stopped', seek: 0 });
     useStartupStore.setState({ isStartingUp: false });
@@ -73,7 +76,7 @@ export const StreamPreloadingWrapper = {
       .getState()
       .setValue('core.playback.preloadCount', preloadCount);
     await setSetting('core.playback.streamVerification', false);
-    await setSetting('core.playback.shuffle', false);
+    await setSetting('core.playback.shuffle', shuffle);
     await setSetting('core.playback.repeat', 'off');
 
     const service = new FakeStreamingService();
@@ -136,6 +139,21 @@ export const StreamPreloadingWrapper = {
         QueueWrapper.getItems().find((item) => item.title === title)?.error,
       ).toBe(message);
     });
+  },
+
+  async waitForAnyPreload(): Promise<string> {
+    let preloaded: string | undefined;
+    await waitFor(() => {
+      preloaded = useQueueStore
+        .getState()
+        .items.find(
+          (item, index) =>
+            index !== useQueueStore.getState().currentIndex &&
+            item.track.streamCandidates?.[0]?.stream,
+        )?.track.title;
+      expect(preloaded).toBeDefined();
+    });
+    return preloaded!;
   },
 
   itemNamed(title: string) {

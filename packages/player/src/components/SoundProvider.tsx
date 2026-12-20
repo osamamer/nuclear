@@ -1,7 +1,12 @@
 import type { FC, PropsWithChildren } from 'react';
 import { useCallback, useEffect } from 'react';
 
-import { LoggerProvider, Sound, SoundError } from '@nuclearplayer/hifi';
+import {
+  AudioSource,
+  LoggerProvider,
+  Sound,
+  SoundError,
+} from '@nuclearplayer/hifi';
 import type { TFunction } from '@nuclearplayer/i18n';
 import { useTranslation } from '@nuclearplayer/i18n';
 
@@ -19,6 +24,10 @@ const describePlaybackError = (error: Error, t: TFunction): string => {
   }
   return errorMessage(error);
 };
+
+const isCachedStream = (source: AudioSource): boolean =>
+  source.protocol === 'http' &&
+  /^http:\/\/127\.0\.0\.1:\d+\/stream\//.test(source.url);
 
 export const SoundProvider: FC<PropsWithChildren> = ({ children }) => {
   const { t } = useTranslation('streaming');
@@ -66,9 +75,14 @@ export const SoundProvider: FC<PropsWithChildren> = ({ children }) => {
     (error: Error) => {
       const message = describePlaybackError(error, t);
       Logger.streaming.error(`Playback error: ${message}`);
+      const currentSrc = useSoundStore.getState().src;
+      if (currentSrc && isCachedStream(currentSrc)) {
+        handleSourceInvalid();
+        return;
+      }
       playbackManager.sourceFailed(message);
     },
-    [t],
+    [t, handleSourceInvalid],
   );
 
   return (

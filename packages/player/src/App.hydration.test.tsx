@@ -192,7 +192,7 @@ describe('App plugin hydration', () => {
   );
 });
 
-describe('App built-in plugins', () => {
+describe('App core providers', () => {
   beforeEach(() => {
     resetInMemoryTauriStore();
     usePluginStore.setState({ plugins: {} });
@@ -200,26 +200,14 @@ describe('App built-in plugins', () => {
     PluginFsMock.reset();
   });
 
-  it('(Hydration) loads and enables the built-in plugins on a fresh profile', async () => {
+  it('(Hydration) does not list the core providers as plugins', async () => {
     await hydratePluginsFromRegistry();
     await PluginsWrapper.mount();
 
-    expect(
-      PluginsWrapper.getPlugins().map((plugin) => ({
-        name: plugin.name,
-        enabled: plugin.enabled,
-        builtIn: plugin.isBuiltIn,
-        removable: plugin.isRemovable,
-      })),
-    ).toEqual([
-      { name: 'Spotify', enabled: true, builtIn: true, removable: false },
-      { name: 'YouTube', enabled: true, builtIn: true, removable: false },
-      { name: 'LRCLIB', enabled: true, builtIn: true, removable: false },
-      { name: 'Kugou', enabled: true, builtIn: true, removable: false },
-    ]);
+    expect(PluginsWrapper.getPlugins()).toEqual([]);
   });
 
-  it('(Hydration) makes the built-in providers active on a fresh profile', async () => {
+  it('(Hydration) makes the core providers active on a fresh profile', async () => {
     await hydratePluginsFromRegistry();
 
     expect({
@@ -238,7 +226,7 @@ describe('App built-in plugins', () => {
     );
   });
 
-  it('(Hydration) replaces an installed copy of a built-in plugin and keeps its state', async () => {
+  it('(Hydration) keeps core providers on even when an old registry entry disabled them', async () => {
     createPluginFolder(
       '/home/user/.local/share/com.nuclearplayer/plugins/nuclear-plugin-youtube/0.1.3',
       {
@@ -257,41 +245,13 @@ describe('App built-in plugins', () => {
     await hydratePluginsFromRegistry();
     await PluginsWrapper.mount();
 
-    const youtubeItems = PluginsWrapper.getPlugins().filter((plugin) =>
-      plugin.name?.includes('YouTube'),
-    );
+    expect(PluginsWrapper.getPlugins()).toEqual([]);
     expect(
-      youtubeItems.map((plugin) => ({
-        name: plugin.name,
-        enabled: plugin.enabled,
-        builtIn: plugin.isBuiltIn,
-      })),
-    ).toEqual([{ name: 'YouTube', enabled: false, builtIn: true }]);
-    expect(providersHost.list('streaming')).toEqual([]);
-    expect(await getRegistryEntry('nuclear-plugin-youtube')).toMatchObject({
-      installationMethod: 'builtin',
-      enabled: false,
-      installedAt: '2025-03-01T00:00:00.000Z',
-    });
+      providersHost.list('streaming').map((provider) => provider.id),
+    ).toEqual(['youtube']);
   });
 
-  it('(Hydration) keeps a built-in plugin disabled across restarts', async () => {
-    await hydratePluginsFromRegistry();
-    await usePluginStore.getState().disablePlugin('nuclear-plugin-kugou');
-
-    usePluginStore.setState({ plugins: {} });
-    providersHost.clear();
-    await hydratePluginsFromRegistry();
-
-    expect(
-      usePluginStore.getState().plugins['nuclear-plugin-kugou'].enabled,
-    ).toBe(false);
-    expect(providersHost.list('lyrics').map((provider) => provider.id)).toEqual(
-      ['lrclib'],
-    );
-  });
-
-  it('(Hydration) still loads other installed plugins next to the built-ins', async () => {
+  it('(Hydration) still loads other installed plugins next to the core providers', async () => {
     createPluginFolder(
       '/home/user/.local/share/com.nuclearplayer/plugins/extra/1.0.0',
       { id: 'extra', version: '1.0.0' },
@@ -302,10 +262,6 @@ describe('App built-in plugins', () => {
     await PluginsWrapper.mount();
 
     expect(PluginsWrapper.getPlugins().map((plugin) => plugin.name)).toEqual([
-      'Spotify',
-      'YouTube',
-      'LRCLIB',
-      'Kugou',
       'extra',
     ]);
   });

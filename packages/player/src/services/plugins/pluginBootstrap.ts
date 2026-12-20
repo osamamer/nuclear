@@ -3,19 +3,17 @@ import { normalize } from '@tauri-apps/api/path';
 import { usePluginStore } from '../../stores/pluginStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { errorMessage } from '../../utils/errorMessage';
-import { Logger } from '../logger';
-import { providersHost } from '../providersHost';
 import {
-  BUILTIN_PLUGINS,
-  builtinPathFor,
-  BuiltinPlugin,
-} from './builtinPlugins';
+  CORE_PROVIDERS,
+  CoreProvider,
+  registerCoreProviders,
+} from '../coreProviders';
+import { providersHost } from '../providersHost';
 import { createPluginAPI } from './createPluginAPI';
 import { checkAndUpdatePlugins } from './pluginAutoUpdate';
 import { getPluginsDir } from './pluginDir';
 import { PluginLoader } from './PluginLoader';
 import {
-  adoptBuiltinRegistryEntry,
   getRegistryEntry,
   listRegistryEntries,
   setRegistryEntryWarnings,
@@ -30,61 +28,21 @@ const isManagedPath = async (absPath: string): Promise<boolean> => {
 const recordLoadDuration = (id: string, startTime: number) =>
   useStartupStore.getState().setPluginDuration(id, Date.now() - startTime);
 
-const hydrateBuiltinPlugin = async ({ metadata, plugin }: BuiltinPlugin) => {
-  const loadStartTime = Date.now();
-  try {
-    const path = builtinPathFor(metadata.id);
-    const entry = await adoptBuiltinRegistryEntry(
-      metadata.id,
-      metadata.version,
-      path,
-    );
-    const api = createPluginAPI(metadata.id, metadata.displayName);
-    await plugin.onLoad?.(api);
-    usePluginStore.setState((state) => ({
-      plugins: {
-        ...state.plugins,
-        [metadata.id]: {
-          metadata,
-          path,
-          enabled: false,
-          warning: false,
-          warnings: [],
-          installationMethod: 'builtin',
-          instance: plugin,
-          api,
-        },
-      },
-    }));
-    if (entry.enabled) {
-      await usePluginStore.getState().enablePlugin(metadata.id);
-    }
-  } catch (error) {
-    Logger.plugins.error(
-      `Failed to load built-in plugin ${metadata.id}: ${errorMessage(error)}`,
-    );
-  } finally {
-    recordLoadDuration(metadata.id, loadStartTime);
-  }
-};
-
 export const hydratePluginsFromRegistry = async (
-  builtinPlugins: BuiltinPlugin[] = BUILTIN_PLUGINS,
+  coreProviders: CoreProvider[] = CORE_PROVIDERS,
 ): Promise<void> => {
   useStartupStore.getState().startStartup();
   const now = Date.now();
 
-  for (const builtin of builtinPlugins) {
-    await hydrateBuiltinPlugin(builtin);
-  }
+  await registerCoreProviders(coreProviders);
 
-  const builtinIds = new Set(
-    builtinPlugins.map((builtin) => builtin.metadata.id),
+  const coreIds = new Set(
+    CORE_PROVIDERS.map((provider) => provider.metadata.id),
   );
   const entries = (await listRegistryEntries())
     .filter(
       (entry) =>
-        entry.installationMethod !== 'builtin' && !builtinIds.has(entry.id),
+        entry.installationMethod !== 'builtin' && !coreIds.has(entry.id),
     )
     .sort(
       (a, b) =>

@@ -10,9 +10,18 @@ import { Platform, PlatformProvider } from '@nuclearplayer/ui';
 import { useYtdlpDownload } from './hooks/useYtdlpDownload';
 import { routeTree } from './routeTree.gen';
 import { mountNavigationRouter } from './services/navigationHost';
+import {
+  persistQueryCache,
+  restoreQueryCache,
+} from './services/queryPersistence';
 
 const router = createRouter({ routeTree });
 const defaultQueryClient = new QueryClient();
+
+export const startQueryPersistence = async () => {
+  await restoreQueryCache(defaultQueryClient);
+  persistQueryCache(defaultQueryClient);
+};
 
 declare module '@tanstack/react-router' {
   interface Register {

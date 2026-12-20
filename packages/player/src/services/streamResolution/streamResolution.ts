@@ -12,12 +12,14 @@ import {
 import { findDownloadedTrack } from '../downloads/trackDownloadCatalog';
 import { Logger } from '../logger';
 import { playbackManager } from '../playback';
-import { hasActiveStreamingProvider, streamingHost } from '../streamingHost';
+import { hasActiveStreamingProvider } from '../streamingHost';
 import { rememberedStreamId } from '../streamVerification';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
 import { streamBlock } from './streamBlock';
-import { streamPreloader } from './streamPreloader';
+import { resolveCandidate, streamPreloader } from './streamPreloader';
+import { StreamTiming } from './streamTiming';
+import { versionCache } from './versionCache';
 
 const MAX_CANDIDATE_ATTEMPTS = 4;
 const TIMED_OUT_ERROR = 'streaming:errors.resolutionTimedOut';
@@ -68,6 +70,7 @@ export class StreamResolution {
       options = { ...options, startPositionSeconds: versionStart.position };
     }
     const signal = this.supersedeActiveResolution(item.id);
+    const timing = new StreamTiming(item.track.title, signal);
     this.resolutionStartedAt = Date.now();
     this.attempts.delete(item.id);
     const { updateItemState } = useQueueStore.getState();
@@ -84,6 +87,7 @@ export class StreamResolution {
           item.track,
           requiredStreamIdFor(item),
         );
+        timing.mark('download lookup');
         if (signal.aborted) {
           return;
         }
@@ -102,6 +106,9 @@ export class StreamResolution {
           playbackManager.startTrack(item, audioSource, {
             autoPlay: options.autoPlay,
           });
+          if (options.autoPlay) {
+            timing.reportFirstAudio(audioSource);
+          }
           return;
         }
       } catch (error) {
@@ -130,10 +137,16 @@ export class StreamResolution {
       const candidates = await candidatesForTrack(item.track, () => {
         timedOut = true;
       });
+      timing.mark(
+        item.track.streamCandidates === candidates
+          ? 'cached versions'
+          : 'search',
+      );
       if (signal.aborted) {
         return;
       }
       if (!candidates) {
+        timing.report('no versions');
         this.failItem(
           item.id,
           timedOut
@@ -147,7 +160,13 @@ export class StreamResolution {
       updateItemState(item.id, {
         track: { ...item.track, streamCandidates: candidates },
       });
-      await this.tryCandidatesInOrder(item, candidates, signal, options);
+      await this.tryCandidatesInOrder(
+        item,
+        candidates,
+        signal,
+        options,
+        timing,
+      );
     } finally {
       if (!signal.aborted) {
         useSoundStore.setState({ streamLoadingItemId: undefined });
@@ -166,6 +185,7 @@ export class StreamResolution {
       ),
     };
     useQueueStore.getState().updateItemState(item.id, { track });
+    await versionCache.drop(item.track);
     return this.resolve({ ...item, track }, options);
   }
 
@@ -174,6 +194,7 @@ export class StreamResolution {
     candidates: StreamCandidate[],
     signal: AbortSignal,
     options: ResolveOptions,
+    timing: StreamTiming,
   ): Promise<void> {
     if (signal.aborted) {
       return;
@@ -198,7 +219,15 @@ export class StreamResolution {
       total: Math.min(MAX_CANDIDATE_ATTEMPTS, candidates.length + attempt - 1),
     });
 
-    const resolved = await streamingHost.resolveStreamForCandidate(candidate);
+    const resolved = await resolveCandidate(
+      candidate,
+      attempt < MAX_CANDIDATE_ATTEMPTS
+        ? candidates.find((current) => !current.failed && current !== candidate)
+        : undefined,
+    );
+    timing.mark(
+      `${candidate.stream && !resolved?.failed && resolved?.stream === candidate.stream ? 'cached link' : 'link'} #${attempt}`,
+    );
     if (signal.aborted) {
       return;
     }
@@ -217,15 +246,17 @@ export class StreamResolution {
         return;
       }
       useQueueStore.getState().removeCandidate(item.id, candidate.id);
+      void versionCache.forget(item.track, candidate.id);
       const remaining = candidates.filter(
         (current) => current.id !== candidate.id,
       );
-      await this.tryCandidatesInOrder(item, remaining, signal, options);
+      await this.tryCandidatesInOrder(item, remaining, signal, options, timing);
       return;
     }
 
     useQueueStore.getState().updateCandidate(item.id, resolved);
-    await this.startPlayback(item, resolved, signal, options);
+    void versionCache.promote(item.track, resolved.id);
+    await this.startPlayback(item, resolved, signal, options, timing);
   }
 
   private async startPlayback(
@@ -233,6 +264,7 @@ export class StreamResolution {
     candidate: StreamCandidate,
     signal: AbortSignal,
     options: ResolveOptions,
+    timing: StreamTiming,
   ): Promise<void> {
     const audioSource = await this.audioSourceFactory.fromCandidate(candidate);
     if (signal.aborted) {
@@ -254,6 +286,9 @@ export class StreamResolution {
     playbackManager.startTrack(item, audioSource, {
       autoPlay: options.autoPlay,
     });
+    if (options.autoPlay) {
+      timing.reportFirstAudio(audioSource);
+    }
   }
 
   private attemptsFor(itemId: string): number {

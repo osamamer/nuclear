@@ -9,6 +9,8 @@ use reqwest::Client;
 use std::path::PathBuf;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
+
+use crate::audio_cache::{self, AudioCache};
 use tokio::io::{AsyncReadExt, AsyncSeekExt, SeekFrom};
 use tokio::sync::oneshot;
 use tokio_util::io::ReaderStream;
@@ -34,7 +36,10 @@ pub struct StreamServerState {
 struct StreamHttpState {
     client: Arc<Client>,
     downloads_dir: PathBuf,
+    cache: Arc<AudioCache>,
 }
+
+pub struct AudioCacheState(pub Arc<AudioCache>);
 
 fn decode_stream_url(encoded: &str) -> Result<String, String> {
     let bytes = URL_SAFE_NO_PAD
@@ -90,6 +95,10 @@ async fn proxy_stream(
         }
     };
 
+    if let Some(response) = serve_from_cache(&state, &url, &headers).await {
+        return response;
+    }
+
     log::debug!(
         "[StreamServer] Proxying request, range: {:?}",
         headers.get(header::RANGE)
@@ -133,6 +142,52 @@ async fn proxy_stream(
 
     cors_headers(response.headers_mut());
     response
+}
+
+async fn serve_from_cache(
+    state: &StreamHttpState,
+    url: &str,
+    headers: &HeaderMap,
+) -> Option<Response<Body>> {
+    let download = state.cache.start(url).await?;
+    let progress = download.wait_until(|progress| progress.total.is_some()).await;
+    if let Some(failure) = &progress.failure {
+        if progress.written == 0 {
+            let status = failure
+                .status
+                .and_then(|status| StatusCode::from_u16(status).ok())
+                .unwrap_or(StatusCode::BAD_GATEWAY);
+            return Some(error_response(status, failure.message.clone()));
+        }
+    }
+    let total = progress.total?;
+    let requested = headers
+        .get(header::RANGE)
+        .and_then(|value| value.to_str().ok());
+    let range = match requested {
+        Some(range) => match audio_cache::parse_range(range, total) {
+            Some(range) => Some(range),
+            None => {
+                let mut response = Response::builder()
+                    .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                    .header(header::CONTENT_RANGE, format!("bytes */{total}"))
+                    .body(Body::empty())
+                    .unwrap();
+                cors_headers(response.headers_mut());
+                return Some(response);
+            }
+        },
+        None => None,
+    };
+    let start = range.map_or(0, |(start, _)| start);
+    let current = download.progress();
+    if !current.done && start > current.written + audio_cache::FAR_AHEAD_BYTES {
+        log::debug!("[StreamServer] Seek far ahead of {}, going to YouTube directly", download.key);
+        return None;
+    }
+    let mut response = audio_cache::serve(download, range, total);
+    cors_headers(response.headers_mut());
+    Some(response)
 }
 
 fn parse_range(range: &str, file_size: u64) -> Option<(u64, u64)> {
@@ -308,9 +363,19 @@ pub fn init_stream_server(app_handle: AppHandle) {
             return;
         }
     };
+    let cache_dir = match app_handle.path().app_cache_dir() {
+        Ok(path) => path.join("audio"),
+        Err(error) => {
+            log::error!("Failed to find cache directory: {error}");
+            return;
+        }
+    };
+    let cache = Arc::new(AudioCache::new(cache_dir, (*client).clone()));
+    app_handle.manage(AudioCacheState(cache.clone()));
     let state = Arc::new(StreamHttpState {
         client,
         downloads_dir,
+        cache,
     });
 
     let (ready_tx, ready_rx) = oneshot::channel();
@@ -327,6 +392,23 @@ pub fn init_stream_server(app_handle: AppHandle) {
         Err(_) => {
             log::error!("Stream server task exited before reporting ready");
         }
+    }
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn audio_cache_prefetch(
+    state: tauri::State<'_, AudioCacheState>,
+    url: String,
+) -> Result<bool, String> {
+    let cache = state.0.clone();
+    let Some(download) = cache.start(&url).await else {
+        return Ok(false);
+    };
+    let progress = download.wait_until(|progress| progress.done).await;
+    match progress.failure {
+        Some(failure) => Err(failure.message),
+        None => Ok(true),
     }
 }
 

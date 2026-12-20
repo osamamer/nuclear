@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-20T18:00",
+    "description": "Songs start much faster. Nuclear now talks to YouTube directly instead of running yt-dlp for every song, and keeps yt-dlp only as a fallback.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Fixed freezes and stalls during playback. Each song is downloaded in full to a local cache in about a second and played from disk.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Preloading now works with shuffle on and downloads the next songs completely, so skipping is instant.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Songs, versions and artist and album pages you've opened before load instantly, even after a restart.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Songs saved with YouTube video titles, like \"Artist - Song (Official Video)\", are renamed to the matching Spotify song while keeping the same recording.",
+    "type": "fix",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Optional YouTube sign-in in Playback settings, for when YouTube asks to confirm you're not a bot. Your cookies are tried first once you sign in.",
+    "type": "feature",
+    "contributors": ["osamamer"]
+  },
+  {
+    "date": "2026-12-20T18:00",
+    "description": "Spotify, YouTube, LRCLIB and Kugou are now part of Nuclear itself and are always on, instead of being plugins.",
+    "type": "improvement",
+    "contributors": ["osamamer"]
+  },
+  {
     "date": "2026-12-16T19:55",
     "description": "Unified song identity across sources so likes, saved versions, and downloads belong to the song itself rather than a specific provider entry.",
     "type": "fix",

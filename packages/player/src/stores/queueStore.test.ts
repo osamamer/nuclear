@@ -5,7 +5,11 @@ import { resetSkipGates } from '../services/skipGate';
 import { createMockCandidate } from '../test/builders/StreamingProviderBuilder';
 import { resetInMemoryTauriStore } from '../test/utils/inMemoryTauriStore';
 import { createMockTrack } from '../test/utils/mockTrack';
-import { initializeQueueStore, useQueueStore } from './queueStore';
+import {
+  initializeQueueStore,
+  upcomingShuffledItemIds,
+  useQueueStore,
+} from './queueStore';
 import { useSettingsStore } from './settingsStore';
 import { useSkipCountdownStore } from './skipCountdownStore';
 import { useSkipFeedbackStore } from './skipFeedbackStore';
@@ -489,23 +493,31 @@ describe('useQueueStore', () => {
       randomSpy.mockRestore();
     });
 
-    it('goToNext retries random selection until index changes', () => {
-      const randomSpy = vi
-        .spyOn(Math, 'random')
-        .mockReturnValueOnce(0.1)
-        .mockReturnValueOnce(0.8);
+    it('goToNext on shuffle never stays on the current track', () => {
+      const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
       useSettingsStore.setState({ values: { 'core.playback.shuffle': true } });
+      const before = useQueueStore.getState().currentIndex;
       useQueueStore.getState().goToNext('automatic');
-      expect(useQueueStore.getState().currentIndex).toBe(2);
-      expect(randomSpy).toHaveBeenCalledTimes(2);
+      expect(useQueueStore.getState().currentIndex).not.toBe(before);
       randomSpy.mockRestore();
+    });
+
+    it('goToNext on shuffle plays the tracks that were planned ahead', () => {
+      useSettingsStore.setState({ values: { 'core.playback.shuffle': true } });
+      const planned = upcomingShuffledItemIds(2);
+      expect(planned).toHaveLength(2);
+
+      useQueueStore.getState().goToNext('automatic');
+      expect(useQueueStore.getState().getCurrentItem()?.id).toBe(planned[0]);
+      useQueueStore.getState().goToNext('automatic');
+      expect(useQueueStore.getState().getCurrentItem()?.id).toBe(planned[1]);
     });
 
     it('retraces the tracks played on shuffle in both directions after reordering', () => {
       const randomSpy = vi
         .spyOn(Math, 'random')
         .mockReturnValueOnce(0.9)
-        .mockReturnValueOnce(0.4);
+        .mockReturnValueOnce(0.9);
       useSettingsStore.setState({ values: { 'core.playback.shuffle': true } });
       const queue = useQueueStore.getState();
       queue.goToNext('automatic');

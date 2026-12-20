@@ -7,7 +7,7 @@ use tokio::process::Command;
 
 use crate::ytdlp_setup::ensure_binary;
 
-#[derive(serde::Serialize, Debug, PartialEq, specta::Type)]
+#[derive(serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq, specta::Type)]
 pub struct YtdlpStreamInfo {
     pub stream_url: String,
     pub duration: Option<f64>,
@@ -272,21 +272,27 @@ pub async fn ytdlp_get_stream(
         (None, Some(id)) => format!("https://www.youtube.com/watch?v={}", id),
         (None, None) => return Err("Either url or video_id must be provided".to_string()),
     };
+    get_stream(&app_handle, &resolved_url, None).await
+}
 
+pub async fn get_stream(
+    app_handle: &AppHandle,
+    resolved_url: &str,
+    cookies_file: Option<&str>,
+) -> Result<YtdlpStreamInfo, String> {
     debug!("[yt-dlp] Getting stream for: {}", resolved_url);
 
-    let stdout = run_ytdlp(
-        &app_handle,
-        &[
-            "-f",
-            "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
-            "--dump-json",
-            "--no-playlist",
-            "--no-warnings",
-        ],
-        &resolved_url,
-    )
-    .await?;
+    let mut options = vec![
+        "-f",
+        "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
+        "--dump-json",
+        "--no-playlist",
+        "--no-warnings",
+    ];
+    if let Some(cookies_file) = cookies_file {
+        options.extend(["--cookies", cookies_file]);
+    }
+    let stdout = run_ytdlp(app_handle, &options, resolved_url).await?;
 
     let info: YtdlpJson = serde_json::from_str(&stdout).map_err(|error| {
         error!("[yt-dlp] Failed to parse output: {}", error);

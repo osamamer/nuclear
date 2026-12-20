@@ -18,6 +18,17 @@ describe('Preloading upcoming tracks', () => {
     expect(Wrapper.service.searchCount('Second')).toBe(1);
   });
 
+  it('preloads the track shuffle will play next and plays it without searching again', async () => {
+    await Wrapper.setup({ preloadCount: 1, shuffle: true });
+    await Wrapper.playQueue(['First', 'Second', 'Third', 'Fourth', 'Fifth']);
+
+    const preloaded = await Wrapper.waitForAnyPreload();
+    await Wrapper.skipToNext();
+
+    await Wrapper.waitUntilPlaying(preloaded);
+    expect(Wrapper.service.searchCount(preloaded)).toBe(1);
+  });
+
   it('preloads a small window of upcoming tracks', async () => {
     await Wrapper.setup({ preloadCount: 2 });
     await Wrapper.playQueue(['First', 'Second', 'Third', 'Fourth']);
@@ -37,15 +48,18 @@ describe('Preloading upcoming tracks', () => {
   });
 
   it('drops a pending preload when its track is removed from the queue', async () => {
-    await Wrapper.setup({ preloadCount: 2 });
+    await Wrapper.setup({ preloadCount: 3 });
     Wrapper.service.holdSearch('Second');
-    await Wrapper.playQueue(['First', 'Second', 'Third']);
+    Wrapper.service.holdSearch('Third');
+    await Wrapper.playQueue(['First', 'Second', 'Third', 'Fourth']);
 
-    await Wrapper.removeFromQueue('Third');
+    await Wrapper.removeFromQueue('Fourth');
     Wrapper.service.releaseSearch('Second');
+    Wrapper.service.releaseSearch('Third');
     await Wrapper.waitForPreloadOf('Second');
+    await Wrapper.waitForPreloadOf('Third');
 
-    expect(Wrapper.service.searches).not.toContain('Third');
+    expect(Wrapper.service.searches).not.toContain('Fourth');
   });
 
   it('keeps resolving a track whose stream timed out and plays it once it is ready', async () => {

@@ -921,6 +921,13 @@
       "streamVerificationService": {
         "title": "Online verification",
         "description": "Nuclear sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off."
+      },
+      "youtubeAccount": {
+        "title": "YouTube account",
+        "description": "Optional. Sign in if YouTube keeps asking to confirm you're not a bot. Your cookies are then tried first for every song.",
+        "signedIn": "Signed in. Your YouTube cookies are tried first for every song.",
+        "signIn": "Sign in",
+        "signOut": "Sign out"
       }
     },
     "history": {

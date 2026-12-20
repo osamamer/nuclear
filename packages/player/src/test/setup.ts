@@ -7,6 +7,7 @@ import { beforeEach, vi } from 'vitest';
 import { setupDomMocks } from '@nuclearplayer/ui';
 
 import { resetSkipGates } from '../services/skipGate';
+import { clearInMemoryTauriStore } from './utils/inMemoryTauriStore';
 
 process.env.NODE_ENV = 'test';
 process.env.TZ = 'UTC';
@@ -20,6 +21,7 @@ vi.mock('../services/skipRefusalSound', () => ({
 
 beforeEach(() => {
   resetSkipGates();
+  clearInMemoryTauriStore('stream-versions.json');
 });
 
 // Silences react's pointless warning spam

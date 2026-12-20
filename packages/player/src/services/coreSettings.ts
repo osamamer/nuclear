@@ -239,7 +239,7 @@ export const CORE_SETTINGS: SettingDefinition[] = [
     description: 'preferences.playback.preloadCount.description',
     category: 'playback',
     kind: 'number',
-    default: 2,
+    default: 3,
     widget: { type: 'number-input', min: 0, max: 5, step: 1 },
   },
   {

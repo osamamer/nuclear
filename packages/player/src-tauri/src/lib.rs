@@ -1,5 +1,6 @@
 pub mod ai;
 pub mod app_icon;
+pub mod audio_cache;
 pub mod bridge;
 #[cfg(target_os = "linux")]
 mod chromium_host;
@@ -20,6 +21,8 @@ pub mod pagination;
 pub mod profile;
 mod setup;
 pub mod stream_server;
+pub mod youtube;
+pub mod youtube_auth;
 pub mod ytdlp;
 pub mod ytdlp_setup;
 pub mod ytdlp_verify;
@@ -76,6 +79,11 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         downloads::track_file_exists,
         commands::sha256_file,
         http::http_fetch,
+        youtube::youtube_search,
+        youtube::youtube_get_stream,
+        youtube_auth::youtube_sign_in,
+        youtube_auth::youtube_sign_out,
+        youtube_auth::youtube_is_signed_in,
         ytdlp::ytdlp_search,
         ytdlp::ytdlp_get_stream,
         ytdlp::ytdlp_get_playlist,
@@ -88,6 +96,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         mpd::mpd_start,
         mpd::mpd_stop,
         stream_server::stream_server_port,
+        stream_server::audio_cache_prefetch,
         ytdlp_setup::ytdlp_ensure_installed,
         discord::discord_connect,
         discord::discord_disconnect,

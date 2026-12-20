@@ -128,26 +128,62 @@ const findVisitedTrack = (state: QueueStore, step: -1 | 1) => {
   }
 };
 
-const getShuffledIndex = (length: number, currentIndex: number): number => {
-  if (length <= 1) {
-    return currentIndex;
-  }
+const isPlaylistQueue = (items: QueueItem[]): boolean =>
+  items.some(
+    (item) => item.isPlaylistHistory || (item.playlistId && !item.queuedByUser),
+  );
 
-  let nextIndex = currentIndex;
-  while (nextIndex === currentIndex) {
-    nextIndex = Math.floor(Math.random() * length);
-  }
+let plannedShuffle: string[] = [];
 
-  return nextIndex;
+const shuffleCandidates = (
+  state: QueueStore,
+  excluded: Set<string>,
+): QueueItem[] => {
+  const { items, currentIndex } = state;
+  const current = items[currentIndex];
+  if (!isPlaylistQueue(items)) {
+    return items.filter(
+      (item) => item.id !== current?.id && !excluded.has(item.id),
+    );
+  }
+  const visited = new Set(visitedItemIds.slice(0, visitedIndex + 1));
+  const playlistItems = items.filter(
+    (item) =>
+      !item.isPlaylistHistory &&
+      !item.queuedByUser &&
+      item.id !== current?.id &&
+      !excluded.has(item.id),
+  );
+  const unplayed = playlistItems.filter((item) => !visited.has(item.id));
+  return unplayed.length === 0 && getSetting('core.playback.repeat') === 'all'
+    ? playlistItems
+    : unplayed;
 };
+
+const planShuffle = (state: QueueStore, count: number): string[] => {
+  const stillValid = new Set(
+    shuffleCandidates(state, new Set()).map((item) => item.id),
+  );
+  plannedShuffle = plannedShuffle.filter((id) => stillValid.has(id));
+  while (plannedShuffle.length < count) {
+    const choices = shuffleCandidates(state, new Set(plannedShuffle));
+    const choice = choices[Math.floor(Math.random() * choices.length)];
+    if (!choice) {
+      break;
+    }
+    plannedShuffle.push(choice.id);
+  }
+  return plannedShuffle.slice(0, count);
+};
+
+const indexOfItem = (state: QueueStore, id: string | undefined): number =>
+  id === undefined ? -1 : state.items.findIndex((item) => item.id === id);
 
 const getNextShuffledIndex = (state: QueueStore): number => {
   const { items, currentIndex } = state;
-  const isPlaylistQueue = items.some(
-    (item) => item.isPlaylistHistory || (item.playlistId && !item.queuedByUser),
-  );
-  if (!isPlaylistQueue) {
-    return getShuffledIndex(items.length, currentIndex);
+  if (!isPlaylistQueue(items)) {
+    const planned = indexOfItem(state, planShuffle(state, 1)[0]);
+    return planned === -1 ? currentIndex : planned;
   }
   if (items[currentIndex]?.isPlaylistHistory) {
     return getDirectionalIndex(state, 'forward');
@@ -164,19 +200,33 @@ const getNextShuffledIndex = (state: QueueStore): number => {
   if (nextQueuedIndex !== -1) {
     return nextQueuedIndex;
   }
-  const playlistIndices = items.flatMap((item, index) =>
-    !item.isPlaylistHistory && !item.queuedByUser && index !== currentIndex
-      ? [index]
-      : [],
-  );
-  const unplayed = playlistIndices.filter(
-    (index) => !visited.has(items[index].id),
-  );
-  const choices =
-    unplayed.length === 0 && getSetting('core.playback.repeat') === 'all'
-      ? playlistIndices
-      : unplayed;
-  return choices[Math.floor(Math.random() * choices.length)] ?? currentIndex;
+  const planned = indexOfItem(state, planShuffle(state, 1)[0]);
+  return planned === -1 ? currentIndex : planned;
+};
+
+export const upcomingShuffledItemIds = (count: number): string[] => {
+  const state = useQueueStore.getState();
+  const { items, currentIndex } = state;
+  if (count <= 0) {
+    return [];
+  }
+  if (isPlaylistQueue(items) && items[currentIndex]?.isPlaylistHistory) {
+    const next = items[getDirectionalIndex(state, 'forward')];
+    return next ? [next.id] : [];
+  }
+  const visited = new Set(visitedItemIds.slice(0, visitedIndex + 1));
+  const queued = isPlaylistQueue(items)
+    ? items
+        .filter(
+          (item, index) =>
+            index > currentIndex &&
+            item.queuedByUser &&
+            !item.isPlaylistHistory &&
+            !visited.has(item.id),
+        )
+        .map((item) => item.id)
+    : [];
+  return [...queued, ...planShuffle(state, count)].slice(0, count);
 };
 
 const getPlaylistHistory = (state: QueueStore): QueueItem[] => {
@@ -345,6 +395,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
     visitedItemIds.length = 0;
     visitedIndex = -1;
+    plannedShuffle = [];
     set({
       items: resetItems,
       currentIndex: sanitizedIndex,
@@ -441,6 +492,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       }
       visitedItemIds.length = 0;
       visitedIndex = -1;
+      plannedShuffle = [];
       set({ items, currentIndex });
       useSoundStore.getState().stop();
       Logger.queue.info(`Replaced queue with ${items.length} items`);
@@ -809,6 +861,7 @@ useQueueStore.subscribe((state, previousState) => {
   if (currentItemId === null) {
     visitedItemIds.length = 0;
     visitedIndex = -1;
+    plannedShuffle = [];
   } else if (visitedItemIds[visitedIndex] !== currentItemId) {
     visitedIndex += 1;
     visitedItemIds.splice(visitedIndex, visitedItemIds.length, currentItemId);

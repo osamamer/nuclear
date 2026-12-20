@@ -7,6 +7,27 @@ import { isStreamExpired, streamingHost } from '../streamingHost';
 import { rememberedStreamId, streamVerification } from '../streamVerification';
 import { rankCandidates } from '../versions/candidateRanking';
 import { isTimeoutError } from './streamTimeouts';
+import { versionCache } from './versionCache';
+
+const searchCandidates = async (
+  track: Track,
+  onTimeout?: () => void,
+): Promise<StreamCandidate[] | undefined> => {
+  const remembered = await versionCache.get(track);
+  if (remembered?.length) {
+    return remembered;
+  }
+  const result = await streamingHost.resolveCandidatesForTrack(track);
+  if (!result.success) {
+    if (isTimeoutError(result.error)) {
+      onTimeout?.();
+    }
+    return undefined;
+  }
+  const ranked = rankCandidates(track, result.candidates);
+  void versionCache.set(track, ranked);
+  return ranked;
+};
 
 export const candidatesForTrack = async (
   track: Track,
@@ -26,19 +47,15 @@ export const candidatesForTrack = async (
     return picked ? [picked, ...without(cached, picked)] : cached;
   }
 
-  const [result, verifiedStream] = await Promise.all([
-    streamingHost.resolveCandidatesForTrack(track),
+  const [ranked, verifiedStream] = await Promise.all([
+    searchCandidates(track, onTimeout),
     streamVerification.getVerifiedStream(track),
   ]);
 
-  if (!result.success) {
-    if (isTimeoutError(result.error)) {
-      onTimeout?.();
-    }
+  if (!ranked) {
     return undefined;
   }
 
-  const ranked = rankCandidates(track, result.candidates);
   if (!verifiedStream) {
     return ranked;
   }

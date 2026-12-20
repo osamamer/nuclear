@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { Playlist } from '@nuclearplayer/model';
 
-import App from './App';
+import App, { startQueryPersistence } from './App';
 import { initLogStream } from './hooks/useLogStream';
 import { applyAccentColor } from './services/accentColor';
 import { applyThemeFromSettingsIfAny } from './services/advancedThemeService';
@@ -26,6 +26,7 @@ import {
 import { likeSongsFromLikedPlaylists } from './services/likedSongsPlaylist';
 import { loadMarketplaceThemes } from './services/marketplaceThemeDirService';
 import { initMcpHandler } from './services/mcp';
+import { metadataCleanup } from './services/metadataCleanup/metadataCleanup';
 import { initMpdHandler } from './services/mpd';
 import { initPlaybackEventBridge } from './services/playbackEventBridge';
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
@@ -98,10 +99,9 @@ const startBackgroundTasks = (isLight: boolean) => {
     void hydratePluginsFromRegistry();
     return;
   }
-  void hydratePluginsFromRegistry().then(
-    startPlaylistDownloadService,
-    startPlaylistDownloadService,
-  );
+  void hydratePluginsFromRegistry()
+    .then(startPlaylistDownloadService, startPlaylistDownloadService)
+    .then(() => metadataCleanup.run());
   void initializeAccountStore().then(startAccountSync);
   void likeSongsFromLikedPlaylists(usePlaylistStore.getState());
   void useUpdaterStore.getState().checkForUpdate();
@@ -125,6 +125,7 @@ export const initPlayerApp = async (
     .then(() => initHistoryService())
     .then(() => initLanguage())
     .then(() => initThemes())
+    .then(() => startQueryPersistence())
     .then(() => startBackgroundTasks(isLight))
     .then(() => initAppIconSync());
 

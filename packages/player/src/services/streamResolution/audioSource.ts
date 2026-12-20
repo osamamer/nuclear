@@ -20,6 +20,10 @@ export class AudioSourceFactory {
 
     const proxyUrl = this.proxiedUrl(stream.url, await this.streamServerPort());
 
+    if (this.isLocallyCached(stream)) {
+      return { url: proxyUrl, protocol: 'http' };
+    }
+
     const durationMs = stream.durationMs ?? candidate.durationMs;
     if (this.isFmp4(stream) && durationMs) {
       return {
@@ -48,14 +52,20 @@ export class AudioSourceFactory {
     return this.cachedStreamServerPort;
   }
 
-  // Encode the URL in base64 and proxy through the local streaming server to bypass CORS
-  // Check packages/player/src-tauri/src/stream_server.rs to see how this works
   private proxiedUrl(url: string, port: number): string {
     const encoded = btoa(url)
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
       .replace(/=+$/, '');
     return `http://127.0.0.1:${port}/stream/${encoded}`;
+  }
+
+  private isLocallyCached(stream: ResolvedStream): boolean {
+    try {
+      return new URL(stream.url).hostname.endsWith('googlevideo.com');
+    } catch {
+      return false;
+    }
   }
 
   private isFmp4(stream: ResolvedStream): boolean {

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import type { QueueItem } from '@nuclearplayer/model';
 
 import { streamPreloader } from '../services/streamResolution/streamPreloader';
-import { useQueueStore } from '../stores/queueStore';
+import { upcomingShuffledItemIds, useQueueStore } from '../stores/queueStore';
 import { getSetting } from '../stores/settingsStore';
 import { useCoreSetting } from './useCoreSetting';
 
@@ -12,8 +12,11 @@ const upcomingItemIds = (
   currentIndex: number,
   count: number,
 ): string[] => {
-  if (count <= 0 || getSetting('core.playback.shuffle') === true) {
+  if (count <= 0) {
     return [];
+  }
+  if (getSetting('core.playback.shuffle') === true) {
+    return upcomingShuffledItemIds(count);
   }
   const wraps = getSetting('core.playback.repeat') === 'all';
   const upcoming: string[] = [];

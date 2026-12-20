@@ -320,8 +320,8 @@ describe('Stream Resolution Integration', () => {
     });
   });
 
-  describe('when stream is fMP4 (YouTube)', () => {
-    it('produces MSE protocol with durationSeconds for m4a container', async () => {
+  describe('when stream is fMP4', () => {
+    it('plays YouTube audio as a plain file from the local download cache', async () => {
       setupMetadataProvider();
 
       const streamingProvider = new StreamingProviderBuilder()
@@ -348,9 +348,39 @@ describe('Stream Resolution Integration', () => {
       await StreamResolutionWrapper.waitForPlayback();
 
       const src = StreamResolutionWrapper.getSoundState().src;
+      expect(src?.protocol).toBe('http');
+      expect(src?.url).toContain('http://127.0.0.1:9100/stream/');
+    });
+
+    it('produces MSE protocol with durationSeconds for other m4a hosts', async () => {
+      setupMetadataProvider();
+
+      const streamingProvider = new StreamingProviderBuilder()
+        .withSearchForTrack(async (artist, title) => [
+          createMockCandidate('other-1', `${artist} - ${title}`, {
+            durationMs: 180000,
+          }),
+        ])
+        .withGetStreamUrl(async (candidateId) =>
+          createMockStream(candidateId, {
+            container: 'm4a',
+            mimeType: 'audio/mp4',
+            durationMs: 180000,
+            url: 'https://cdn.example.com/audio.m4a',
+          }),
+        )
+        .build();
+
+      providersHost.register(streamingProvider);
+
+      await AlbumWrapper.mountDirectly();
+      await AlbumWrapper.addTrackToQueueByTitle('Countdown');
+
+      await StreamResolutionWrapper.waitForPlayback();
+
+      const src = StreamResolutionWrapper.getSoundState().src;
       expect(src?.protocol).toBe('mse');
       expect(src?.durationSeconds).toBe(180);
-      expect(src?.url).toContain('http://127.0.0.1:9100/stream/');
     });
 
     it('falls back to regular protocol when no duration is available', async () => {
@@ -468,6 +498,35 @@ describe('Stream Resolution Integration', () => {
       await StreamResolutionWrapper.waitForPlayback();
 
       expect(searchForTrack).not.toHaveBeenCalled();
+    });
+
+    it('remembers which versions a song has after the queue is cleared', async () => {
+      setupMetadataProvider();
+
+      const searchForTrack = vi.fn(async (artist: string, title: string) => [
+        createMockCandidate(`fresh-${title}`, `${artist} - ${title}`),
+      ]);
+      providersHost.register(
+        new StreamingProviderBuilder()
+          .withSearchForTrack(searchForTrack)
+          .withGetStreamUrl(async (candidateId) =>
+            createMockStream(candidateId),
+          )
+          .build(),
+      );
+
+      const twoHoursAgo = new Date(Date.now() - 2 * 3600000).toISOString();
+      setupQueueWithCachedCandidates(twoHoursAgo);
+      const { unmount } = await AlbumWrapper.mountDirectly();
+      await StreamResolutionWrapper.waitForPlayback();
+      unmount();
+
+      useSoundStore.setState({ src: null, status: 'stopped' });
+      setupQueueWithCachedCandidates(twoHoursAgo);
+      await AlbumWrapper.mountDirectly();
+      await StreamResolutionWrapper.waitForPlayback();
+
+      expect(searchForTrack).toHaveBeenCalledTimes(1);
     });
   });
 

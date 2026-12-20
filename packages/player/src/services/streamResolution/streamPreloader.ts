@@ -13,12 +13,13 @@ import {
   streamingHost,
 } from '../streamingHost';
 import { rememberedStreamId } from '../streamVerification';
+import { commands } from '../tauri/bindings';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
 import { streamBlock } from './streamBlock';
 import { isTimeoutError } from './streamTimeouts';
 
-const MAX_CONCURRENT_PRELOADS = 1;
+const MAX_CONCURRENT_PRELOADS = 2;
 const MAX_CANDIDATES_PER_PRELOAD = 2;
 const RECOVERY_ATTEMPTS = 3;
 const RECOVERY_DELAY_MS = 3000;
@@ -27,6 +28,46 @@ type PreloadOptions = {
   track?: Track;
   maxCandidates?: number;
   onTimeout?: () => void;
+};
+
+const HEDGE_AFTER_MS = 1500;
+const HEDGE_KEEP_MS = 60_000;
+
+type ResolvedCandidate = Awaited<
+  ReturnType<typeof streamingHost.resolveStreamForCandidate>
+>;
+
+const hedged = new Map<string, Promise<ResolvedCandidate>>();
+
+const startHedge = (candidate: StreamCandidate | undefined): void => {
+  if (
+    !candidate ||
+    candidate.failed ||
+    hasFreshStream(candidate) ||
+    hedged.has(candidate.id) ||
+    streamBlock.isBlocked()
+  ) {
+    return;
+  }
+  hedged.set(candidate.id, streamingHost.resolveStreamForCandidate(candidate));
+  setTimeout(() => hedged.delete(candidate.id), HEDGE_KEEP_MS);
+};
+
+export const resolveCandidate = async (
+  candidate: StreamCandidate,
+  backup?: StreamCandidate,
+): Promise<ResolvedCandidate> => {
+  const pending = hedged.get(candidate.id);
+  if (pending) {
+    hedged.delete(candidate.id);
+    return pending;
+  }
+  const timer = setTimeout(() => startHedge(backup), HEDGE_AFTER_MS);
+  try {
+    return await streamingHost.resolveStreamForCandidate(candidate);
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 const sleep = (ms: number): Promise<void> =>
@@ -207,7 +248,10 @@ export class StreamPreloader {
       if (!candidate || streamBlock.isBlocked()) {
         return undefined;
       }
-      const resolved = await streamingHost.resolveStreamForCandidate(candidate);
+      const resolved = await resolveCandidate(
+        candidate,
+        attempt + 1 < maxCandidates ? remaining[1] : undefined,
+      );
       if (resolved && !resolved.failed && resolved.stream) {
         return [resolved, ...remaining.slice(1)];
       }
@@ -238,6 +282,15 @@ export class StreamPreloader {
     const source = await this.audioSourceFactory.fromCandidate(candidate);
     if (source.protocol === 'mse') {
       await audioPrefetch.prefetch(source.url);
+      return;
+    }
+    if (candidate.stream && source.protocol === 'http') {
+      const result = await commands.audioCachePrefetch(candidate.stream.url);
+      if (result.status === 'error') {
+        Logger.streaming.warn(
+          `Could not download '${candidate.title}' ahead: ${result.error}`,
+        );
+      }
     }
   }
 }

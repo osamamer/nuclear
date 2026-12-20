@@ -1794,7 +1794,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       id="input-:r23:"
                                       inputmode="numeric"
                                       type="number"
-                                      value="2"
+                                      value="3"
                                     />
                                     <p
                                       class="text-foreground/60 text-sm select-none"

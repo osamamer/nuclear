@@ -13,6 +13,11 @@ export const commands = {
 	trackFileExists: (fileName: string) => typedError<boolean, string>(__TAURI_INVOKE("track_file_exists", { fileName })),
 	sha256File: (path: string) => typedError<string, string>(__TAURI_INVOKE("sha256_file", { path })),
 	httpFetch: (request: HttpRequest) => typedError<HttpResponse, string>(__TAURI_INVOKE("http_fetch", { request })),
+	youtubeSearch: (query: string, maxResults: number | null) => typedError<YtdlpSearchResult[], string>(__TAURI_INVOKE("youtube_search", { query, maxResults })),
+	youtubeGetStream: (videoId: string) => typedError<YtdlpStreamInfo, string>(__TAURI_INVOKE("youtube_get_stream", { videoId })),
+	youtubeSignIn: () => typedError<null, string>(__TAURI_INVOKE("youtube_sign_in")),
+	youtubeSignOut: () => typedError<null, string>(__TAURI_INVOKE("youtube_sign_out")),
+	youtubeIsSignedIn: () => __TAURI_INVOKE<boolean>("youtube_is_signed_in"),
 	ytdlpSearch: (query: string, maxResults: number | null) => typedError<YtdlpSearchResult[], string>(__TAURI_INVOKE("ytdlp_search", { query, maxResults })),
 	ytdlpGetStream: (url: string | null, videoId: string | null) => typedError<YtdlpStreamInfo, string>(__TAURI_INVOKE("ytdlp_get_stream", { url, videoId })),
 	ytdlpGetPlaylist: (url: string) => typedError<YtdlpPlaylistInfo, string>(__TAURI_INVOKE("ytdlp_get_playlist", { url })),
@@ -25,6 +30,7 @@ export const commands = {
 	mpdStart: () => typedError<number, string>(__TAURI_INVOKE("mpd_start")),
 	mpdStop: () => typedError<null, string>(__TAURI_INVOKE("mpd_stop")),
 	streamServerPort: () => __TAURI_INVOKE<number>("stream_server_port"),
+	audioCachePrefetch: (url: string) => typedError<boolean, string>(__TAURI_INVOKE("audio_cache_prefetch", { url })),
 	ytdlpEnsureInstalled: () => typedError<boolean, string>(__TAURI_INVOKE("ytdlp_ensure_installed")),
 	discordConnect: () => typedError<null, string>(__TAURI_INVOKE("discord_connect")),
 	discordDisconnect: () => typedError<null, string>(__TAURI_INVOKE("discord_disconnect")),
@@ -294,7 +300,7 @@ export type YtdlpSearchResult = {
 	duration: number | null,
 	thumbnail: string | null,
 	channel: string | null,
-	view_count?: number | null,
+	view_count: number | null,
 };
 
 export type YtdlpStreamInfo = {
